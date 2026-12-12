@@ -1,0 +1,35 @@
+# Game Night
+
+Homemade games for phones and tablets, hosted on GitHub Pages.
+The landing page (`index.html`) lists every game; each game lives in its own folder
+and installs as its own app.
+
+```
+index.html          landing page (game list is the GAMES array near the bottom)
+assets/             landing-page art and icon
+rink-duel/          Rink Duel (hockey)
+  index.html  sw.js  manifest.webmanifest  icons/
+.nojekyll           tells Pages to serve files as-is
+```
+
+## Hosting
+
+Settings → Pages → **Deploy from a branch** → `main`, `/ (root)`.
+Every push to `main` goes live within a minute or two.
+
+## Adding a game
+
+1. Put the game in a new folder, e.g. `my-game/`, with its own `index.html`,
+   `manifest.webmanifest` (`start_url` and `scope` set to `./`) and `sw.js`.
+2. Give the service worker a cache name unique to the game (e.g. `my-game-v1`), and only
+   delete caches with that prefix when it activates. All games share one website, so a
+   worker that clears every cache would wipe the other games' offline copies.
+3. Use storage keys unique to the game (Rink Duel uses `rinkduel` and `rinkduel-career`).
+4. Add an entry to the `GAMES` list in the landing page's `index.html` and a screenshot in `assets/`.
+   The first entry is the featured game at the top.
+
+## Updating a game
+
+Change the files in its folder and bump the version in its `sw.js`
+(Rink Duel: `const V = 'rink-duel-v9'`). Installed copies pick up the new version on
+their own, usually by the second launch.
