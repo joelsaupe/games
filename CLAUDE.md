@@ -82,6 +82,13 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
   made on a Mac by `bath-bedtime/voice/make-voice.sh` (instructions inside). Every spoken line
   must be listed in `allPhrases()` in `bath-bedtime/index.html`; when you add or change one,
   regenerate `voice/phrases.txt` from `BB.phrases()` and tell Joel to rerun the script.
+- Background music is three original 8-bar tunes (`SONGS`: yard, bath, bed) played by a small
+  Web Audio step sequencer; it ducks under the voice and stops at lights-out for the lullaby.
+  Sound effects, music and recorded voice all go through one compressor (`bus`).
+- On iPhone and iPad the speech voice turns other sound down while it talks, and web audio can go
+  quiet after the app is backgrounded. So speech starts a beat after a sound effect, the audio
+  context resumes after interruptions and is rebuilt on the next tap after 20+ seconds away.
+  Recorded voice clips avoid the speech voice entirely, which is the best fix.
 - It owns the `bath-bedtime` storage key and the `bath-bedtime-v*` caches. `window.BB` exposes
   test hooks (scene switching, `scene.dbg()`, spoken lines in `BB.SAID`).
 

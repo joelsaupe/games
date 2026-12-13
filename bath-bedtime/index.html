@@ -78,6 +78,7 @@ h1 span{color:var(--accent)}
   <div class="card">
     <h2>Grown-ups</h2>
     <div class="row"><span>Sound effects</span><button class="tog" id="tSnd" aria-label="Sound effects"></button></div>
+    <div class="row"><span>Music</span><button class="tog" id="tMus" aria-label="Music"></button></div>
     <div class="row"><span>Spoken words</span><button class="tog" id="tVoice" aria-label="Spoken words"></button></div>
     <div class="row voice"><select id="selVoice" aria-label="Voice"></select><button class="btn ghost try" id="bTry">Try</button></div>
     <p class="small" id="voiceNow"></p>
@@ -126,22 +127,35 @@ function starD(r, ir = r * .45, n = 5){
 /* ---------- settings (keys are namespaced by slug: every game shares one website) ---------- */
 const KEY = 'bath-bedtime';
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const S = Object.assign({snd: true, voice: true, voiceURI: ''}, load());
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({snd: S.snd, voice: S.voice, voiceURI: S.voiceURI})); } catch (e) {} }
+const S = Object.assign({snd: true, music: true, voice: true, voiceURI: ''}, load());
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({snd: S.snd, music: S.music, voice: S.voice, voiceURI: S.voiceURI})); } catch (e) {} }
 
 /* ---------- sound: Web Audio synth, no audio files ---------- */
-let ac = null, mg = null, nb = null, stream = null;
+// Sound effects (mg), music (musG) and recorded voice all go through one compressor (bus), which
+// keeps them even and loud enough on a phone or tablet speaker.
+let ac = null, bus = null, mg = null, musG = null, nb = null, stream = null, acStale = false, lastSfxT = 0;
 function audioInit(){
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  // iOS can leave web audio silent after the app has been in the background, even while it says it's
+  // running. After a long time away, start a fresh audio context on the next tap.
+  if (ac && acStale){ acStale = false; try { ac.close(); } catch (e) {} ac = null; stream = null; vg = null; MUS.next = 0; }
   if (ac){ if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
   try {
-    ac = new C(); mg = ac.createGain(); mg.gain.value = S.snd ? .8 : 0; mg.connect(ac.destination);
+    ac = new C();
+    bus = ac.createDynamicsCompressor(); bus.threshold.value = -20; bus.knee.value = 12; bus.ratio.value = 4; bus.attack.value = .003; bus.release.value = .2;
+    const out = ac.createGain(); out.gain.value = 1.6; bus.connect(out); out.connect(ac.destination);
+    mg = ac.createGain(); mg.gain.value = S.snd ? 1 : 0; mg.connect(bus);
+    musG = ac.createGain(); musG.gain.value = 0; musG.connect(bus);
     nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
     const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0);
+    // The speech voice and other apps can interrupt web audio on iOS; pick it back up when possible.
+    ac.onstatechange = () => { if (ac && ac.state !== 'running' && !document.hidden) setTimeout(keepAudio, 500); };
+    musLevel();
   } catch (e) { ac = null; }
 }
+function keepAudio(){ if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); }
 function tone(f, dur, o = {}){
   const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain();
   osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
@@ -162,9 +176,80 @@ function bell(f, at, vol = .2, dur = 1.4){
 }
 const NOTE = {C3: 130.81, F3: 174.61, G3: 196, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5};
 const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+/* ---------- background music: three original tunes on a tiny step sequencer ----------
+   Each tune is 8 bars of eighth notes. Notes are written like 'E5'; '.' is a rest. It ducks under the voice. */
+const MUS = {song: null, step: 0, next: 0, count: 0};
+const NN = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const nm = s => 12 * (+s.slice(-1) + 1) + NN[s[0]];
+const CH = {C: [60, 64, 67], Am: [57, 60, 64], F: [57, 60, 65], G: [55, 59, 62], Dm: [57, 62, 65], Em: [55, 59, 64]};
+const BASS = {C: 48, Am: 45, F: 53, G: 55, Dm: 50, Em: 52};
+const SONGS = {
+  yard: {bpm: 108, inst: 'mallet', mel: .3, pad: .05, bass: .1, bubbles: 0,
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'Dm', 'G'],
+    bars: ['E5 . G5 . C6 . G5 .', 'A5 . G5 E5 . . D5 .', 'C5 . D5 . E5 . G5 .', 'D5 . . . G4 . . .',
+           'E5 . G5 . C6 . D6 .', 'E6 . D6 C6 A5 . G5 .', 'F5 . A5 . D6 . C6 .', 'B5 . . . G5 . . .']},
+  bath: {bpm: 96, inst: 'pluck', mel: .28, pad: .04, bass: .09, bubbles: .3,
+    chords: ['C', 'F', 'C', 'G', 'Am', 'F', 'G', 'C'],
+    bars: ['G5 E5 G5 C6 . . G5 .', 'A5 F5 A5 C6 . . A5 .', 'G5 E5 G5 C6 E6 . D6 .', 'D6 . B5 . G5 . . .',
+           'A5 . E5 . A5 . C6 .', 'C6 . A5 . F5 . A5 .', 'G5 . A5 . B5 . D6 .', 'C6 . . . G5 . E5 .']},
+  bed: {bpm: 76, inst: 'box', mel: .22, pad: .06, bass: .05, bubbles: 0,
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Em', 'F', 'G'],
+    bars: ['E5 . . . G5 . . .', 'C5 . . . E5 . D5 .', 'C5 . . . A4 . . .', 'B4 . . . D5 . . .',
+           'E5 . . . G5 . A5 .', 'G5 . . . E5 . . .', 'F5 . E5 . D5 . C5 .', 'D5 . . . . . . .']},
+};
+function mtone(f, t, dur, v, type = 'sine', atk = .005){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(musG); o.start(t); o.stop(t + dur + .05);
+}
+const INST = {
+  mallet: (f, t, v) => { mtone(f, t, .45, v); mtone(f * 4, t, .07, v * .22); mtone(f, t, .25, v * .35, 'triangle'); },
+  pluck: (f, t, v) => { mtone(f, t, .32, v, 'triangle'); mtone(f * 2, t, .12, v * .3); },
+  box: (f, t, v) => { mtone(f, t, 1.4, v); mtone(f * 2.01, t, .7, v * .3); mtone(f * 3, t, .3, v * .1); },
+};
+function bassN(m, t, v){
+  const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mf(m); fl.type = 'lowpass'; fl.frequency.value = 800;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .42);
+  o.connect(fl); fl.connect(g); g.connect(musG); o.start(t); o.stop(t + .47);
+}
+function blip(t, v){
+  const f = mf(pick([72, 74, 76, 79, 81, 84])), o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.7, t + .08);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + .1);
+  o.connect(g); g.connect(musG); o.start(t); o.stop(t + .15);
+}
+function playStep(sg, step, t, spb){
+  const bar = Math.floor(step / 8) % sg.bars.length, s8 = step % 8, ch = sg.chords[bar];
+  if (s8 === 0) for (const m of CH[ch]) mtone(mf(m), t, spb * 8, sg.pad / 3, 'triangle', .25);
+  if (s8 === 0 || s8 === 4) bassN(BASS[ch] + (s8 === 4 && sg.bpm > 90 ? 7 : 0), t, sg.bass);
+  const tok = sg.bars[bar].split(' ')[s8];
+  if (tok && tok !== '.') INST[sg.inst](mf(nm(tok)), t, sg.mel);
+  if (sg.bubbles && s8 % 2 && Math.random() < sg.bubbles) blip(t, .06);
+  MUS.count++;
+}
+function musTick(){
+  if (!ac || !musG || !MUS.song || !S.music || ac.state !== 'running') return;
+  const sg = SONGS[MUS.song], spb = 30 / sg.bpm, now = ac.currentTime;
+  if (MUS.next < now - .05) MUS.next = now + .05;
+  while (MUS.next < now + .3){
+    try { playStep(sg, MUS.step, MUS.next, spb); } catch (e) {}
+    MUS.next += spb; MUS.step = (MUS.step + 1) % (sg.bars.length * 8);
+  }
+}
+function musLevel(){
+  if (!ac || !musG) return;
+  const v = S.music && MUS.song ? .55 * (talking ? .4 : 1) : 0, t = ac.currentTime;
+  musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(v, t, talking ? .08 : .45);
+}
+function musicPlay(name){ if (MUS.song !== name){ MUS.song = name; MUS.step = 0; MUS.next = 0; } musLevel(); }
+function musicStop(){ MUS.song = null; musLevel(); }
+
 const lastS = {};
 function sfx(n){
   if (!ac || !S.snd) return;
+  lastSfxT = performance.now();
   const now = ac.currentTime, gap = {pop: .05, scrub: .085, fluff: .11, squeak: .14, boop: .06, chime: .05, splash: .25}[n] || 0;
   if (gap && now - (lastS[n] || 0) < gap) return; lastS[n] = now;
   try { switch (n){
@@ -265,29 +350,29 @@ function say(text, o = {}){
   speak(text, o);
 }
 function speak(text, o){
-  const id = ++sayId; talking = true; talkT = performance.now();
+  const id = ++sayId; talking = true; talkT = performance.now(); musLevel();
   const done = () => {
-    if (id !== sayId) return; talking = false;
+    if (id !== sayId) return; talking = false; musLevel(); keepAudio();
     if (pend){ const p = pend; pend = null; setTimeout(() => { if (!talking) speak(p[0], p[1]); }, 140); }
   };
   const cid = pid(text);
   if (useClips() && CLIPS.ids.has(cid)){
-    getClip(cid).then(buf => { if (id !== sayId) return; if (buf) playClip(buf, o, done); else tts(text, o, done); });
+    getClip(cid).then(buf => { if (id !== sayId) return; if (buf) playClip(buf, o, done); else tts(text, o, done, id); });
     return;
   }
-  tts(text, o, done);
+  tts(text, o, done, id);
 }
 function playClip(buf, o, done){
   try {
     if (ac.state !== 'running') ac.resume().catch(() => {});
-    if (!vg){ vg = ac.createGain(); vg.connect(ac.destination); }
+    if (!vg){ vg = ac.createGain(); vg.connect(bus); }
     stopClip();
     const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = o.vol == null ? 1 : o.vol;
     s.connect(g); g.connect(vg); s.onended = () => { if (curSrc === s){ curSrc = null; done(); } };
     curSrc = s; s.start();
   } catch (e) { done(); }
 }
-function tts(text, o, done){
+function tts(text, o, done, id){
   if (!SP){ done(); return; }
   try {
     const u = new SpeechSynthesisUtterance(text);
@@ -296,10 +381,13 @@ function tts(text, o, done){
     if (VOICE){ u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = 'en-US';
     u.onend = done;
     u.onerror = e => { if (VOICE && !VOICE.localService && e && /network|synthesis/.test(e.error || '')){ localOnly = true; loadVoices(); } done(); };
-    SP.speak(u);
+    // On iPhone and iPad the speech voice turns other sound down while it talks, so let a sound effect
+    // that just started play out first.
+    const wait = 240 - (performance.now() - lastSfxT);
+    if (wait > 10) setTimeout(() => { if (id === sayId) SP.speak(u); }, wait); else SP.speak(u);
   } catch (e) { done(); }
 }
-function hush(){ pend = null; sayId++; stopClip(); try { SP && SP.cancel(); } catch (e) {} talking = false; }
+function hush(){ pend = null; sayId++; stopClip(); try { SP && SP.cancel(); } catch (e) {} talking = false; musLevel(); }
 function voiceLabel(){
   if (useClips()) return `Recorded clips (${CLIPS.voice})`;
   return VOICE ? `${VOICE.name} (${VOICE.lang})` : 'Device default';
@@ -575,7 +663,7 @@ function yardScene(){
       g.setAttribute('transform', `translate(${clamp(W * fxp, SAFE.l + 30 * U, W - SAFE.r - 30 * U)} ${fyp}) scale(${U * .8})`);
       g.style.display = (i === 2 && (H - base(rows - 1)) < 70 * U) ? 'none' : ''; });
   };
-  sc.enter = () => { say(G.first ? 'Look! Muddy friends! Who needs a bath?' : 'Who needs a bath?', {now: 1}); G.first = false; };
+  sc.enter = () => { musicPlay('yard'); say(G.first ? 'Look! Muddy friends! Who needs a bath?' : 'Who needs a bath?', {now: 1}); G.first = false; };
   function choose(o){
     chosen = o; o.A.jump(90); o.A.happy(); sfx('hop');
     const r = o.A.g.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height * .25, 12);
@@ -648,7 +736,7 @@ function bathScene(f){
     headY = Math.max(SAFE.t + 14 + 40 * k, ty - 392 * k);
     if (!headX) headX = W / 2;
   };
-  sc.enter = () => { say(`Uh oh! ${f.name} is all muddy! Scrub, scrub!`, {now: 1}); };
+  sc.enter = () => { musicPlay('bath'); say(`Uh oh! ${f.name} is all muddy! Scrub, scrub!`, {now: 1}); };
   sc.dbg = () => ({phase, hp: spots.map(s => +s.hp.toFixed(2)), pts: spots.map(s => Sx(s.x, s.y))});
   function visSpot(s){
     const h = Math.max(0, s.hp);
@@ -876,7 +964,7 @@ function bedScene(f){
   const sc = {}; let R, A, step = 'bed', fly = -1, coverT = -1, darkT = -1, idle = 0, zT = 0;
   sc.build = () => { R = makeRoom('single'); A = makeAnimal(f); A.setPose('stand'); R.loose.append(A.g, A.gf); };
   sc.layout = () => { R.layout(); if (step === 'bed') A.place(R.stand.x, R.stand.y, R.stand.s); };
-  sc.enter = () => { say(`Time for bed, ${f.name}! Hop into bed!`, {now: 1}); };
+  sc.enter = () => { musicPlay('bed'); say(`Time for bed, ${f.name}! Hop into bed!`, {now: 1}); };
   sc.dbg = () => ({step});
   const inBedXY = () => ({x: R.bedX, y: R.bedY - 60 * R.k, s: R.k});
   const headXY = () => ({x: R.bedX + 30 * R.k, y: R.bedY - 230 * R.k});
@@ -891,7 +979,7 @@ function bedScene(f){
     later(700, () => { say('Blanket! So cozy!', {now: 1}); A.happy(); step = 'lamp'; idle = 0; later(1500, () => { if (step === 'lamp') say('Now turn off the light!'); }); });
   }
   function lightsOff(){
-    step = 'sleep'; idle = 0; R.lamp.setOn(false); sfx('click'); darkT = 0;
+    step = 'sleep'; idle = 0; R.lamp.setOn(false); sfx('click'); darkT = 0; musicStop();
     say(`Goodnight, ${f.name}!`, {now: 1, rate: .8, pitch: 1.05});
     later(900, () => A.setSleep(true));
     later(1300, () => { const d = lullaby(); later(Math.max(d, 7) * 1000 + 1800, finish); });
@@ -939,6 +1027,7 @@ function endScene(){
   };
   sc.layout = () => R.layout();
   sc.enter = () => {
+    musicStop();
     say('Everyone is asleep. Goodnight, everyone!', {now: 1, rate: .8, pitch: 1.05});
     later(2200, () => { const d = lullaby(.6); later(d * 1000 + 3500, wake); });
   };
@@ -979,7 +1068,13 @@ stage.addEventListener('pointermove', e => {
 const up = e => { const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId); if (SC && SC.up) SC.up(p); };
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
 for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden){ hush(); streamOn(false); } else if (ac) ac.resume().catch(() => {}); });
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ hush(); streamOn(false); hiddenAt = Date.now(); return; }
+  if (!ac) return;
+  if (Date.now() - hiddenAt > 20000) acStale = true;
+  ac.suspend().then(() => ac.resume()).catch(() => {});
+});
 
 /* ---------- grown-up gate: press and hold the moon ---------- */
 const gate = $('#gate'), ringEl = gate.querySelector('.ring'), panel = $('#panel');
@@ -994,7 +1089,7 @@ function holdEnd(){ cancelAnimationFrame(holdRaf); holdStart = 0; ringEl.style.s
 gate.addEventListener('pointerdown', e => { e.preventDefault(); holdStart = performance.now(); holdTick(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) gate.addEventListener(ev, holdEnd);
 gate.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPanel(); } });
-function syncToggles(){ $('#tSnd').classList.toggle('on', S.snd); $('#tVoice').classList.toggle('on', S.voice); }
+function syncToggles(){ $('#tSnd').classList.toggle('on', S.snd); $('#tMus').classList.toggle('on', S.music); $('#tVoice').classList.toggle('on', S.voice); }
 function openPanel(){ hush(); streamOn(false); syncToggles(); loadVoices(); fillVoiceList(); panel.hidden = false; }
 function fillVoiceList(){
   const sel = $('#selVoice'), opts = [['', 'Best voice on this device']];
@@ -1007,7 +1102,8 @@ function fillVoiceList(){
 $('#selVoice').onchange = e => { S.voiceURI = e.target.value; save(); loadVoices(); fillVoiceList(); hush(); say("Hi! Let's take a bath!", {now: 1}); };
 $('#bTry').onclick = () => { audioInit(); hush(); say("Hi! Let's take a bath!", {now: 1}); };
 $('#bClose').onclick = () => { panel.hidden = true; };
-$('#tSnd').onclick = () => { S.snd = !S.snd; save(); syncToggles(); audioInit(); if (mg) mg.gain.value = S.snd ? .8 : 0; if (S.snd) sfx('chime'); };
+$('#tSnd').onclick = () => { S.snd = !S.snd; save(); syncToggles(); audioInit(); if (mg) mg.gain.value = S.snd ? 1 : 0; if (S.snd) sfx('chime'); };
+$('#tMus').onclick = () => { S.music = !S.music; save(); syncToggles(); audioInit(); musLevel(); };
 $('#tVoice').onclick = () => { S.voice = !S.voice; save(); syncToggles(); if (S.voice) say("Hi! Let's take a bath!", {now: 1}); else hush(); };
 $('#bRestart').onclick = () => {
   panel.hidden = true; G.asleep = []; G.first = true;
@@ -1017,7 +1113,9 @@ $('#bRestart').onclick = () => {
 
 /* ---------- start ---------- */
 $('#bPlay').onclick = () => {
-  audioInit(); sfx('yay');
+  audioInit();
+  try { if (SP){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SP.speak(u); } } catch (e) {}
+  sfx('yay');
   $('#menu').hidden = true; started = true;
   if (SC && SC.enter) SC.enter();
 };
@@ -1031,13 +1129,13 @@ function frame(now){
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   if (SC && SC.update && started) SC.update(now / 1000, dt);
   else if (SC && SC.update) SC.update(now / 1000, 0);
-  stepP(dt); drawP();
+  musTick(); stepP(dt); drawP();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // Test hooks for Playwright.
-window.BB = {G, FR, SAID, phrases: allPhrases, pid, voice: voiceLabel, get scene(){ return SC; }, go: n => setScene(n === 'bath' ? bathScene(FR[0]) : n === 'bed' ? bedScene(FR[0]) : n === 'end' ? endScene() : yardScene()),
+window.BB = {G, FR, SAID, MUS, phrases: allPhrases, pid, voice: voiceLabel, get ac(){ return ac; }, get bus(){ return bus; }, get scene(){ return SC; }, go: n => setScene(n === 'bath' ? bathScene(FR[0]) : n === 'bed' ? bedScene(FR[0]) : n === 'end' ? endScene() : yardScene()),
   start(){ $('#bPlay').click(); }};
 
 // "More games" link back to the landing page, shown only on the live site.
