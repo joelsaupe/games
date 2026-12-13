@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bath &amp; Bedtime</title>
+<meta name="claude:search" content="A gentle touch game for toddlers. Pick a muddy puppy, kitty, piggy or bunny, scrub off the mud, rinse the bubbles with a shower, dry them with a towel, then tuck them into bed and turn out the lamp. Bright picture-book cartoon art with spoken words for body parts and bedtime things, synth sound effects and a music-box lullaby. A bath-time and bedtime routine game for little kids.">
+<meta name="theme-color" content="#2a2f66">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bath &amp; Bed">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{--bg:#2a2f66;--ink:#fff;--accent:#ffd86b;--ol:#3d2f52}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font:16px/1.4 ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif}
+#stage,#fx{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#fx{pointer-events:none}
+#probe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,26px);text-align:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.ov[hidden]{display:none}
+#menu{background:radial-gradient(ellipse at 50% 48%,rgba(28,31,78,.62),rgba(28,31,78,.8))}
+h1{margin:0;font-size:clamp(40px,10vmin,84px);line-height:1.05;font-weight:800;color:#fff;
+  text-shadow:0 4px 0 var(--ol),0 10px 26px rgba(0,0,0,.35)}
+h1 span{color:var(--accent)}
+#bPlay{width:clamp(120px,30vmin,190px);height:clamp(120px,30vmin,190px);border-radius:50%;border:6px solid var(--ol);padding:0;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,#fff 0 11%,#d6f3ff 12%,#86d0f5 72%,#5fb8e8);box-shadow:0 10px 0 rgba(61,47,82,.45);
+  display:grid;place-items:center;animation:bob 2.2s ease-in-out infinite;touch-action:manipulation}
+#bPlay svg{width:44%;height:44%;margin-left:8%}
+@keyframes bob{50%{transform:translateY(-10px) scale(1.04)}}
+.tip{margin:0;font-size:14px;max-width:30em;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+#fade{position:fixed;inset:0;background:#1b1f4a;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:4}
+#fade.on{opacity:1;pointer-events:auto}
+#gate{position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:48px;height:48px;padding:0;border:0;
+  border-radius:50%;background:rgba(25,28,70,.38);display:grid;place-items:center;cursor:pointer;touch-action:none;z-index:5}
+#gate svg{width:48px;height:48px;grid-area:1/1;pointer-events:none}
+#gate .ring{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:132;stroke-dashoffset:132;
+  transform:rotate(-90deg);transform-origin:24px 24px}
+#panel{background:rgba(20,22,60,.62);z-index:6}
+.card{background:#fff;color:var(--ol);border-radius:26px;padding:22px 22px 18px;width:min(380px,92vw);display:flex;flex-direction:column;gap:12px;
+  box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:left}
+.card h2{margin:0 0 2px;font-size:24px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;font-weight:600}
+.tog{width:58px;height:34px;border-radius:99px;border:0;background:#cfd3e6;position:relative;cursor:pointer;flex:none;padding:0}
+.tog::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.tog.on{background:#5fbf7a}.tog.on::after{left:28px}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:99px;padding:13px 18px;cursor:pointer;background:#2a2f66;color:#fff;
+  text-align:center;text-decoration:none;touch-action:manipulation}
+.btn.ghost{background:#eef0f8;color:var(--ol)}
+.btn[hidden]{display:none}
+.small{font-size:13px;opacity:.75;margin:2px 0 0;line-height:1.35}
+.voice select{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid #dfe2ef;background:#fff;color:var(--ol)}
+.try{padding:10px 18px;flex:none}
+</style>
+</head>
+<body>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg"></svg>
+<canvas id="fx"></canvas>
+<div id="probe"></div>
+<div class="ov" id="menu">
+  <h1>Bath <span>&amp;</span> Bedtime</h1>
+  <button id="bPlay" aria-label="Play"><svg viewBox="0 0 40 40"><path d="M9 5 L35 20 L9 35 Z" fill="#fff" stroke="#3d2f52" stroke-width="4" stroke-linejoin="round"/></svg></button>
+  <p class="tip">Scrub, rinse, dry and tuck in four muddy friends.<br>Grown-ups: press and hold the moon for settings.</p>
+</div>
+<button id="gate" aria-label="Grown-up settings (press and hold)">
+  <svg viewBox="0 0 48 48"><path d="M27 12 A12.5 12.5 0 1 0 36 31 A10 10 0 1 1 27 12 Z" fill="#ffe7a0"/><circle class="ring" cx="24" cy="24" r="21"/></svg>
+</button>
+<div class="ov" id="panel" hidden>
+  <div class="card">
+    <h2>Grown-ups</h2>
+    <div class="row"><span>Sound effects</span><button class="tog" id="tSnd" aria-label="Sound effects"></button></div>
+    <div class="row"><span>Spoken words</span><button class="tog" id="tVoice" aria-label="Spoken words"></button></div>
+    <div class="row voice"><select id="selVoice" aria-label="Voice"></select><button class="btn ghost try" id="bTry">Try</button></div>
+    <p class="small" id="voiceNow"></p>
+    <button class="btn" id="bClose">Back to the game</button>
+    <button class="btn ghost" id="bRestart">Start over</button>
+    <a class="btn ghost" id="more" href="../" hidden>More games</a>
+    <p class="small">To keep little hands inside the game on iPhone or iPad, turn on Guided Access (Settings → Accessibility → Guided Access), then triple-click the side or Home button.</p>
+  </div>
+</div>
+<div id="fade"></div>
+<script>
+'use strict';
+/* ---------- basics ---------- */
+const $ = q => document.querySelector(q);
+const NS = 'http://www.w3.org/2000/svg';
+const E = (t, a, p) => { const e = document.createElementNS(NS, t); if (a) for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const pick = a => a[Math.random() * a.length | 0];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const OL = '#3d2f52';
+const ST = (w = 6) => ({stroke: OL, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'});
+const stage = $('#stage'), fx = $('#fx'), fctx = fx.getContext('2d');
+let W = 0, H = 0, U = 1, SAFE = {t: 0, r: 0, b: 0, l: 0};
+
+function measure(){
+  W = innerWidth; H = innerHeight; U = clamp(Math.min(W, H) / 420, .7, 2.2);
+  const d = Math.min(window.devicePixelRatio || 1, 2.5);
+  fx.width = Math.round(W * d); fx.height = Math.round(H * d); fctx.setTransform(d, 0, 0, d, 0, 0);
+  stage.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const cs = getComputedStyle($('#probe'));
+  SAFE = {t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0};
+}
+function hit(el, x, y, pad = 12){
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
+}
+function starD(r, ir = r * .45, n = 5){
+  let d = '';
+  for (let i = 0; i < n * 2; i++){ const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? ir : r; d += (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1); }
+  return d + 'Z';
+}
+
+/* ---------- settings (keys are namespaced by slug: every game shares one website) ---------- */
+const KEY = 'bath-bedtime';
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+const S = Object.assign({snd: true, voice: true, voiceURI: ''}, load());
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({snd: S.snd, voice: S.voice, voiceURI: S.voiceURI})); } catch (e) {} }
+
+/* ---------- sound: Web Audio synth, no audio files ---------- */
+let ac = null, mg = null, nb = null, stream = null;
+function audioInit(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (ac){ if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try {
+    ac = new C(); mg = ac.createGain(); mg.gain.value = S.snd ? .8 : 0; mg.connect(ac.destination);
+    nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0);
+  } catch (e) { ac = null; }
+}
+function tone(f, dur, o = {}){
+  const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain();
+  osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .3, t + (o.atk || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  osc.connect(g); g.connect(mg); osc.start(t); osc.stop(t + dur + .05);
+}
+function noise(dur, o = {}){
+  const t = ac.currentTime + (o.at || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nb; fl.type = o.type || 'bandpass'; fl.frequency.setValueAtTime(o.f || 1000, t);
+  if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+  fl.Q.value = o.q || 1;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .3, t + (o.atk || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(mg); s.start(t, Math.random()); s.stop(t + dur + .05);
+}
+function bell(f, at, vol = .2, dur = 1.4){
+  tone(f, dur, {at, vol}); tone(f * 2.01, dur * .6, {at, vol: vol * .28}); tone(f * 3, dur * .3, {at, vol: vol * .1});
+}
+const NOTE = {C3: 130.81, F3: 174.61, G3: 196, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, C6: 1046.5};
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+const lastS = {};
+function sfx(n){
+  if (!ac || !S.snd) return;
+  const now = ac.currentTime, gap = {pop: .05, scrub: .085, fluff: .11, squeak: .14, boop: .06, chime: .05, splash: .25}[n] || 0;
+  if (gap && now - (lastS[n] || 0) < gap) return; lastS[n] = now;
+  try { switch (n){
+    case 'pop': { const f = rnd(500, 900); tone(f, .07, {vol: .22, f2: f * 2.2}); break; }
+    case 'scrub': noise(.09, {f: rnd(1500, 2600), q: 2.5, vol: .16, atk: .02}); break;
+    case 'squeak': tone(1100, .1, {type: 'square', vol: .06, f2: 1600}); tone(1500, .14, {type: 'square', vol: .05, f2: 950, at: .09}); tone(800, .22, {vol: .18, f2: 1300}); break;
+    case 'splash': noise(.4, {type: 'lowpass', f: 1800, f2: 350, vol: .35, atk: .01}); break;
+    case 'fluff': noise(.2, {type: 'lowpass', f: 700, q: .7, vol: .22, atk: .05}); break;
+    case 'chime': bell(pick(PENTA), 0, .16, 1.1); break;
+    case 'yay': [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach((f, i) => bell(f, i * .11, .17, 1.2)); break;
+    case 'hop': tone(260, .24, {vol: .28, f2: 640}); tone(390, .2, {type: 'triangle', vol: .08, f2: 900, at: .03}); break;
+    case 'land': tone(190, .16, {vol: .3, f2: 85}); noise(.12, {type: 'lowpass', f: 380, vol: .25}); break;
+    case 'whoosh': noise(.45, {f: 380, f2: 1700, q: 1.2, vol: .25, atk: .16}); break;
+    case 'click': noise(.025, {type: 'highpass', f: 2600, vol: .3}); tone(1300, .035, {type: 'square', vol: .04}); break;
+    case 'gurgle': for (let i = 0; i < 9; i++) tone(rnd(110, 240), .1, {at: i * .1 + rnd(0, .04), vol: .16, f2: rnd(260, 420)}); break;
+    case 'shake': for (let i = 0; i < 7; i++) noise(.06, {f: 900, q: 1.5, vol: .14, at: i * .055}); break;
+    case 'boop': tone(520, .1, {vol: .16, f2: 790}); break;
+    case 'giggle': [700, 840, 760, 920, 860].forEach((f, i) => tone(f, .07, {at: i * .075, vol: .13, f2: f * 1.12})); break;
+    case 'mud': noise(.28, {type: 'lowpass', f: 520, vol: .38}); tone(130, .2, {vol: .2, f2: 70}); break;
+    case 'soft': bell(pick(PENTA) / 2, 0, .09, 1.2); break;
+  } } catch (e) {}
+}
+function streamOn(on){
+  if (!ac) return;
+  if (!stream){
+    if (!on) return;
+    try {
+      const s = ac.createBufferSource(); s.buffer = nb; s.loop = true;
+      const fl = ac.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 1500; fl.Q.value = .6;
+      const g = ac.createGain(); g.gain.value = 0; s.connect(fl); fl.connect(g); g.connect(mg); s.start(); stream = {g, on: false};
+    } catch (e) { return; }
+  }
+  if (stream.on === on) return; stream.on = on;
+  const t = ac.currentTime; stream.g.gain.cancelScheduledValues(t); stream.g.gain.setTargetAtTime(on ? .15 : 0, t, .06);
+}
+// "Twinkle, Twinkle" (traditional) on a music box. Returns its length in seconds, even when muted.
+function lullaby(beat = .55){
+  const mel = [['C5',1],['C5',1],['G5',1],['G5',1],['A5',1],['A5',1],['G5',2],['F5',1],['F5',1],['E5',1],['E5',1],['D5',1],['D5',1],['C5',2]];
+  const bass = [[0,'C3'],[4,'F3'],[6,'C3'],[8,'F3'],[10,'C3'],[12,'G3'],[14,'C3']];
+  const len = 16 * beat;
+  if (!ac || !S.snd) return len;
+  try {
+    let t = .05; for (const [n, d] of mel){ bell(NOTE[n], t, .13, 1.8); t += d * beat; }
+    for (const [b, n] of bass) tone(NOTE[n], 1.6, {at: .05 + b * beat, vol: .07, type: 'triangle', atk: .03});
+  } catch (e) {}
+  return len;
+}
+
+/* ---------- spoken words ----------
+   1. Recorded clips in voice/ (made on a Mac by voice/make-voice.sh) sound the most natural, and are used when present.
+   2. Otherwise the device's own speech voices, best one first. On iPhone and iPad, Safari only offers web pages
+      its built-in voices (not ones downloaded in Settings), so recorded clips are the way to a natural voice there. */
+const SP = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let VOICES = [], VOICE = null, sayId = 0, talking = false, talkT = 0, pend = null, localOnly = false;
+let CLIPS = null, vg = null, curSrc = null; const rawBuf = new Map(), clipBuf = new Map(), SAID = [];
+// Apple's novelty "Effects" and robotic "Eloquence" voices, and old macOS character voices.
+const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Fred|Junior|Ralph|Kathy)\b/i;
+function voiceScore(v){
+  let s = 0;
+  if (/Premium|Natural|Neural/i.test(v.name)) s += 30; else if (/Enhanced/i.test(v.name)) s += 20;
+  if (/Ava|Zoe|Samantha|Allison|Susan|Nicky|Aria|Jenny|Michelle|Emma|Libby|Sonia|Google US English|Karen|Moira|Tessa/i.test(v.name)) s += 8;
+  if (/en[-_]US/i.test(v.lang)) s += 4; else if (/en[-_](GB|AU|IE|CA|NZ)/i.test(v.lang)) s += 2;
+  if (v.localService) s += 3;
+  return s;
+}
+function loadVoices(){
+  if (!SP) return; let vs = []; try { vs = SP.getVoices(); } catch (e) {}
+  const seen = new Set();
+  VOICES = vs.filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name) && !seen.has(v.name) && seen.add(v.name)).sort((a, b) => voiceScore(b) - voiceScore(a));
+  VOICE = VOICES.find(v => v.voiceURI === S.voiceURI) || VOICES.find(v => !localOnly || v.localService) || null;
+  if (!document.getElementById('panel').hidden) fillVoiceList();
+}
+if (SP){ loadVoices(); try { SP.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
+const pid = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const useClips = () => !!(CLIPS && ac && (S.voiceURI === '' || S.voiceURI === 'recorded'));
+// Fetch the clips as soon as the page opens; decode them once sound is unlocked by the first tap.
+function loadClips(){
+  if (CLIPS !== null) return; CLIPS = false;
+  fetch('voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => {
+    if (!m || !Array.isArray(m.clips) || !m.clips.length) return;
+    const ext = m.ext || 'm4a';
+    for (const id of m.clips) rawBuf.set(id, fetch(`voice/${id}.${ext}`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+    CLIPS = {ids: new Set(m.clips), voice: m.voice || 'recorded'};
+    if (!document.getElementById('panel').hidden) fillVoiceList();
+  }).catch(() => {});
+}
+function getClip(id){
+  if (!clipBuf.has(id)) clipBuf.set(id, (rawBuf.get(id) || Promise.resolve(null))
+    .then(b => b ? new Promise((res, rej) => ac.decodeAudioData(b, res, rej)) : null).catch(() => null));
+  return clipBuf.get(id);
+}
+function stopClip(){ if (curSrc){ const s = curSrc; curSrc = null; try { s.stop(); } catch (e) {} } }
+function say(text, o = {}){
+  if (SAID.length < 400) SAID.push(text);
+  if (!S.voice) return;
+  if (o.now){ pend = null; stopClip(); try { SP && SP.cancel(); } catch (e) {} speak(text, o); return; }
+  if (talking && performance.now() - talkT < 5000){ pend = [text, o]; return; }
+  speak(text, o);
+}
+function speak(text, o){
+  const id = ++sayId; talking = true; talkT = performance.now();
+  const done = () => {
+    if (id !== sayId) return; talking = false;
+    if (pend){ const p = pend; pend = null; setTimeout(() => { if (!talking) speak(p[0], p[1]); }, 140); }
+  };
+  const cid = pid(text);
+  if (useClips() && CLIPS.ids.has(cid)){
+    getClip(cid).then(buf => { if (id !== sayId) return; if (buf) playClip(buf, o, done); else tts(text, o, done); });
+    return;
+  }
+  tts(text, o, done);
+}
+function playClip(buf, o, done){
+  try {
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (!vg){ vg = ac.createGain(); vg.connect(ac.destination); }
+    stopClip();
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = o.vol == null ? 1 : o.vol;
+    s.connect(g); g.connect(vg); s.onended = () => { if (curSrc === s){ curSrc = null; done(); } };
+    curSrc = s; s.start();
+  } catch (e) { done(); }
+}
+function tts(text, o, done){
+  if (!SP){ done(); return; }
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    // Natural pitch and a slightly slow pace sound warmer than a raised pitch.
+    u.rate = o.rate || .92; u.pitch = o.pitch || 1.04; u.volume = o.vol == null ? 1 : o.vol;
+    if (VOICE){ u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = 'en-US';
+    u.onend = done;
+    u.onerror = e => { if (VOICE && !VOICE.localService && e && /network|synthesis/.test(e.error || '')){ localOnly = true; loadVoices(); } done(); };
+    SP.speak(u);
+  } catch (e) { done(); }
+}
+function hush(){ pend = null; sayId++; stopClip(); try { SP && SP.cancel(); } catch (e) {} talking = false; }
+function voiceLabel(){
+  if (useClips()) return `Recorded clips (${CLIPS.voice})`;
+  return VOICE ? `${VOICE.name} (${VOICE.lang})` : 'Device default';
+}
+// Every line the game says. voice/make-voice.sh records these; keep it in step when lines change.
+function allPhrases(){
+  const L = new Set(['Look! Muddy friends! Who needs a bath?', 'Who needs a bath?', 'Who needs a bath? Tap a friend!', 'Mud! Splash!', 'Sun!', 'Cloud!', 'Flower!',
+    'Duck!', 'Splash!', 'Bubbles!', 'Water!', 'Lots of bubbles! Now rinse!', 'Bubbles all gone! Now dry off!',
+    'Bed!', 'Now the blanket!', 'Blanket! So cozy!', 'Now turn off the light!', 'Hop into bed!', 'Tap the blanket!', 'Turn off the light!',
+    'Shh. Sleeping.', 'Teddy bear!', 'Moon!', 'Star!', 'Lamp!', 'Pillow!', 'Everyone is asleep. Goodnight, everyone!', 'Good morning, everyone! Time to play!', "Hi! Let's take a bath!"]);
+  for (const f of FR){
+    for (const t of [f.snd, `${f.name}! ${f.snd}`, `Uh oh! ${f.name} is all muddy! Scrub, scrub!`, `All clean! Yay, ${f.name}!`, `Time for bed, ${f.name}! Hop into bed!`, `Goodnight, ${f.name}!`]) L.add(t);
+  }
+  for (const p in WORD){ const w = WORD[p]; L.add(w + '!'); L.add(w + '! All dry!'); for (const v of ['Scrub', 'Rinse', 'Dry']) L.add(`${v} the ${w.toLowerCase()}!`); }
+  return [...L];
+}
+
+/* ---------- particles (canvas over the scene) ---------- */
+const P = [];
+const addP = p => { if (P.length < 450) P.push(p); };
+function bubble(x, y, s = 1){ addP({k: 'b', x, y, vx: rnd(-20, 20), vy: rnd(-75, -30), r: rnd(6, 15) * U * s, life: 0, max: rnd(1.2, 2.6), ph: rnd(0, 6)}); }
+function sparkle(x, y, n = 8, cols){ for (let i = 0; i < n; i++){ const a = rnd(0, 6.28), v = rnd(70, 210) * U;
+  addP({k: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(5, 11) * U, life: 0, max: rnd(.5, .9), c: pick(cols || ['#fff6b0', '#ffffff', '#ffc4dd', '#bff0ff', '#ffe27a'])}); } }
+function dropP(x, y, ty){ addP({k: 'd', x, y, vx: rnd(-20, 20) * U, vy: rnd(120, 260) * U, ty, life: 0, max: 3}); }
+function splashP(x, y, n = 4, c = '#58b8f0'){ for (let i = 0; i < n; i++) addP({k: 'm', x, y, vx: rnd(-120, 120) * U, vy: rnd(-260, -80) * U, r: rnd(2, 4.5) * U, life: 0, max: .7, c}); }
+function fluffP(x, y){ for (let i = 0; i < 2; i++) addP({k: 's', x, y, vx: rnd(-60, 60) * U, vy: rnd(-90, -20) * U, r: rnd(4, 7) * U, life: 0, max: .7, c: pick(['#ffd3e2', '#ffffff', '#ffe9f1'])}); }
+function zzz(x, y){ addP({k: 'z', x, y, vx: rnd(14, 28) * U, vy: -34 * U, life: 0, max: 2.6, r: 15 * U}); }
+function ringP(x, y, r, c){ addP({k: 'r', x, y, r, life: 0, max: c ? .8 : .25, c}); }
+function tapFx(x, y){ sparkle(x, y, 6); sfx('boop'); }
+function stepP(dt){
+  for (let i = P.length - 1; i >= 0; i--){
+    const p = P[i]; p.life += dt;
+    if (p.k === 'b'){
+      p.x += p.vx * dt + Math.sin(p.life * 3 + p.ph) * 14 * U * dt; p.y += p.vy * U * dt;
+      if (p.life > p.max){ ringP(p.x, p.y, p.r); P.splice(i, 1); if (Math.random() < .3) sfx('pop'); continue; }
+    } else if (p.k === 'd'){
+      p.vy += 1700 * U * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.y >= p.ty){ if (Math.random() < .5) splashP(p.x, p.ty, 2); P.splice(i, 1); continue; }
+    } else if (p.k === 's'){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(.05, dt); p.vy *= Math.pow(.05, dt); }
+    else if (p.k === 'm'){ p.vy += 900 * U * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    else if (p.k === 'z'){ p.x += p.vx * dt + Math.sin(p.life * 2) * 8 * U * dt; p.y += p.vy * dt; }
+    if (p.life > p.max) P.splice(i, 1);
+  }
+}
+function drawP(){
+  fctx.clearRect(0, 0, W, H);
+  for (const p of P){
+    const a = 1 - p.life / p.max;
+    if (p.k === 'b'){
+      fctx.globalAlpha = Math.min(1, p.life * 4);
+      fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 6.283); fctx.fillStyle = 'rgba(255,255,255,.35)'; fctx.fill();
+      fctx.lineWidth = 1.8 * U; fctx.strokeStyle = '#6fc4ef'; fctx.stroke();
+      fctx.beginPath(); fctx.arc(p.x - p.r * .35, p.y - p.r * .35, p.r * .25, 0, 6.283); fctx.fillStyle = '#fff'; fctx.fill();
+    } else if (p.k === 'd'){
+      fctx.globalAlpha = 1; fctx.fillStyle = '#4aaee8';
+      fctx.beginPath(); fctx.ellipse(p.x, p.y, 2.6 * U, 7 * U, 0, 0, 6.283); fctx.fill();
+    } else if (p.k === 's'){
+      fctx.globalAlpha = a; fctx.fillStyle = p.c; const r = p.r * (0.6 + a * .6);
+      fctx.beginPath(); fctx.moveTo(p.x, p.y - r); fctx.quadraticCurveTo(p.x, p.y, p.x + r, p.y); fctx.quadraticCurveTo(p.x, p.y, p.x, p.y + r);
+      fctx.quadraticCurveTo(p.x, p.y, p.x - r, p.y); fctx.quadraticCurveTo(p.x, p.y, p.x, p.y - r); fctx.fill();
+    } else if (p.k === 'm'){
+      fctx.globalAlpha = a; fctx.fillStyle = p.c; fctx.beginPath(); fctx.arc(p.x, p.y, p.r, 0, 6.283); fctx.fill();
+    } else if (p.k === 'r'){
+      fctx.globalAlpha = a; fctx.strokeStyle = p.c || '#bfe9ff'; fctx.lineWidth = (p.c ? 5 : 2) * U;
+      fctx.beginPath(); fctx.arc(p.x, p.y, p.r * (1 + (1 - a) * (p.c ? 1.2 : .6)), 0, 6.283); fctx.stroke();
+    } else if (p.k === 'z'){
+      fctx.globalAlpha = Math.min(1, p.life * 2) * a; fctx.fillStyle = '#fff';
+      fctx.font = `800 ${(p.r * (1 + p.life * .35)).toFixed(1)}px ui-rounded,system-ui,sans-serif`; fctx.fillText('z', p.x, p.y);
+    }
+  }
+  fctx.globalAlpha = 1;
+}
+
+/* ---------- the four friends (original art, drawn in SVG) ---------- */
+const FR = [
+  {id: 'puppy', name: 'Puppy', snd: 'Woof woof!', body: '#e3ac6e', belly: '#f8e3c4', ear: '#9c6a43', inner: '#9c6a43', nose: '#43302e'},
+  {id: 'kitty', name: 'Kitty', snd: 'Meow!', body: '#bcc4d8', belly: '#f1f3f9', ear: '#bcc4d8', inner: '#f6b5c6', nose: '#ef8fa9'},
+  {id: 'piggy', name: 'Piggy', snd: 'Oink oink!', body: '#f8b0c2', belly: '#fdd7e1', ear: '#f8b0c2', inner: '#ee8ba6', nose: '#f294ad'},
+  {id: 'bunny', name: 'Bunny', snd: 'Hop, hop!', body: '#f6f1ea', belly: '#ffffff', ear: '#f6f1ea', inner: '#f7bccb', nose: '#ef90aa'},
+];
+const WORD = {ear: 'Ear', head: 'Head', nose: 'Nose', cheek: 'Cheek', tummy: 'Tummy', paw: 'Paw', tail: 'Tail'};
+const ANCH = {
+  all: {head: [0, -222], nose: [0, -126], cheek: [60, -124], tummy: [0, -8], paw: [72, 58]},
+  puppy: {ear: [-92, -136], tail: [128, -26]},
+  kitty: {ear: [-58, -224], tail: [160, -52]},
+  piggy: {ear: [-56, -214], tail: [116, 8]},
+  bunny: {ear: [-36, -282], tail: [102, 22]},
+};
+const anchor = (f, part) => ANCH[f.id][part] || ANCH.all[part];
+
+function makeAnimal(f){
+  const A = {f, pose: 'stand', sleep: false, t0: rnd(0, 6), bk: rnd(1, 4), bl: 0, hT: 9, jT: 9, jH: 70, tilt: 0, st: 0, sleepTilt: -7};
+  A.g = E('g'); A.gf = E('g'); A.gs = E('g');
+  A.b = E('g', null, A.g); A.bf = E('g', null, A.gf); A.bs = E('g', null, A.gs);
+  const b = A.b, id = f.id;
+  // tail (behind the body)
+  A.tail = E('g', null, b);
+  const tailPath = d => { E('path', {d, fill: 'none', stroke: OL, 'stroke-width': id === 'piggy' ? 22 : 38, 'stroke-linecap': 'round'}, A.tail);
+    E('path', {d, fill: 'none', stroke: f.body, 'stroke-width': id === 'piggy' ? 10 : 25, 'stroke-linecap': 'round'}, A.tail); };
+  if (id === 'puppy') tailPath('M 70 40 Q 140 30 132 -38');
+  else if (id === 'kitty') tailPath('M 70 50 C 150 50 128 -20 165 -70');
+  else if (id === 'piggy') tailPath('M 80 30 C 122 30 136 0 115 -8 C 98 -14 96 14 122 14');
+  else E('circle', {cx: 102, cy: 22, r: 30, fill: '#fff', ...ST()}, A.tail);
+  // body, tummy, feet
+  E('ellipse', {cx: 0, cy: 5, rx: 92, ry: 100, fill: f.body, ...ST()}, b);
+  E('ellipse', {cx: 0, cy: 12, rx: 58, ry: 66, fill: f.belly}, b);
+  for (const s of [-1, 1]) E('ellipse', {cx: 42 * s, cy: 104, rx: 34, ry: 19, fill: f.body, ...ST()}, b);
+  // ears that sit behind the head
+  const ears = (fn) => { for (const s of [-1, 1]) fn(E('g', {transform: `scale(${s} 1)`}, b)); };
+  if (id === 'kitty') ears(g => { E('path', {d: 'M -86 -178 L -66 -262 L -14 -232 Z', fill: f.body, ...ST()}, g); E('path', {d: 'M -70 -196 L -63 -240 L -36 -224 Z', fill: f.inner}, g); });
+  if (id === 'piggy') ears(g => { E('path', {d: 'M -80 -190 L -74 -250 L -28 -226 Z', fill: f.body, ...ST()}, g); E('path', {d: 'M -68 -202 L -65 -234 L -42 -222 Z', fill: f.inner}, g); });
+  if (id === 'bunny') ears(g => { E('ellipse', {cx: -36, cy: -270, rx: 25, ry: 72, transform: 'rotate(-8 -36 -270)', fill: f.body, ...ST()}, g);
+    E('ellipse', {cx: -36, cy: -266, rx: 12, ry: 52, transform: 'rotate(-8 -36 -266)', fill: f.inner}, g); });
+  // head and face
+  E('circle', {cx: 0, cy: -150, r: 90, fill: f.body, ...ST()}, b);
+  if (id === 'puppy') E('ellipse', {cx: 36, cy: -160, rx: 27, ry: 23, fill: f.ear, opacity: .55}, b);
+  if (id === 'kitty') for (const [x1, x2] of [[0, 0], [-18, -14], [18, 14]]) E('path', {d: `M ${x1} -236 L ${x2} -214`, stroke: '#8f99b3', 'stroke-width': 7, 'stroke-linecap': 'round'}, b);
+  for (const s of [-1, 1]) E('ellipse', {cx: 60 * s, cy: -122, rx: 15, ry: 9, fill: '#ff8fae', opacity: .45}, b);
+  A.eyes = E('g', null, b);
+  for (const s of [-1, 1]){ E('circle', {cx: 34 * s, cy: -160, r: 13, fill: OL}, A.eyes); E('circle', {cx: 34 * s + 4, cy: -165, r: 4.5, fill: '#fff'}, A.eyes); }
+  A.eyesC = E('g', {opacity: 0}, b);
+  for (const s of [-1, 1]) E('path', {d: `M ${34 * s - 14} -160 Q ${34 * s} -149 ${34 * s + 14} -160`, fill: 'none', ...ST(5)}, A.eyesC);
+  if (id === 'piggy'){
+    E('ellipse', {cx: 0, cy: -122, rx: 36, ry: 25, fill: f.nose, ...ST(5)}, b);
+    for (const s of [-1, 1]) E('ellipse', {cx: 11 * s, cy: -122, rx: 5, ry: 8, fill: '#b4566f'}, b);
+    E('path', {d: 'M -20 -90 Q 0 -78 20 -90', fill: 'none', ...ST(5)}, b);
+  } else {
+    E('path', {d: 'M 0 -118 L 0 -105 M -16 -106 Q -8 -96 0 -104 Q 8 -96 16 -106', fill: 'none', ...ST(5)}, b);
+    E('path', {d: 'M -13 -134 Q 0 -138 13 -134 Q 6 -120 0 -118 Q -6 -120 -13 -134 Z', fill: f.nose, ...ST(3)}, b);
+  }
+  if (id === 'bunny') E('rect', {x: -7, y: -103, width: 14, height: 12, rx: 3, fill: '#fff', ...ST(3)}, b);
+  if (id === 'kitty') for (const s of [-1, 1]) E('path', {d: `M ${30 * s} -120 L ${80 * s} -128 M ${30 * s} -112 L ${78 * s} -104`, ...ST(3), opacity: .7}, b);
+  if (id === 'puppy') ears(g => E('ellipse', {cx: -88, cy: -140, rx: 30, ry: 60, transform: 'rotate(16 -88 -140)', fill: f.ear, ...ST()}, g));
+  // front paws (their own layer, so a tub rim or blanket can sit between body and paws)
+  A.paws = [-1, 1].map(() => { const g = E('g', null, A.bf);
+    E('ellipse', {cx: 0, cy: 0, rx: 29, ry: 22, fill: f.body, ...ST()}, g);
+    E('path', {d: 'M -8 -7 L -8 5 M 8 -7 L 8 5', ...ST(4), opacity: .45}, g); return g; });
+  A.setPose = p => { A.pose = p; A.paws.forEach((g, i) => { const s = i ? 1 : -1;
+    g.setAttribute('transform', p === 'rim' ? `translate(${72 * s} 58)` : `translate(${86 * s} 24) rotate(${-74 * s})`); }); };
+  A.setPose('stand');
+  A.setSleep = v => { A.sleep = v; A.eyes.setAttribute('opacity', v ? 0 : 1); A.eyesC.setAttribute('opacity', v ? 1 : 0); };
+  A.happy = () => { A.hT = 0; };
+  A.jump = (h = 70) => { A.jT = 0; A.jH = h; };
+  A.place = (x, y, s) => { const tr = `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(4)})`; A.g.setAttribute('transform', tr); A.gf.setAttribute('transform', tr); A.gs.setAttribute('transform', tr); };
+  A.update = (t, dt) => {
+    A.hT += dt; A.jT += dt;
+    const sq = A.hT < .6 ? .09 * Math.sin(A.hT / .6 * Math.PI * 3) * (1 - A.hT / .6) : 0;
+    const jy = A.jT < .55 ? -Math.sin(A.jT / .55 * Math.PI) * A.jH : 0;
+    const bob = Math.sin(t * 2.3 + A.t0) * (A.sleep ? 1.6 : 3);
+    A.st += ((A.sleep ? A.sleepTilt : 0) - A.st) * Math.min(1, dt * 1.5);
+    const tr = `translate(0 ${(bob + jy).toFixed(2)}) rotate(${(A.tilt + A.st).toFixed(2)} 0 100) translate(0 100) scale(${(1 + sq).toFixed(3)} ${(1 - sq).toFixed(3)}) translate(0 -100)`;
+    A.b.setAttribute('transform', tr); A.bf.setAttribute('transform', tr); A.bs.setAttribute('transform', tr);
+    A.tail.setAttribute('transform', `rotate(${(Math.sin(t * (A.sleep ? 1.2 : 6) + A.t0) * (A.sleep ? 3 : 12)).toFixed(2)} 80 35)`);
+    if (!A.sleep){
+      A.bk -= dt; if (A.bk <= 0){ A.bk = rnd(2, 5); A.bl = .14; } A.bl -= dt;
+      A.eyes.setAttribute('transform', `translate(0 -160) scale(1 ${A.bl > 0 ? .12 : 1}) translate(0 160)`);
+    }
+  };
+  return A;
+}
+function mudBlob(g){ const m = E('g', null, g);
+  for (let i = 0; i < 3; i++) E('circle', {cx: rnd(-14, 14), cy: rnd(-12, 12), r: rnd(16, 24), fill: '#8a5b35'}, m);
+  for (let i = 0; i < 3; i++) E('circle', {cx: rnd(-28, 28), cy: rnd(-26, 26), r: rnd(4, 7), fill: '#6e4526'}, m); return m; }
+function sudsBlob(g){ const m = E('g', null, g);
+  for (let i = 0; i < 6; i++) E('circle', {cx: rnd(-26, 26), cy: rnd(-22, 22), r: rnd(9, 17), fill: '#fff', stroke: '#9fd6f2', 'stroke-width': 3}, m); return m; }
+function dropsBlob(g){ const m = E('g', null, g);
+  for (let i = 0; i < 3; i++){ const d = E('g', {transform: `translate(${rnd(-24, 24).toFixed(1)} ${rnd(-20, 20).toFixed(1)}) scale(${rnd(.95, 1.35).toFixed(2)})`}, m);
+    E('path', {d: 'M0 -15 C 7 -5 10 3 0 10 C -10 3 -7 -5 0 -15 Z', fill: '#8ed6ff', stroke: '#3a86c8', 'stroke-width': 2.5}, d);
+    E('ellipse', {cx: -3, cy: 1, rx: 2, ry: 3.5, fill: '#fff'}, d); } return m; }
+function makeSpot(A, part){ const [x, y] = anchor(A.f, part); return {part, x, y, g: E('g', {transform: `translate(${x} ${y})`}, A.bs), hp: 1, pin: 1}; }
+
+/* ---------- props ---------- */
+function makeDuck(parent){
+  const g = E('g', null, parent), st = ST(5);
+  E('path', {d: 'M -40 2 Q -46 -26 -14 -24 Q 6 -22 16 -12 L 42 -18 Q 46 16 10 26 L -22 26 Q -42 22 -40 2 Z', fill: '#ffd23f', ...st}, g);
+  E('circle', {cx: 14, cy: -34, r: 20, fill: '#ffd23f', ...st}, g);
+  E('path', {d: 'M 30 -38 Q 50 -38 52 -31 Q 48 -24 30 -27 Z', fill: '#ff9a3c', ...st}, g);
+  E('circle', {cx: 19, cy: -39, r: 3.6, fill: OL}, g);
+  E('path', {d: 'M -18 -2 Q -2 8 12 -2', fill: 'none', stroke: '#e3ad1c', 'stroke-width': 4, 'stroke-linecap': 'round'}, g);
+  return g;
+}
+function makeSponge(parent){ const g = E('g', null, parent);
+  E('rect', {x: -44, y: -28, width: 88, height: 56, rx: 16, fill: '#ffe066', ...ST(5)}, g);
+  for (const [x, y, r] of [[-22, -8, 6], [4, -12, 5], [24, 2, 7], [-6, 10, 5], [-28, 12, 4], [16, -15, 3]]) E('circle', {cx: x, cy: y, r, fill: '#f0c13a'}, g);
+  return g; }
+function makeTowel(parent){ const g = E('g', null, parent);
+  E('rect', {x: -56, y: -42, width: 112, height: 84, rx: 16, fill: '#ff9fc0', ...ST(5)}, g);
+  E('rect', {x: -53, y: 14, width: 106, height: 10, fill: '#fff', opacity: .85}, g); E('rect', {x: -53, y: -26, width: 106, height: 6, fill: '#fff', opacity: .85}, g);
+  return g; }
+function makeShower(g){
+  E('rect', {x: -9, y: -900, width: 18, height: 884, fill: '#c3cfdf', ...ST(5)}, g);
+  E('path', {d: 'M -56 32 Q -56 -14 0 -16 Q 56 -14 56 32 Z', fill: '#dfe7f1', ...ST(5)}, g);
+  E('rect', {x: -62, y: 26, width: 124, height: 15, rx: 7, fill: '#aebbd0', ...ST(5)}, g);
+  for (let i = -2; i <= 2; i++) E('circle', {cx: i * 20, cy: 34, r: 3, fill: OL}, g);
+}
+function makeTeddy(parent){
+  const g = E('g', null, parent), c = '#c98d5c';
+  for (const s of [-1, 1]){ E('circle', {cx: 22 * s, cy: -64, r: 13, fill: c, ...ST(4.5)}, g); E('circle', {cx: 22 * s, cy: -64, r: 6, fill: '#e9b98c'}, g); }
+  E('ellipse', {cx: 0, cy: 10, rx: 34, ry: 38, fill: c, ...ST(4.5)}, g);
+  E('path', {d: starD(9, 4.5), transform: 'translate(0 12)', fill: '#ff8fae'}, g);
+  E('circle', {cx: 0, cy: -40, r: 30, fill: c, ...ST(4.5)}, g);
+  E('ellipse', {cx: 0, cy: -31, rx: 13, ry: 10, fill: '#f0d0a8'}, g);
+  E('ellipse', {cx: 0, cy: -35, rx: 5, ry: 4, fill: OL}, g);
+  for (const s of [-1, 1]){ E('circle', {cx: 11 * s, cy: -46, r: 3.8, fill: OL}, g); E('ellipse', {cx: 33 * s, cy: 2, rx: 12, ry: 18, fill: c, ...ST(4.5)}, g); }
+  return g;
+}
+const pulse = (el, cx, cy, s) => el.setAttribute('transform', s === 1 ? '' : `translate(${cx} ${cy}) scale(${s.toFixed(4)}) translate(${-cx} ${-cy})`);
+
+/* ---------- scene plumbing ---------- */
+let SC = null, sid = 0, busy = false, started = false;
+const G = {asleep: [], first: true};
+const ptrs = new Map();
+function later(ms, fn){ const id = sid; return setTimeout(() => { if (id === sid) fn(); }, ms); }
+function setScene(sc){
+  sid++; ptrs.clear(); streamOn(false);
+  stage.replaceChildren(); P.length = 0;
+  SC = sc; sc.build(); sc.layout();
+}
+function fadeTo(make){
+  if (busy) return; busy = true; ptrs.clear(); streamOn(false);
+  const f = $('#fade'); f.classList.add('on');
+  setTimeout(() => {
+    setScene(make()); f.classList.remove('on');
+    if (SC.enter) SC.enter();
+    setTimeout(() => { busy = false; }, 250);
+  }, 470);
+}
+function addDefs(fn){ const d = E('defs', null, stage); fn(d); return d; }
+
+/* ---------- 1. the yard: who needs a bath? ---------- */
+function yardScene(){
+  const sc = {}; let fr = [], idle = 0, chosen = null, sky, sun, hillB, hillF, puddle, clouds = [], flowers = [];
+  sc.build = () => {
+    addDefs(d => { const lg = E('linearGradient', {id: 'ysky', x1: 0, y1: 0, x2: 0, y2: 1}, d);
+      E('stop', {offset: 0, 'stop-color': '#86bdfb'}, lg); E('stop', {offset: .7, 'stop-color': '#ffd9b0'}, lg); E('stop', {offset: 1, 'stop-color': '#ffc7a1'}, lg); });
+    sky = E('rect', {x: 0, y: 0, fill: 'url(#ysky)'}, stage);
+    sun = E('g', null, stage); E('circle', {r: 80, fill: '#ffe68a', opacity: .35}, sun); E('circle', {r: 52, fill: '#ffd35c', ...ST(5)}, sun);
+    for (let i = 0; i < 2; i++){ const c = E('g', null, stage);
+      for (const [x, y, r] of [[-40, 6, 30], [0, -12, 40], [42, 4, 32], [0, 14, 30]]) E('circle', {cx: x, cy: y, r, fill: '#fff'}, c);
+      clouds.push({g: c, x: 0, sp: rnd(6, 12), fx: i ? .72 : .4, fy: i ? .1 : .2}); }
+    hillB = E('path', {fill: '#a6de8c', ...ST(5)}, stage);
+    hillF = E('path', {fill: '#86cf73', ...ST(5)}, stage);
+    puddle = E('g', null, stage); E('ellipse', {rx: 200, ry: 40, fill: '#8a5b35', ...ST(5)}, puddle);
+    E('ellipse', {cx: -40, cy: -8, rx: 120, ry: 18, fill: '#a87447'}, puddle); E('ellipse', {cx: 70, cy: -14, rx: 34, ry: 7, fill: '#fff', opacity: .45}, puddle);
+    for (let i = 0; i < 3; i++){ const g = E('g', null, stage), col = ['#ff8fb8', '#ffd35c', '#b7a0ff'][i];
+      E('path', {d: 'M 0 0 L 0 44', ...ST(5)}, g);
+      for (let j = 0; j < 5; j++){ const a = j / 5 * 6.283; E('circle', {cx: Math.cos(a) * 14, cy: Math.sin(a) * 14, r: 11, fill: col, ...ST(4)}, g); }
+      E('circle', {r: 9, fill: '#fff2a8', ...ST(4)}, g); flowers.push(g); }
+    fr = FR.filter(f => !G.asleep.includes(f.id)).map(f => {
+      const A = makeAnimal(f); stage.append(A.g, A.gf, A.gs);
+      for (const part of shuffle(['head', 'cheek', 'tummy', 'ear', 'tail']).slice(0, 3)){ const s = makeSpot(A, part); mudBlob(s.g); }
+      return {f, A};
+    });
+  };
+  sc.layout = () => {
+    sky.setAttribute('width', W); sky.setAttribute('height', H);
+    sun.setAttribute('transform', `translate(${Math.max(SAFE.l + 70 * U, W * .13)} ${Math.max(SAFE.t + 60 * U, H * .14)}) scale(${U * .8})`);
+    const n = fr.length, land = W / H >= 1, rows = !land && n >= 3 ? 2 : 1, cols = Math.ceil(n / rows);
+    const top = H * (land ? .14 : .13), bot = H * (land ? .86 : .82), left = SAFE.l + W * .03, right = W - SAFE.r - W * .03;
+    const cw = (right - left) / Math.max(1, cols), ch = (bot - top) / rows;
+    const s = Math.min(cw * .84 / 300, ch * .94 / 470, 1.6 * U);
+    const base = r => top + ch * (r + 1) - ch * .03;
+    fr.forEach((o, i) => { const r = Math.floor(i / cols), c = i % cols, inRow = r === rows - 1 ? n - cols * (rows - 1) : cols;
+      const rowLeft = left + (right - left - cw * inRow) / 2;
+      o.A.place(rowLeft + cw * (c + .5) - 40 * s, base(r) - 124 * s, s); });
+    const hb = rows > 1 ? base(0) - ch * .06 : base(0) - ch * .26, hf = base(rows - 1) - ch * (rows > 1 ? .14 : .1);
+    hillB.setAttribute('d', `M -20 ${hb} Q ${W * .3} ${hb - H * .07} ${W * .62} ${hb} T ${W + 20} ${hb - H * .02} L ${W + 20} ${H + 20} L -20 ${H + 20} Z`);
+    hillF.setAttribute('d', `M -20 ${hf + H * .02} Q ${W * .35} ${hf - H * .04} ${W * .7} ${hf} T ${W + 20} ${hf - H * .01} L ${W + 20} ${H + 20} L -20 ${H + 20} Z`);
+    const pw = Math.min(W * .92, cw * Math.min(n, cols) * .95) / 400;
+    puddle.setAttribute('transform', `translate(${W / 2} ${base(rows - 1) - 6 * s}) scale(${Math.max(pw, .5)} ${s * 1.1})`);
+    const fyp = Math.min(H - SAFE.b - 46 * U, base(rows - 1) + (H - base(rows - 1)) * .5);
+    flowers.forEach((g, i) => { const fxp = [.07, .93, .28][i];
+      g.setAttribute('transform', `translate(${clamp(W * fxp, SAFE.l + 30 * U, W - SAFE.r - 30 * U)} ${fyp}) scale(${U * .8})`);
+      g.style.display = (i === 2 && (H - base(rows - 1)) < 70 * U) ? 'none' : ''; });
+  };
+  sc.enter = () => { say(G.first ? 'Look! Muddy friends! Who needs a bath?' : 'Who needs a bath?', {now: 1}); G.first = false; };
+  function choose(o){
+    chosen = o; o.A.jump(90); o.A.happy(); sfx('hop');
+    const r = o.A.g.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height * .25, 12);
+    say(`${o.f.name}! ${o.f.snd}`, {now: 1});
+    later(1700, () => fadeTo(() => bathScene(o.f)));
+  }
+  sc.down = p => {
+    idle = 0;
+    if (chosen) return tapFx(p.x, p.y);
+    for (let i = fr.length - 1; i >= 0; i--) if (hit(fr[i].A.g, p.x, p.y, 8)) return choose(fr[i]);
+    if (hit(puddle, p.x, p.y, 0)){ sfx('mud'); say('Mud! Splash!'); splashP(p.x, p.y, 10, '#8a5b35'); return; }
+    if (hit(sun, p.x, p.y, 6)){ sfx('chime'); say('Sun!'); sparkle(p.x, p.y, 10); return; }
+    for (const c of clouds) if (hit(c.g, p.x, p.y, 4)){ sfx('soft'); say('Cloud!'); sparkle(p.x, p.y, 6, ['#fff']); return; }
+    for (const g of flowers) if (hit(g, p.x, p.y, 10)){ sfx('chime'); say('Flower!'); sparkle(p.x, p.y, 8); return; }
+    tapFx(p.x, p.y);
+  };
+  sc.update = (t, dt) => {
+    idle += dt;
+    for (const o of fr) o.A.update(t, dt);
+    for (const c of clouds){ c.x += c.sp * dt; const span = W + 240 * U, x = ((c.fx * W + c.x * U) % span) - 120 * U;
+      c.g.setAttribute('transform', `translate(${x} ${Math.max(SAFE.t + 40 * U, H * c.fy)}) scale(${U * .7})`); }
+    if (!chosen && started && idle > 8){ idle = 0; const o = pick(fr); if (o){ o.A.jump(50); sfx('boop'); } say('Who needs a bath? Tap a friend!'); }
+  };
+  return sc;
+}
+
+/* ---------- 2. the bath: scrub, rinse, dry ---------- */
+function bathScene(f){
+  const sc = {}; let A, area, wall, floor, base, pat, ring, water, duck, sponge, towel, shower, spots = [];
+  let phase = 'scrub', idle = 0, hintOn = false, hintN = 0, tx = 0, ty = 0, k = 1, headY = 0, headX = 0, shY = -400, duckJ = 9, shakeT = 9, drainT = -1, dropAcc = 0;
+  const tool = {x: 205, y: 10};
+  const VERB = {scrub: 'Scrub', rinse: 'Rinse', dry: 'Dry'};
+  const L = (x, y) => ({x: (x - tx) / k, y: (y - ty) / k});
+  const Sx = (x, y) => ({x: tx + x * k, y: ty + y * k});
+  const active = () => phase === 'scrub' || phase === 'rinse' || phase === 'dry';
+  sc.build = () => {
+    addDefs(d => { pat = E('pattern', {id: 'tiles', patternUnits: 'userSpaceOnUse', viewBox: '0 0 60 60', width: 60, height: 60}, d);
+      E('rect', {width: 60, height: 60, fill: '#dcf2f7'}, pat); E('path', {d: 'M0 1.5H60M1.5 0V60', stroke: '#bfe0ea', 'stroke-width': 3}, pat); });
+    wall = E('rect', {x: 0, y: 0, fill: 'url(#tiles)'}, stage);
+    floor = E('rect', {x: 0, fill: '#9ccfe0'}, stage);
+    base = E('rect', {x: 0, fill: '#7fbcd1'}, stage);
+    area = E('g', null, stage);
+    E('ellipse', {cx: 0, cy: 250, rx: 235, ry: 26, fill: '#ffb3c9', ...ST(5)}, area);
+    E('rect', {x: -246, y: 14, width: 492, height: 28, rx: 14, fill: '#e9f2fa', ...ST(5)}, area);
+    A = makeAnimal(f); A.setPose('rim'); area.append(A.g);
+    water = E('g', null, area);
+    E('path', {d: 'M -238 32 Q -178 22 -119 32 T 0 32 T 119 32 T 238 32 L 238 56 L -238 56 Z', fill: '#a2dcf5', stroke: '#6fbfe6', 'stroke-width': 3}, water);
+    for (const [x, r] of [[-120, 10], [-96, 7], [110, 9], [136, 6], [-30, 6]]) E('circle', {cx: x, cy: 30, r, fill: '#fff', stroke: '#9fd6f2', 'stroke-width': 2.5}, water);
+    duck = makeDuck(area);
+    E('path', {d: 'M -244 54 L 244 54 L 232 150 Q 222 208 160 212 L -160 212 Q -222 208 -232 150 Z', fill: '#fff', ...ST()}, area);
+    E('path', {d: 'M -214 150 Q -206 190 -160 194 L 150 194', fill: 'none', stroke: '#dce8f3', 'stroke-width': 10, 'stroke-linecap': 'round'}, area);
+    E('rect', {x: -258, y: 40, width: 516, height: 30, rx: 15, fill: '#fff', ...ST()}, area);
+    for (const s of [-1, 1]) E('ellipse', {cx: 165 * s, cy: 224, rx: 26, ry: 14, fill: '#ffd36e', ...ST(5)}, area);
+    area.append(A.gf, A.gs);
+    const parts = shuffle(['nose', 'tummy', ...shuffle(['ear', 'head', 'cheek', 'paw', 'tail']).slice(0, 3)]);
+    spots = parts.map(p => { const s = makeSpot(A, p); s.mud = mudBlob(s.g); s.suds = sudsBlob(s.g); s.suds.setAttribute('transform', 'scale(0)'); return s; });
+    ring = E('circle', {r: 52, fill: 'none', stroke: '#ffcf3f', 'stroke-width': 8, opacity: 0}, A.bs);
+    sponge = makeSponge(area); towel = makeTowel(area); towel.style.display = 'none';
+    shower = E('g', null, stage); makeShower(shower);
+  };
+  sc.layout = () => {
+    k = Math.min(W * .92 / 540, H * .9 / 610);
+    ty = Math.max(H * .08 + 345 * k, (H - 625 * k) / 2 + 345 * k + H * .03); tx = W / 2;
+    area.setAttribute('transform', `translate(${tx} ${ty}) scale(${k})`);
+    wall.setAttribute('width', W); wall.setAttribute('height', H);
+    const fy = ty + 150 * k;
+    floor.setAttribute('y', fy); floor.setAttribute('width', W); floor.setAttribute('height', Math.max(0, H - fy));
+    base.setAttribute('y', fy - 6 * k); base.setAttribute('width', W); base.setAttribute('height', 12 * k);
+    const tile = clamp(64 * k, 34, 90); pat.setAttribute('width', tile); pat.setAttribute('height', tile);
+    headY = Math.max(SAFE.t + 14 + 40 * k, ty - 392 * k);
+    if (!headX) headX = W / 2;
+  };
+  sc.enter = () => { say(`Uh oh! ${f.name} is all muddy! Scrub, scrub!`, {now: 1}); };
+  sc.dbg = () => ({phase, hp: spots.map(s => +s.hp.toFixed(2)), pts: spots.map(s => Sx(s.x, s.y))});
+  function visSpot(s){
+    const h = Math.max(0, s.hp);
+    if (phase === 'scrub'){ s.mud.setAttribute('opacity', h.toFixed(3)); s.mud.setAttribute('transform', `scale(${(.55 + .45 * h).toFixed(3)})`);
+      s.suds.setAttribute('transform', `scale(${(1 - h).toFixed(3)})`); if (h <= 0) s.mud.style.display = 'none'; }
+    else if (phase === 'rinse') s.suds.setAttribute('transform', `scale(${h.toFixed(3)})`);
+    else if (phase === 'dry' && s.drops){ const p = s.pin < 1 ? 1 + 2.7 * Math.pow(s.pin - 1, 3) + 1.7 * Math.pow(s.pin - 1, 2) : 1;
+      s.drops.setAttribute('opacity', h.toFixed(3)); s.drops.setAttribute('transform', `scale(${((.5 + .5 * h) * p).toFixed(3)})`); }
+  }
+  function rub(l, amt){
+    if (!active()) return;
+    let best = null, bd = 1e9;
+    for (const s of spots){ if (s.hp <= 0) continue; const d = Math.hypot(s.x - l.x, s.y - l.y); if (d < bd){ bd = d; best = s; } }
+    if (!best) return;
+    const inTub = l.x > -300 && l.x < 300 && l.y > -390 && l.y < 270;
+    const m = bd < 110 ? 1 : bd < 240 ? .45 : inTub ? .2 : 0;
+    if (!m) return;
+    best.hp -= amt * m;
+    if (best.hp <= 0){ best.hp = 0; visSpot(best); clearSpot(best); } else visSpot(best);
+  }
+  function clearSpot(s){
+    const sp = Sx(s.x, s.y); sparkle(sp.x, sp.y, 10); sfx('chime'); A.happy();
+    if (phase === 'scrub'){ say(WORD[s.part] + '!'); for (let i = 0; i < 5; i++) bubble(sp.x + rnd(-30, 30) * k, sp.y + rnd(-30, 30) * k); }
+    else if (phase === 'rinse'){ for (let i = 0; i < 6; i++) bubble(sp.x + rnd(-30, 30) * k, sp.y + rnd(-30, 30) * k, .8); sfx('pop'); if (Math.random() < .5) say(pick(['Splash!', 'Bubbles!', 'Water!'])); }
+    else if (phase === 'dry'){ fluffP(sp.x, sp.y); say(WORD[s.part] + '! All dry!'); }
+    if (spots.every(q => q.hp <= 0)){ const was = phase; phase = 'wait'; later(450, () => phaseDone(was)); }
+  }
+  function phaseDone(was){
+    idle = 0; hintN = 0; hintOn = false; ring.setAttribute('opacity', 0);
+    if (was === 'scrub'){
+      sfx('yay'); A.happy(); say('Lots of bubbles! Now rinse!', {now: 1});
+      later(1400, () => { phase = 'rinse'; idle = 0; sponge.style.display = 'none'; spots.forEach(s => { s.hp = 1; }); sfx('splash'); });
+    } else if (was === 'rinse'){
+      streamOn(false); sfx('yay'); A.happy(); say('Bubbles all gone! Now dry off!', {now: 1}); drainT = 0;
+      later(500, () => sfx('gurgle'));
+      later(1600, () => { phase = 'dry'; idle = 0; towel.style.display = '';
+        spots.forEach(s => { s.hp = 1; s.pin = 0; s.drops = dropsBlob(s.g); visSpot(s); }); });
+    } else if (was === 'dry'){
+      phase = 'end'; sfx('yay'); sfx('shake'); shakeT = 0; towel.style.display = 'none';
+      const c = Sx(0, -100); sparkle(c.x, c.y, 24);
+      say(`All clean! Yay, ${f.name}!`, {now: 1});
+      later(2900, () => fadeTo(() => bedScene(f)));
+    }
+  }
+  sc.down = p => {
+    idle = 0; const l = L(p.x, p.y);
+    if (Math.hypot(l.x + 172, l.y - 6) < 64){ p.duck = 1; duckJ = 0; sfx('squeak'); say('Duck!'); sparkle(p.x, p.y, 6); return; }
+    if (phase === 'scrub'){ sfx('scrub'); for (let i = 0; i < 3; i++) bubble(p.x + rnd(-10, 10) * U, p.y + rnd(-10, 10) * U); }
+    else if (phase === 'dry'){ sfx('fluff'); fluffP(p.x, p.y); }
+    else if (phase === 'rinse') sfx('splash');
+    else { bubble(p.x, p.y); sfx('boop'); }
+    rub(l, .3);
+  };
+  sc.move = p => {
+    if (p.duck) return;
+    const d = Math.hypot(p.x - p.px, p.y - p.py); if (d < .5) return;
+    idle = 0; p.acc = (p.acc || 0) + d;
+    if (p.acc > 16 * U){ p.acc = 0;
+      if (phase === 'scrub'){ bubble(p.x, p.y); sfx('scrub'); } else if (phase === 'dry'){ fluffP(p.x, p.y); sfx('fluff'); } else if (phase !== 'rinse') bubble(p.x, p.y); }
+    rub(L(p.x, p.y), d / k * .0055);
+  };
+  sc.update = (t, dt) => {
+    idle += dt;
+    if (shakeT < .9){ shakeT += dt; A.tilt = Math.sin(shakeT * 45) * 9 * (1 - shakeT / .9);
+      if (Math.random() < .6){ const c = Sx(rnd(-90, 90), rnd(-200, 0)); splashP(c.x, c.y, 1); } } else A.tilt = 0;
+    A.update(t, dt);
+    duckJ += dt; const dj = duckJ < .5 ? -Math.sin(duckJ / .5 * Math.PI) * 30 : 0;
+    duck.setAttribute('transform', `translate(-172 ${(20 + Math.sin(t * 2) * 3 + dj).toFixed(2)}) rotate(${(Math.sin(t * 1.7) * 6).toFixed(2)})`);
+    if (drainT >= 0 && drainT < 1){ drainT = Math.min(1, drainT + dt / 1.4); water.setAttribute('transform', `translate(0 ${(drainT * 26).toFixed(1)})`); water.setAttribute('opacity', (1 - drainT).toFixed(3)); }
+    const prim = ptrs.size ? [...ptrs.values()].find(q => !q.duck) : null;
+    // hold still on a spot and it still gets cleaner
+    if (active()) for (const q of ptrs.values()) if (!q.duck) rub(L(q.x, q.y), dt * (phase === 'rinse' ? 1.1 : .5));
+    // hints when nobody is touching
+    let hs = null;
+    if (active() && !prim && idle > 6){ hs = spots.find(s => s.hp > 0);
+      if (hs && !hintOn){ hintOn = true; hintN++; if (hintN % 2 === 1) say(`${VERB[phase]} the ${WORD[hs.part].toLowerCase()}!`); }
+      if (idle > 12){ idle = 2; hintOn = false; }
+    } else hintOn = false;
+    if (hintOn && hs){ ring.setAttribute('cx', hs.x); ring.setAttribute('cy', hs.y); ring.setAttribute('r', (50 + Math.sin(t * 6) * 8).toFixed(1)); ring.setAttribute('opacity', (.6 + Math.sin(t * 6) * .3).toFixed(2)); }
+    else ring.setAttribute('opacity', 0);
+    for (const s of spots) if (s.pin < 1){ s.pin = Math.min(1, s.pin + dt * 3); visSpot(s); }
+    // sponge or towel follows the finger
+    const tl = phase === 'scrub' || (phase === 'wait' && sponge.style.display !== 'none') ? sponge : phase === 'dry' ? towel : null;
+    if (tl){
+      let tgt = {x: 205, y: phase === 'dry' ? 2 : 12}, moving = false, a = 1 - Math.pow(.02, dt);
+      if (prim && active()){ tgt = L(prim.x, prim.y); moving = true; a = .7; }
+      else if (hintOn && hs){ tgt = {x: hs.x + Math.sin(t * 9) * 28, y: hs.y + Math.cos(t * 9) * 10}; moving = true; }
+      tool.x += (tgt.x - tool.x) * a; tool.y += (tgt.y - tool.y) * a;
+      tl.setAttribute('transform', `translate(${tool.x.toFixed(1)} ${tool.y.toFixed(1)}) rotate(${moving ? (Math.sin(t * 18) * 10).toFixed(1) : -8})`);
+    }
+    // shower head for rinsing
+    const showerOn = phase === 'rinse' || (phase === 'wait' && drainT < 0 && spots.every(s => s.hp <= 0) && sponge.style.display === 'none');
+    shY += ((showerOn ? 0 : -420 * k) - shY) * (1 - Math.pow(.01, dt));
+    let txs = W / 2;
+    if (prim && phase === 'rinse') txs = prim.x; else if (hintOn && hs) txs = Sx(hs.x, hs.y).x + Math.sin(t * 3) * 20 * k;
+    headX += (txs - headX) * (1 - Math.pow(prim ? 1e-6 : .05, dt));
+    shower.setAttribute('transform', `translate(${headX.toFixed(1)} ${(headY + shY).toFixed(1)}) scale(${k})`);
+    if (phase === 'rinse'){
+      const pour = prim ? prim : (hintOn && hs ? Sx(hs.x, hs.y) : null);
+      streamOn(!!prim);
+      if (pour){ dropAcc += dt * (prim ? 75 : 30);
+        while (dropAcc > 1){ dropAcc--; dropP(headX + rnd(-30, 30) * k, headY + shY + 42 * k, Math.max(headY + 70 * k, pour.y) + rnd(-12, 12) * k); } }
+    } else streamOn(false);
+  };
+  return sc;
+}
+
+/* ---------- 3. bedtime room (also used for the goodnight-everyone ending) ---------- */
+function makeRoom(mode){
+  const R = {mode}; let wp;
+  addDefs(d => {
+    wp = E('pattern', {id: 'wp', patternUnits: 'userSpaceOnUse', viewBox: '0 0 80 80', width: 80, height: 80}, d);
+    E('rect', {width: 80, height: 80, fill: '#cdbdf0'}, wp);
+    E('circle', {cx: 20, cy: 20, r: 4, fill: '#fff', opacity: .4}, wp); E('circle', {cx: 60, cy: 60, r: 4, fill: '#fff', opacity: .4}, wp);
+    const q = E('pattern', {id: 'quilt', patternUnits: 'userSpaceOnUse', viewBox: '0 0 60 60', width: 60, height: 60}, d);
+    E('rect', {width: 60, height: 60, fill: '#ffcf5c'}, q);
+    E('path', {d: starD(8), transform: 'translate(15 15)', fill: '#fff3c4'}, q); E('path', {d: starD(8), transform: 'translate(45 45)', fill: '#fff3c4'}, q);
+    const ns = E('linearGradient', {id: 'nsky', x1: 0, y1: 0, x2: 0, y2: 1}, d);
+    R.sky = [E('stop', {offset: 0, 'stop-color': '#29357a'}, ns), E('stop', {offset: 1, 'stop-color': '#6b5fb0'}, ns)];
+    const gl = E('radialGradient', {id: 'glow'}, d);
+    E('stop', {offset: 0, 'stop-color': '#fff1a8', 'stop-opacity': .85}, gl); E('stop', {offset: 1, 'stop-color': '#fff1a8', 'stop-opacity': 0}, gl);
+  });
+  R.wall = E('rect', {x: 0, y: 0, fill: 'url(#wp)'}, stage);
+  R.floor = E('rect', {x: 0, fill: '#e7b98a'}, stage);
+  R.base = E('rect', {x: 0, fill: '#f6f0e8'}, stage);
+  R.rug = E('ellipse', {fill: '#9adbcf', stroke: OL}, stage);
+  // window
+  const w = R.win = {g: E('g', null, stage)}, wg = w.g;
+  E('rect', {x: -112, y: -112, width: 224, height: 224, rx: 16, fill: '#fff', ...ST()}, wg);
+  E('rect', {x: -96, y: -96, width: 192, height: 192, rx: 8, fill: 'url(#nsky)'}, wg);
+  w.moon = E('g', {transform: 'translate(50 -50)'}, wg);
+  E('circle', {r: 44, fill: '#fff2b0', opacity: .22}, w.moon); E('circle', {r: 29, fill: '#fff2b0', stroke: '#e9d27c', 'stroke-width': 3}, w.moon);
+  E('circle', {cx: -8, cy: -6, r: 6, fill: '#f1de94'}, w.moon); E('circle', {cx: 10, cy: 8, r: 4, fill: '#f1de94'}, w.moon);
+  for (const [x, y, r] of [[-52, -58, 10], [-62, 40, 7], [48, 52, 8], [-24, -24, 5]]) E('path', {d: starD(r, r * .42, 4), transform: `translate(${x} ${y})`, fill: '#fff'}, wg);
+  E('rect', {x: -5, y: -96, width: 10, height: 192, fill: '#fff'}, wg); E('rect', {x: -96, y: -5, width: 192, height: 10, fill: '#fff'}, wg);
+  for (const s of [-1, 1]){ const c = E('g', {transform: `scale(${s} 1)`}, wg);
+    E('path', {d: 'M -134 -124 Q -100 -30 -128 128 L -84 128 Q -74 30 -58 -124 Z', fill: '#f6a8c3', ...ST(5)}, c);
+    E('rect', {x: -136, y: 30, width: 58, height: 14, rx: 7, fill: '#e483a6', ...ST(4)}, c); }
+  E('rect', {x: -158, y: -138, width: 316, height: 14, rx: 7, fill: '#c7895c', ...ST(4)}, wg);
+  // bed
+  const bw = mode === 'all' ? 780 : 520, B = R.bed = {bw, g: E('g', null, stage)};
+  B.p = E('g', null, B.g); const bp = B.p;
+  for (const s of [-1, 1]) E('rect', {x: s * (bw / 2 - 46) - 17, y: 90, width: 34, height: 60, rx: 8, fill: '#b07b52', ...ST()}, bp);
+  E('rect', {x: -bw / 2, y: -300, width: bw, height: 330, rx: 60, fill: '#9cc0ea', ...ST()}, bp);
+  E('rect', {x: -bw / 2 + 26, y: -274, width: bw - 52, height: 120, rx: 40, fill: '#b8d3f2'}, bp);
+  E('path', {d: starD(26), transform: 'translate(0 -238)', fill: '#ffe27a', ...ST(4)}, bp);
+  B.pillow = E('rect', {x: -(bw / 2 - (mode === 'all' ? 50 : 90)), y: -205, width: bw - (mode === 'all' ? 100 : 180), height: 100, rx: 46, fill: '#fff', ...ST()}, bp);
+  if (mode !== 'all'){ R.teddy = makeTeddy(bp); R.teddyJ = 9; }
+  B.slotBack = E('g', null, bp);
+  B.mat = E('rect', {x: -bw / 2 - 12, y: -6, width: bw + 24, height: 112, rx: 26, fill: '#fffaf0', ...ST()}, bp);
+  B.blk = E('g', null, bp);
+  B.blkR = E('rect', {x: -bw / 2 - 16, width: bw + 32, rx: 24, fill: 'url(#quilt)', ...ST()}, B.blk);
+  B.fold = E('rect', {x: -bw / 2 - 16, width: bw + 32, height: 26, rx: 13, fill: '#fff', ...ST()}, B.blk);
+  B.slotFront = E('g', null, bp);
+  B.setCover = c => { B.cover = c; B.blkR.setAttribute('y', 62 - 74 * c); B.blkR.setAttribute('height', 50 + 74 * c); B.fold.setAttribute('y', -18); B.fold.setAttribute('opacity', c > .9 ? (c - .9) * 10 : 0); };
+  B.setCover(0);
+  // nightstand and lamp
+  const Lm = R.lamp = {g: E('g', null, stage), on: true};
+  Lm.p = E('g', null, Lm.g); const lp = Lm.p;
+  Lm.glow = E('circle', {cx: 0, cy: -260, r: 190, fill: 'url(#glow)'}, lp);
+  E('rect', {x: -90, y: -165, width: 180, height: 165, rx: 18, fill: '#e0ad7e', ...ST()}, lp);
+  E('rect', {x: -66, y: -122, width: 132, height: 58, rx: 10, fill: '#ebc197', ...ST(4)}, lp);
+  E('circle', {cx: 0, cy: -93, r: 8, fill: '#b07b52', ...ST(3)}, lp);
+  E('rect', {x: -100, y: -182, width: 200, height: 22, rx: 10, fill: '#c8925f', ...ST()}, lp);
+  E('rect', {x: -8, y: -252, width: 16, height: 70, fill: '#8fd3c8', ...ST(5)}, lp);
+  E('ellipse', {cx: 0, cy: -186, rx: 42, ry: 12, fill: '#8fd3c8', ...ST(5)}, lp);
+  Lm.shade = E('path', {d: 'M -50 -332 L 50 -332 L 84 -250 L -84 -250 Z', fill: '#ffd977', ...ST()}, lp);
+  Lm.setOn = on => { Lm.on = on; Lm.glow.style.display = on ? '' : 'none'; Lm.shade.setAttribute('fill', on ? '#ffd977' : '#b9a15a'); };
+  R.loose = E('g', null, stage);
+  R.dark = E('rect', {x: 0, y: 0, fill: '#0d1134', opacity: 0}, stage);
+  R.glowL = E('g', {opacity: 0}, stage);
+  const SPOS = [[.06, .1], [.2, .3], [.34, .07], [.48, .2], [.62, .06], [.74, .26], [.88, .14], [.95, .36], [.42, .38], [.1, .42], [.58, .44], [.8, .46]];
+  R.stars = SPOS.map(([nx, ny]) => { const g = E('g', null, R.glowL); E('circle', {r: 26, fill: '#fff3a0', opacity: .22}, g);
+    E('path', {d: starD(16, 7), fill: '#fff3a0'}, g); return {g, nx, ny, ph: rnd(0, 6), on: true}; });
+  R.darkV = 0;
+  R.morning = () => { R.sky[0].setAttribute('stop-color', '#86bdfb'); R.sky[1].setAttribute('stop-color', '#ffd9b0'); w.moon.setAttribute('opacity', .25); };
+  R.setDark = v => { R.darkV = v; R.dark.setAttribute('opacity', (v * .6).toFixed(3)); R.glowL.setAttribute('opacity', v.toFixed(3)); };
+  R.layout = () => {
+    const land = W / H >= 1; let k, floorY, bedX, standX = 0, lampX = null, winX, winY;
+    if (mode === 'all'){
+      if (land){ k = Math.min(W / 1150, H / 720); floorY = H * .84; bedX = W / 2 - 110 * k; lampX = bedX + 532 * k; }
+      else { k = Math.min(W * .94 / 810, H / 1000); floorY = H * .8; bedX = W / 2; }
+    } else if (land){ k = Math.min(W / 1250, H / 720); floorY = H * .84; bedX = W / 2 + 65 * k; standX = bedX - 480 * k; lampX = bedX + 400 * k; }
+    else { k = Math.min(W / 640, H / 1000); floorY = H * .8; bedX = W / 2; standX = bedX - 175 * k; lampX = bedX + 190 * k; }
+    const lk = k * (land ? 1 : .85), bedY = floorY - 150 * k;
+    if (land){ winX = mode === 'all' ? lampX : standX; winY = Math.max(SAFE.t + 150 * k, floorY - (mode === 'all' ? 620 : 600) * k); }
+    else { winX = W * .27; winY = Math.max(SAFE.t + 150 * k, H * .2); }
+    Object.assign(R, {k, floorY, bedX, bedY, lk, lampX});
+    R.wall.setAttribute('width', W); R.wall.setAttribute('height', H);
+    wp.setAttribute('width', clamp(80 * k, 40, 110)); wp.setAttribute('height', clamp(80 * k, 40, 110));
+    const ft = floorY - 60 * k;
+    R.floor.setAttribute('y', ft); R.floor.setAttribute('width', W); R.floor.setAttribute('height', Math.max(0, H - ft));
+    R.base.setAttribute('y', ft - 14 * k); R.base.setAttribute('width', W); R.base.setAttribute('height', 16 * k);
+    R.rug.setAttribute('cx', bedX); R.rug.setAttribute('cy', floorY + 22 * k); R.rug.setAttribute('rx', (mode === 'all' ? 470 : 330) * k); R.rug.setAttribute('ry', 42 * k); R.rug.setAttribute('stroke-width', 5 * k);
+    w.g.setAttribute('transform', `translate(${winX} ${winY}) scale(${k})`);
+    B.g.setAttribute('transform', `translate(${bedX} ${bedY}) scale(${k})`);
+    if (lampX == null) Lm.g.style.display = 'none'; else { Lm.g.style.display = ''; Lm.g.setAttribute('transform', `translate(${lampX} ${floorY}) scale(${lk})`); }
+    const sA = k * (land ? 1 : .88); R.stand = {x: standX, y: floorY - 124 * sA, s: sA};
+    R.dark.setAttribute('width', W); R.dark.setAttribute('height', H);
+    // glow-in-the-dark stars on the wall, kept clear of the window, bed, lamp and the corner button
+    const avoid = [[winX - 165 * k, winY - 145 * k, winX + 165 * k, winY + 135 * k], [bedX - (B.bw / 2 + 20) * k, bedY - 330 * k, bedX + (B.bw / 2 + 20) * k, H],
+      [W - SAFE.r - 80, 0, W, SAFE.t + 80]];
+    if (lampX != null) avoid.push([lampX - 110 * lk, floorY - 460 * lk, lampX + 110 * lk, H]);
+    for (const s of R.stars){ const x = s.nx * W, y = SAFE.t + 20 * k + s.ny * (ft - SAFE.t) * .9;
+      s.on = !avoid.some(([a, b, c, d]) => x > a && x < c && y > b && y < d) && y < ft - 30 * k;
+      s.x = x; s.y = y; s.g.style.display = s.on ? '' : 'none'; s.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${clamp(k, .5, 1.4)})`); }
+  };
+  R.starAt = (x, y) => R.darkV > .5 && R.stars.find(s => s.on && Math.hypot(s.x - x, s.y - y) < 34 * Math.max(R.k, .6) + 10);
+  R.update = (t, dt) => {
+    if (R.darkV > 0) for (const s of R.stars) if (s.on) s.g.setAttribute('opacity', (.65 + .35 * Math.sin(t * 2 + s.ph)).toFixed(2));
+    if (R.teddy){ R.teddyJ += dt; const j = R.teddyJ < .45 ? -Math.sin(R.teddyJ / .45 * Math.PI) * 26 : 0; R.teddy.setAttribute('transform', `translate(${B.bw / 2 - 72} ${(-36 + j).toFixed(1)})`); }
+  };
+  return R;
+}
+function roomTap(R, p, sleeping){
+  if (R.teddy && hit(R.teddy, p.x, p.y, 8)){ R.teddyJ = 0; sfx(sleeping ? 'soft' : 'squeak'); say('Teddy bear!', sleeping ? {vol: .7} : {}); sparkle(p.x, p.y, 6); return true; }
+  if (hit(R.win.g, p.x, p.y, 0)){ sfx('chime'); say('Moon!', sleeping ? {vol: .7} : {}); const r = R.win.moon.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height / 2, 10); return true; }
+  const st = R.starAt(p.x, p.y); if (st){ sfx('chime'); say('Star!', {vol: .7}); sparkle(st.x, st.y, 8, ['#fff3a0', '#fff']); return true; }
+  if (R.lamp.g.style.display !== 'none' && hit(R.lamp.g, p.x, p.y, 6)){ sfx(sleeping ? 'soft' : 'boop'); say('Lamp!', sleeping ? {vol: .7} : {}); return true; }
+  if (hit(R.bed.pillow, p.x, p.y, 0)){ sfx(sleeping ? 'soft' : 'boop'); say('Pillow!', sleeping ? {vol: .7} : {}); return true; }
+  return false;
+}
+
+function bedScene(f){
+  const sc = {}; let R, A, step = 'bed', fly = -1, coverT = -1, darkT = -1, idle = 0, zT = 0;
+  sc.build = () => { R = makeRoom('single'); A = makeAnimal(f); A.setPose('stand'); R.loose.append(A.g, A.gf); };
+  sc.layout = () => { R.layout(); if (step === 'bed') A.place(R.stand.x, R.stand.y, R.stand.s); };
+  sc.enter = () => { say(`Time for bed, ${f.name}! Hop into bed!`, {now: 1}); };
+  sc.dbg = () => ({step});
+  const inBedXY = () => ({x: R.bedX, y: R.bedY - 60 * R.k, s: R.k});
+  const headXY = () => ({x: R.bedX + 30 * R.k, y: R.bedY - 230 * R.k});
+  function hop(){ step = 'hop'; fly = 0; idle = 0; sfx('hop'); A.happy(); }
+  function landed(){
+    R.bed.slotBack.append(A.g); R.bed.slotFront.append(A.gf); A.place(0, -60, 1);
+    sfx('land'); A.happy(); const h = headXY(); sparkle(h.x, h.y, 10); say('Bed!', {now: 1});
+    step = 'blanket'; idle = 0; later(1000, () => { if (step === 'blanket') say('Now the blanket!'); });
+  }
+  function pullBlanket(){
+    step = 'cover'; coverT = 0; idle = 0; sfx('whoosh');
+    later(700, () => { say('Blanket! So cozy!', {now: 1}); A.happy(); step = 'lamp'; idle = 0; later(1500, () => { if (step === 'lamp') say('Now turn off the light!'); }); });
+  }
+  function lightsOff(){
+    step = 'sleep'; idle = 0; R.lamp.setOn(false); sfx('click'); darkT = 0;
+    say(`Goodnight, ${f.name}!`, {now: 1, rate: .8, pitch: 1.05});
+    later(900, () => A.setSleep(true));
+    later(1300, () => { const d = lullaby(); later(Math.max(d, 7) * 1000 + 1800, finish); });
+  }
+  function finish(){ G.asleep.push(f.id); const left = FR.some(x => !G.asleep.includes(x.id)); fadeTo(left ? yardScene : endScene); }
+  sc.down = p => {
+    idle = 0;
+    if (step === 'bed' && (hit(R.bed.g, p.x, p.y, 10) || hit(A.g, p.x, p.y, 14))) return hop();
+    if (step === 'blanket' && hit(R.bed.g, p.x, p.y, 16)) return pullBlanket();
+    if (step === 'lamp' && hit(R.lamp.g, p.x, p.y, 24)) return lightsOff();
+    if (step === 'sleep' && hit(A.g, p.x, p.y, 6)){ say('Shh. Sleeping.', {vol: .6, rate: .75}); const h = headXY(); zzz(h.x, h.y); return; }
+    if (roomTap(R, p, step === 'sleep')) return;
+    if (step !== 'sleep' && hit(A.g, p.x, p.y, 6)){ sfx('giggle'); say(f.snd); A.happy(); return; }
+    if (step === 'sleep'){ sparkle(p.x, p.y, 4, ['#fff3a0']); sfx('soft'); } else tapFx(p.x, p.y);
+  };
+  sc.update = (t, dt) => {
+    idle += dt; A.update(t, dt); R.update(t, dt);
+    if (fly >= 0){
+      fly = Math.min(1, fly + dt / .75); const from = R.stand, to = inBedXY(), e = fly < .5 ? 2 * fly * fly : 1 - Math.pow(-2 * fly + 2, 2) / 2;
+      A.place(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e - Math.sin(fly * Math.PI) * 170 * R.k, from.s + (to.s - from.s) * e);
+      if (fly > .45 && A.pose !== 'rim') A.setPose('rim');
+      if (fly >= 1){ fly = -1; landed(); }
+    }
+    if (coverT >= 0){ coverT = Math.min(1, coverT + dt / .6); R.bed.setCover(easeOut(coverT)); if (coverT >= 1) coverT = -1; }
+    if (darkT >= 0 && darkT < 1){ darkT = Math.min(1, darkT + dt / 1.4); R.setDark(darkT); }
+    const amp = idle > 6 ? .06 : .025, s = 1 + amp * (.5 + .5 * Math.sin(t * 6));
+    pulse(R.bed.p, 0, -80, step === 'bed' ? s : 1); pulse(R.bed.blk, 0, 86, step === 'blanket' ? 1 + (s - 1) * 1.6 : 1); pulse(R.lamp.p, 0, -200, step === 'lamp' ? s : 1);
+    if (idle > 7 && (step === 'bed' || step === 'blanket' || step === 'lamp')){
+      idle = 0; say({bed: 'Hop into bed!', blanket: 'Tap the blanket!', lamp: 'Turn off the light!'}[step]);
+      const el = step === 'bed' ? R.bed.g : step === 'blanket' ? R.bed.blk : R.lamp.g, r = el.getBoundingClientRect();
+      ringP(r.left + r.width / 2, r.top + r.height / 2, Math.min(r.width, r.height) * .35, '#ffcf3f');
+    }
+    if (step === 'sleep' && A.sleep){ zT -= dt; if (zT <= 0){ zT = 1.5; const h = headXY(); zzz(h.x, h.y); } }
+  };
+  return sc;
+}
+
+/* ---------- 4. goodnight, everyone ---------- */
+function endScene(){
+  const sc = {}; let R, As = [], zT = 0, zi = 0, dawn = -1;
+  sc.build = () => {
+    R = makeRoom('all'); R.lamp.setOn(false); R.setDark(1); R.bed.setCover(1);
+    As = FR.map((f, i) => { const A = makeAnimal(f), s = .6; A.setPose('rim'); A.setSleep(true); A.sleepTilt = i % 2 ? 6 : -6; A.st = A.sleepTilt; A.t0 = i * 1.3;
+      R.bed.slotBack.append(A.g); R.bed.slotFront.append(A.gf); A.place((i - 1.5) * 175, -5 - 55 * s, s); A.hx = (i - 1.5) * 175; return A; });
+  };
+  sc.layout = () => R.layout();
+  sc.enter = () => {
+    say('Everyone is asleep. Goodnight, everyone!', {now: 1, rate: .8, pitch: 1.05});
+    later(2200, () => { const d = lullaby(.6); later(d * 1000 + 3500, wake); });
+  };
+  // Morning: the sun comes up, everyone wakes, and the game starts over by itself.
+  function wake(){
+    dawn = 0; R.morning(); sfx('yay');
+    for (const A of As){ A.setSleep(false); A.sleepTilt = 0; A.happy(); A.jump(40); }
+    say('Good morning, everyone! Time to play!', {now: 1});
+    later(4200, () => { G.asleep = []; G.first = true; fadeTo(yardScene); });
+  }
+  sc.down = p => {
+    if (dawn >= 0){ for (const A of As) if (hit(A.g, p.x, p.y, 0)){ sfx('giggle'); say(A.f.snd); A.happy(); return; } tapFx(p.x, p.y); return; }
+    for (const A of As) if (hit(A.g, p.x, p.y, 0)){ say('Shh. Sleeping.', {vol: .6, rate: .75}); const r = A.g.getBoundingClientRect(); zzz(r.left + r.width * .6, r.top + r.height * .1); sfx('soft'); return; }
+    if (roomTap(R, p, true)) return;
+    sparkle(p.x, p.y, 4, ['#fff3a0']); sfx('soft');
+  };
+  sc.update = (t, dt) => {
+    for (const A of As) A.update(t, dt); R.update(t, dt);
+    if (dawn >= 0 && dawn < 1){ dawn = Math.min(1, dawn + dt / 1.6); R.setDark(1 - dawn); }
+    zT -= dt; if (dawn < 0 && zT <= 0){ zT = 1.1; const A = As[zi++ % As.length], s = .6;
+      zzz(R.bedX + (A.hx + 25) * R.k, R.bedY + (-5 - 55 * s - 200 * s) * R.k); }
+  };
+  return sc;
+}
+
+/* ---------- input ---------- */
+stage.addEventListener('pointerdown', e => {
+  e.preventDefault(); audioInit();
+  if (busy || !started || !SC) return;
+  try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = {id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY};
+  ptrs.set(e.pointerId, p); if (SC.down) SC.down(p);
+});
+stage.addEventListener('pointermove', e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  p.px = p.x; p.py = p.y; p.x = e.clientX; p.y = e.clientY; if (SC && SC.move) SC.move(p);
+});
+const up = e => { const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId); if (SC && SC.up) SC.up(p); };
+stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => e.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden){ hush(); streamOn(false); } else if (ac) ac.resume().catch(() => {}); });
+
+/* ---------- grown-up gate: press and hold the moon ---------- */
+const gate = $('#gate'), ringEl = gate.querySelector('.ring'), panel = $('#panel');
+let holdStart = 0, holdRaf = 0;
+function holdTick(){
+  const p = Math.min(1, (performance.now() - holdStart) / 1200);
+  ringEl.style.strokeDashoffset = (132 * (1 - p)).toFixed(1);
+  if (p >= 1){ holdEnd(); openPanel(); return; }
+  holdRaf = requestAnimationFrame(holdTick);
+}
+function holdEnd(){ cancelAnimationFrame(holdRaf); holdStart = 0; ringEl.style.strokeDashoffset = 132; }
+gate.addEventListener('pointerdown', e => { e.preventDefault(); holdStart = performance.now(); holdTick(); });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) gate.addEventListener(ev, holdEnd);
+gate.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPanel(); } });
+function syncToggles(){ $('#tSnd').classList.toggle('on', S.snd); $('#tVoice').classList.toggle('on', S.voice); }
+function openPanel(){ hush(); streamOn(false); syncToggles(); loadVoices(); fillVoiceList(); panel.hidden = false; }
+function fillVoiceList(){
+  const sel = $('#selVoice'), opts = [['', 'Best voice on this device']];
+  if (CLIPS) opts.push(['recorded', `Recorded clips (${CLIPS.voice})`]);
+  for (const v of VOICES) opts.push([v.voiceURI, `${v.name} (${v.lang})${v.localService ? '' : ' (needs internet)'}`]);
+  sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+  sel.value = opts.some(o => o[0] === S.voiceURI) ? S.voiceURI : '';
+  $('#voiceNow').textContent = 'Speaking with: ' + voiceLabel();
+}
+$('#selVoice').onchange = e => { S.voiceURI = e.target.value; save(); loadVoices(); fillVoiceList(); hush(); say("Hi! Let's take a bath!", {now: 1}); };
+$('#bTry').onclick = () => { audioInit(); hush(); say("Hi! Let's take a bath!", {now: 1}); };
+$('#bClose').onclick = () => { panel.hidden = true; };
+$('#tSnd').onclick = () => { S.snd = !S.snd; save(); syncToggles(); audioInit(); if (mg) mg.gain.value = S.snd ? .8 : 0; if (S.snd) sfx('chime'); };
+$('#tVoice').onclick = () => { S.voice = !S.voice; save(); syncToggles(); if (S.voice) say("Hi! Let's take a bath!", {now: 1}); else hush(); };
+$('#bRestart').onclick = () => {
+  panel.hidden = true; G.asleep = []; G.first = true;
+  if (!started){ setScene(yardScene()); return; }
+  fadeTo(yardScene);
+};
+
+/* ---------- start ---------- */
+$('#bPlay').onclick = () => {
+  audioInit(); sfx('yay');
+  $('#menu').hidden = true; started = true;
+  if (SC && SC.enter) SC.enter();
+};
+function onResize(){ measure(); if (SC) SC.layout(); }
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 120));
+measure(); setScene(yardScene()); loadClips();
+
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  if (SC && SC.update && started) SC.update(now / 1000, dt);
+  else if (SC && SC.update) SC.update(now / 1000, 0);
+  stepP(dt); drawP();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Test hooks for Playwright.
+window.BB = {G, FR, SAID, phrases: allPhrases, pid, voice: voiceLabel, get scene(){ return SC; }, go: n => setScene(n === 'bath' ? bathScene(FR[0]) : n === 'bed' ? bedScene(FR[0]) : n === 'end' ? endScene() : yardScene()),
+  start(){ $('#bPlay').click(); }};
+
+// "More games" link back to the landing page, shown only on the live site.
+try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = false; } catch (e) {}
+// Offline support.
+try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+</script>
+</body>
+</html>
