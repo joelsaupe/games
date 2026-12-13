@@ -73,9 +73,16 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
 ## Bath & Bedtime notes
 
 - It's for a 2-year-old: nothing can be lost or failed, there are no timers and no text to read,
-  every tap does something, and spoken words carry the instructions. Keep it that way.
-- Settings sit behind a press-and-hold on the moon button (a grown-up gate). Its "More games"
-  link lives inside that panel rather than on screen, so little hands can't leave the game.
+  and every tap does something. A glowing ring and a tapping hand show what to touch next, and a
+  dotted arrow shows where a dragged piece goes (`guide()`, drawn on the canvas); every scene sets
+  it each frame. Narration is optional and off by default. Keep it that way.
+- Each friend goes yard → bath (scrub, rinse, dry, then brush teeth) → pajamas → bed. Teeth and
+  pajamas are drag and drop (`makeItem`): a piece let go anywhere else floats home, and after two
+  misses or two taps it glides partway to its target to show the way; after two misses any drop
+  counts. The chosen pajamas (`G.pj`) stay on in bed and in the goodnight scene.
+- Settings sit behind a press-and-hold on the moon button (a grown-up gate). The "More games"
+  link is on the start screen and inside that panel, never on screen mid-game, so little hands
+  can't leave the game.
 - After all four friends are asleep it plays a lullaby, wakes everyone up in the morning and starts
   over by itself; no grown-up is needed.
 - Spoken lines use the device's speech voice unless `voice/manifest.json` lists recorded clips,
@@ -84,7 +91,9 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
   regenerate `voice/phrases.txt` from `BB.phrases()` and tell Joel to rerun the script.
 - Background music is three original 8-bar tunes (`SONGS`: yard, bath, bed) played by a small
   Web Audio step sequencer; it ducks under the voice and stops at lights-out for the lullaby.
-  Sound effects, music and recorded voice all go through one compressor (`bus`).
+  Sound effects, music and recorded voice all go through one compressor (`bus`), then the output
+  gain set by the grown-up Volume setting (`VOLS`: Quiet, Medium, Loud), which also scales the
+  speech voice. Keep Medium gentle: a phone at low volume should still be quiet.
 - On iPhone and iPad the speech voice turns other sound down while it talks, and web audio can go
   quiet after the app is backgrounded. So speech starts a beat after a sound effect, the audio
   context resumes after interruptions and is rebuilt on the next tap after 20+ seconds away.

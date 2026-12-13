@@ -27,30 +27,58 @@ pillow|Pillow!
 everyone-is-asleep-goodnight-everyone|Everyone is asleep. Goodnight, everyone!
 good-morning-everyone-time-to-play|Good morning, everyone! Time to play!
 hi-let-s-take-a-bath|Hi! Let's take a bath!
+let-s-brush-teeth-toothpaste-on-the-brush|Let's brush teeth! Toothpaste on the brush!
+toothpaste-now-brush-brush|Toothpaste! Now brush, brush!
+toothbrush|Toothbrush!
+toothpaste|Toothpaste!
+open-wide|Open wide!
+brush-brush|Brush, brush!
+sparkly-teeth|Sparkly teeth!
+put-toothpaste-on-the-brush|Put toothpaste on the brush!
+brush-the-teeth|Brush the teeth!
+pajama-time-pick-a-shirt-and-pants|Pajama time! Pick a shirt and pants!
+blue-shirt|Blue shirt!
+red-shirt|Red shirt!
+blue-pants|Blue pants!
+red-pants|Red pants!
+now-the-pants|Now the pants!
+now-a-shirt|Now a shirt!
 woof-woof|Woof woof!
 puppy-woof-woof|Puppy! Woof woof!
 uh-oh-puppy-is-all-muddy-scrub-scrub|Uh oh! Puppy is all muddy! Scrub, scrub!
 all-clean-yay-puppy|All clean! Yay, Puppy!
 time-for-bed-puppy-hop-into-bed|Time for bed, Puppy! Hop into bed!
 goodnight-puppy|Goodnight, Puppy!
+cozy-pajamas-puppy|Cozy pajamas, Puppy!
+put-the-shirt-on-puppy|Put the shirt on Puppy!
+put-the-pants-on-puppy|Put the pants on Puppy!
 meow|Meow!
 kitty-meow|Kitty! Meow!
 uh-oh-kitty-is-all-muddy-scrub-scrub|Uh oh! Kitty is all muddy! Scrub, scrub!
 all-clean-yay-kitty|All clean! Yay, Kitty!
 time-for-bed-kitty-hop-into-bed|Time for bed, Kitty! Hop into bed!
 goodnight-kitty|Goodnight, Kitty!
+cozy-pajamas-kitty|Cozy pajamas, Kitty!
+put-the-shirt-on-kitty|Put the shirt on Kitty!
+put-the-pants-on-kitty|Put the pants on Kitty!
 oink-oink|Oink oink!
 piggy-oink-oink|Piggy! Oink oink!
 uh-oh-piggy-is-all-muddy-scrub-scrub|Uh oh! Piggy is all muddy! Scrub, scrub!
 all-clean-yay-piggy|All clean! Yay, Piggy!
 time-for-bed-piggy-hop-into-bed|Time for bed, Piggy! Hop into bed!
 goodnight-piggy|Goodnight, Piggy!
+cozy-pajamas-piggy|Cozy pajamas, Piggy!
+put-the-shirt-on-piggy|Put the shirt on Piggy!
+put-the-pants-on-piggy|Put the pants on Piggy!
 hop-hop|Hop, hop!
 bunny-hop-hop|Bunny! Hop, hop!
 uh-oh-bunny-is-all-muddy-scrub-scrub|Uh oh! Bunny is all muddy! Scrub, scrub!
 all-clean-yay-bunny|All clean! Yay, Bunny!
 time-for-bed-bunny-hop-into-bed|Time for bed, Bunny! Hop into bed!
 goodnight-bunny|Goodnight, Bunny!
+cozy-pajamas-bunny|Cozy pajamas, Bunny!
+put-the-shirt-on-bunny|Put the shirt on Bunny!
+put-the-pants-on-bunny|Put the pants on Bunny!
 ear|Ear!
 ear-all-dry|Ear! All dry!
 scrub-the-ear|Scrub the ear!

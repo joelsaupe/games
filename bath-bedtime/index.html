@@ -35,6 +35,9 @@ h1 span{color:var(--accent)}
   background:radial-gradient(circle at 34% 28%,#fff 0 11%,#d6f3ff 12%,#86d0f5 72%,#5fb8e8);box-shadow:0 10px 0 rgba(61,47,82,.45);
   display:grid;place-items:center;animation:bob 2.2s ease-in-out infinite;touch-action:manipulation}
 #bPlay svg{width:44%;height:44%;margin-left:8%}
+.back{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;
+  min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.back[hidden]{display:none}
 @keyframes bob{50%{transform:translateY(-10px) scale(1.04)}}
 .tip{margin:0;font-size:14px;max-width:30em;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 #fade{position:fixed;inset:0;background:#1b1f4a;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:4}
@@ -60,6 +63,9 @@ h1 span{color:var(--accent)}
 .small{font-size:13px;opacity:.75;margin:2px 0 0;line-height:1.35}
 .voice select{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border-radius:14px;border:2px solid #dfe2ef;background:#fff;color:var(--ol)}
 .try{padding:10px 18px;flex:none}
+.seg{display:flex;gap:4px;background:#eef0f8;border-radius:99px;padding:4px}
+.seg button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:99px;padding:8px 12px;background:none;color:var(--ol);cursor:pointer;touch-action:manipulation}
+.seg button.on{background:#2a2f66;color:#fff}
 </style>
 </head>
 <body>
@@ -67,9 +73,10 @@ h1 span{color:var(--accent)}
 <canvas id="fx"></canvas>
 <div id="probe"></div>
 <div class="ov" id="menu">
+  <a class="back" id="moreTop" href="../" hidden>&larr; More games</a>
   <h1>Bath <span>&amp;</span> Bedtime</h1>
   <button id="bPlay" aria-label="Play"><svg viewBox="0 0 40 40"><path d="M9 5 L35 20 L9 35 Z" fill="#fff" stroke="#3d2f52" stroke-width="4" stroke-linejoin="round"/></svg></button>
-  <p class="tip">Scrub, rinse, dry and tuck in four muddy friends.<br>Grown-ups: press and hold the moon for settings.</p>
+  <p class="tip">Bath, teeth, pajamas and bed for four muddy friends.<br>Grown-ups: press and hold the moon for settings.</p>
 </div>
 <button id="gate" aria-label="Grown-up settings (press and hold)">
   <svg viewBox="0 0 48 48"><path d="M27 12 A12.5 12.5 0 1 0 36 31 A10 10 0 1 1 27 12 Z" fill="#ffe7a0"/><circle class="ring" cx="24" cy="24" r="21"/></svg>
@@ -79,6 +86,7 @@ h1 span{color:var(--accent)}
     <h2>Grown-ups</h2>
     <div class="row"><span>Sound effects</span><button class="tog" id="tSnd" aria-label="Sound effects"></button></div>
     <div class="row"><span>Music</span><button class="tog" id="tMus" aria-label="Music"></button></div>
+    <div class="row"><span>Volume</span><div class="seg" id="volSeg" role="group" aria-label="Volume"><button data-v="quiet">Quiet</button><button data-v="medium">Medium</button><button data-v="loud">Loud</button></div></div>
     <div class="row"><span>Spoken words</span><button class="tog" id="tVoice" aria-label="Spoken words"></button></div>
     <div class="row voice"><select id="selVoice" aria-label="Voice"></select><button class="btn ghost try" id="bTry">Try</button></div>
     <p class="small" id="voiceNow"></p>
@@ -127,13 +135,19 @@ function starD(r, ir = r * .45, n = 5){
 /* ---------- settings (keys are namespaced by slug: every game shares one website) ---------- */
 const KEY = 'bath-bedtime';
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
-const S = Object.assign({snd: true, music: true, voice: true, voiceURI: ''}, load());
-function save(){ try { localStorage.setItem(KEY, JSON.stringify({snd: S.snd, music: S.music, voice: S.voice, voiceURI: S.voiceURI})); } catch (e) {} }
+const S = Object.assign({snd: true, music: true, voice: false, voiceURI: '', vol: 'medium'}, load());
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({snd: S.snd, music: S.music, voice: S.voice, voiceURI: S.voiceURI, vol: S.vol, sv: S.sv})); } catch (e) {} }
+// Narration is off unless a grown-up turns it on. Settings version 2 switches it off once for anyone who
+// had the old default.
+if (S.sv !== 2){ S.voice = false; S.sv = 2; save(); }
+// Game volume, set in the grown-up panel: scales sound effects, music, recorded voice and the speech voice.
+const VOLS = {quiet: {out: .35, voice: .4}, medium: {out: .7, voice: .7}, loud: {out: 1.2, voice: 1}};
+const vset = () => VOLS[S.vol] || VOLS.medium;
 
 /* ---------- sound: Web Audio synth, no audio files ---------- */
 // Sound effects (mg), music (musG) and recorded voice all go through one compressor (bus), which
 // keeps them even and loud enough on a phone or tablet speaker.
-let ac = null, bus = null, mg = null, musG = null, nb = null, stream = null, acStale = false, lastSfxT = 0;
+let ac = null, bus = null, outG = null, mg = null, musG = null, nb = null, stream = null, acStale = false, lastSfxT = 0;
 function audioInit(){
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   // iOS can leave web audio silent after the app has been in the background, even while it says it's
@@ -144,7 +158,7 @@ function audioInit(){
   try {
     ac = new C();
     bus = ac.createDynamicsCompressor(); bus.threshold.value = -20; bus.knee.value = 12; bus.ratio.value = 4; bus.attack.value = .003; bus.release.value = .2;
-    const out = ac.createGain(); out.gain.value = 1.6; bus.connect(out); out.connect(ac.destination);
+    outG = ac.createGain(); outG.gain.value = vset().out; bus.connect(outG); outG.connect(ac.destination);
     mg = ac.createGain(); mg.gain.value = S.snd ? 1 : 0; mg.connect(bus);
     musG = ac.createGain(); musG.gain.value = 0; musG.connect(bus);
     nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
@@ -240,7 +254,7 @@ function musTick(){
 }
 function musLevel(){
   if (!ac || !musG) return;
-  const v = S.music && MUS.song ? .55 * (talking ? .4 : 1) : 0, t = ac.currentTime;
+  const v = S.music && MUS.song ? .3 * (talking ? .45 : 1) : 0, t = ac.currentTime;
   musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(v, t, talking ? .08 : .45);
 }
 function musicPlay(name){ if (MUS.song !== name){ MUS.song = name; MUS.step = 0; MUS.next = 0; } musLevel(); }
@@ -250,7 +264,7 @@ const lastS = {};
 function sfx(n){
   if (!ac || !S.snd) return;
   lastSfxT = performance.now();
-  const now = ac.currentTime, gap = {pop: .05, scrub: .085, fluff: .11, squeak: .14, boop: .06, chime: .05, splash: .25}[n] || 0;
+  const now = ac.currentTime, gap = {pop: .05, scrub: .085, fluff: .11, squeak: .14, boop: .06, chime: .05, splash: .25, brush: .07, pick: .1}[n] || 0;
   if (gap && now - (lastS[n] || 0) < gap) return; lastS[n] = now;
   try { switch (n){
     case 'pop': { const f = rnd(500, 900); tone(f, .07, {vol: .22, f2: f * 2.2}); break; }
@@ -270,6 +284,10 @@ function sfx(n){
     case 'giggle': [700, 840, 760, 920, 860].forEach((f, i) => tone(f, .07, {at: i * .075, vol: .13, f2: f * 1.12})); break;
     case 'mud': noise(.28, {type: 'lowpass', f: 520, vol: .38}); tone(130, .2, {vol: .2, f2: 70}); break;
     case 'soft': bell(pick(PENTA) / 2, 0, .09, 1.2); break;
+    case 'pick': tone(560, .1, {vol: .18, f2: 900}); break;
+    case 'snap': tone(900, .07, {vol: .2, f2: 480}); bell(pick(PENTA), .05, .14, .9); break;
+    case 'squish': noise(.24, {type: 'lowpass', f: 900, f2: 280, vol: .32, atk: .02}); tone(320, .2, {vol: .12, f2: 170}); break;
+    case 'brush': noise(.07, {f: rnd(3000, 4200), q: 3, vol: .16, atk: .01}); break;
   } } catch (e) {}
 }
 function streamOn(on){
@@ -344,7 +362,7 @@ function getClip(id){
 function stopClip(){ if (curSrc){ const s = curSrc; curSrc = null; try { s.stop(); } catch (e) {} } }
 function say(text, o = {}){
   if (SAID.length < 400) SAID.push(text);
-  if (!S.voice) return;
+  if (!S.voice && !o.force) return;
   if (o.now){ pend = null; stopClip(); try { SP && SP.cancel(); } catch (e) {} speak(text, o); return; }
   if (talking && performance.now() - talkT < 5000){ pend = [text, o]; return; }
   speak(text, o);
@@ -377,7 +395,7 @@ function tts(text, o, done, id){
   try {
     const u = new SpeechSynthesisUtterance(text);
     // Natural pitch and a slightly slow pace sound warmer than a raised pitch.
-    u.rate = o.rate || .92; u.pitch = o.pitch || 1.04; u.volume = o.vol == null ? 1 : o.vol;
+    u.rate = o.rate || .92; u.pitch = o.pitch || 1.04; u.volume = (o.vol == null ? 1 : o.vol) * vset().voice;
     if (VOICE){ u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = 'en-US';
     u.onend = done;
     u.onerror = e => { if (VOICE && !VOICE.localService && e && /network|synthesis/.test(e.error || '')){ localOnly = true; loadVoices(); } done(); };
@@ -397,13 +415,67 @@ function allPhrases(){
   const L = new Set(['Look! Muddy friends! Who needs a bath?', 'Who needs a bath?', 'Who needs a bath? Tap a friend!', 'Mud! Splash!', 'Sun!', 'Cloud!', 'Flower!',
     'Duck!', 'Splash!', 'Bubbles!', 'Water!', 'Lots of bubbles! Now rinse!', 'Bubbles all gone! Now dry off!',
     'Bed!', 'Now the blanket!', 'Blanket! So cozy!', 'Now turn off the light!', 'Hop into bed!', 'Tap the blanket!', 'Turn off the light!',
-    'Shh. Sleeping.', 'Teddy bear!', 'Moon!', 'Star!', 'Lamp!', 'Pillow!', 'Everyone is asleep. Goodnight, everyone!', 'Good morning, everyone! Time to play!', "Hi! Let's take a bath!"]);
+    'Shh. Sleeping.', 'Teddy bear!', 'Moon!', 'Star!', 'Lamp!', 'Pillow!', 'Everyone is asleep. Goodnight, everyone!', 'Good morning, everyone! Time to play!', "Hi! Let's take a bath!",
+    "Let's brush teeth! Toothpaste on the brush!", 'Toothpaste! Now brush, brush!', 'Toothbrush!', 'Toothpaste!', 'Open wide!', 'Brush, brush!',
+    'Sparkly teeth!', 'Put toothpaste on the brush!', 'Brush the teeth!',
+    'Pajama time! Pick a shirt and pants!', 'Blue shirt!', 'Red shirt!', 'Blue pants!', 'Red pants!', 'Now the pants!', 'Now a shirt!']);
   for (const f of FR){
-    for (const t of [f.snd, `${f.name}! ${f.snd}`, `Uh oh! ${f.name} is all muddy! Scrub, scrub!`, `All clean! Yay, ${f.name}!`, `Time for bed, ${f.name}! Hop into bed!`, `Goodnight, ${f.name}!`]) L.add(t);
+    for (const t of [f.snd, `${f.name}! ${f.snd}`, `Uh oh! ${f.name} is all muddy! Scrub, scrub!`, `All clean! Yay, ${f.name}!`, `Time for bed, ${f.name}! Hop into bed!`, `Goodnight, ${f.name}!`,
+      `Cozy pajamas, ${f.name}!`, `Put the shirt on ${f.name}!`, `Put the pants on ${f.name}!`]) L.add(t);
   }
   for (const p in WORD){ const w = WORD[p]; L.add(w + '!'); L.add(w + '! All dry!'); for (const v of ['Scrub', 'Rinse', 'Dry']) L.add(`${v} the ${w.toLowerCase()}!`); }
   return [...L];
 }
+
+/* ---------- "touch here next": a glowing ring, a tapping hand and, while dragging, a dotted arrow ----------
+   Each scene sets the guide every frame with guide(rings, hand, arrow, hot). A ring is {x, y, r} or
+   {x, y, rx, ry}; hand is the point to tap; arrow is {x1, y1, x2, y2}; hot turns the ring green when a
+   dragged piece is in the right place. Drawn on the canvas above the scene. */
+const GUIDE = {rings: [], hand: null, arrow: null, hot: false};
+function guide(rings = [], hand = null, arrow = null, hot = false){ GUIDE.rings = rings; GUIDE.hand = hand; GUIDE.arrow = arrow; GUIDE.hot = hot; }
+function rr(c, x, y, w, h, r){ c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawHand(x, y, t){
+  const c = fctx, right = x > W - 130 * U, low = y > H - 150 * U;
+  const dx = right ? -.55 : .55, dy = low ? -1 : 1, n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;
+  const tap = (1 - Math.abs(Math.sin(t * 3.2))) * 14 * U;
+  c.save(); c.translate(x + ux * (8 * U + tap), y + uy * (8 * U + tap)); c.rotate(Math.atan2(uy, ux) - Math.PI / 2); c.scale(1.15 * U, 1.15 * U);
+  c.shadowColor = 'rgba(30,20,50,.3)'; c.shadowBlur = 8; c.lineJoin = 'round'; c.lineWidth = 3.2; c.strokeStyle = OL; c.fillStyle = '#fff';
+  c.beginPath(); rr(c, -21, 34, 42, 40, 15); c.fill(); c.stroke();
+  c.beginPath(); c.ellipse(-22, 48, 8, 14, -.5, 0, 6.283); c.fill(); c.stroke();
+  c.shadowBlur = 0; c.beginPath(); rr(c, -8, 0, 16, 46, 8); c.fill(); c.stroke();
+  c.beginPath(); for (const xx of [-1, 8]) { c.moveTo(xx, 40); c.lineTo(xx, 50); } c.lineWidth = 2.4; c.stroke();
+  c.restore();
+}
+function drawArrow(a, t){
+  const c = fctx, dx = a.x2 - a.x1, dy = a.y2 - a.y1, len = Math.hypot(dx, dy);
+  if (len < 36 * U) return;
+  const ux = dx / len, uy = dy / len, cut = Math.min(46 * U, len * .22);
+  const sx = a.x1 + ux * cut, sy = a.y1 + uy * cut, ex = a.x2 - ux * cut, ey = a.y2 - uy * cut;
+  let px = -uy, py = ux; if (py > 0){ px = -px; py = -py; } // bow upward
+  const mx = (sx + ex) / 2 + px * len * .16, my = (sy + ey) / 2 + py * len * .16;
+  c.save(); c.lineCap = 'round'; c.setLineDash([16 * U, 12 * U]); c.lineDashOffset = -t * 80 * U;
+  c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(mx, my, ex, ey);
+  c.strokeStyle = 'rgba(61,47,82,.45)'; c.lineWidth = 11 * U; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 6 * U; c.stroke();
+  c.setLineDash([]);
+  const tx = ex - mx, ty = ey - my, tl = Math.hypot(tx, ty) || 1, ax = tx / tl, ay = ty / tl, s = 20 * U;
+  c.beginPath(); c.moveTo(ex + ax * s * .6, ey + ay * s * .6); c.lineTo(ex - ax * s * .6 - ay * s * .7, ey - ay * s * .6 + ax * s * .7);
+  c.lineTo(ex - ax * s * .6 + ay * s * .7, ey - ay * s * .6 - ax * s * .7); c.closePath();
+  c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OL; c.lineWidth = 3 * U; c.lineJoin = 'round'; c.stroke();
+  c.restore();
+}
+function drawGuide(t){
+  const c = fctx, col = GUIDE.hot ? '#5fe08f' : '#ffd23f';
+  for (const g of GUIDE.rings){
+    const rx = g.rx || g.r, ry = g.ry || g.r, pul = 1 + .06 * Math.sin(t * 6), ph = (t * .7) % 1;
+    c.save(); c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 16 * U; c.lineWidth = (GUIDE.hot ? 8 : 6) * U;
+    c.beginPath(); c.ellipse(g.x, g.y, rx * pul, ry * pul, 0, 0, 6.283); c.stroke(); c.restore();
+    c.save(); c.globalAlpha = (1 - ph) * .7; c.strokeStyle = '#fff'; c.lineWidth = 4 * U;
+    c.beginPath(); c.ellipse(g.x, g.y, rx * (1 + ph * .45), ry * (1 + ph * .45), 0, 0, 6.283); c.stroke(); c.restore();
+  }
+  if (GUIDE.arrow) drawArrow(GUIDE.arrow, t);
+  if (GUIDE.hand) drawHand(GUIDE.hand.x, GUIDE.hand.y, t);
+}
+const boxOf = el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; };
 
 /* ---------- particles (canvas over the scene) ---------- */
 const P = [];
@@ -494,7 +566,9 @@ function makeAnimal(f){
   // body, tummy, feet
   E('ellipse', {cx: 0, cy: 5, rx: 92, ry: 100, fill: f.body, ...ST()}, b);
   E('ellipse', {cx: 0, cy: 12, rx: 58, ry: 66, fill: f.belly}, b);
+  A.pantsG = E('g', null, b);
   for (const s of [-1, 1]) E('ellipse', {cx: 42 * s, cy: 104, rx: 34, ry: 19, fill: f.body, ...ST()}, b);
+  A.topG = E('g', null, b);
   // ears that sit behind the head
   const ears = (fn) => { for (const s of [-1, 1]) fn(E('g', {transform: `scale(${s} 1)`}, b)); };
   if (id === 'kitty') ears(g => { E('path', {d: 'M -86 -178 L -66 -262 L -14 -232 Z', fill: f.body, ...ST()}, g); E('path', {d: 'M -70 -196 L -63 -240 L -36 -224 Z', fill: f.inner}, g); });
@@ -510,23 +584,46 @@ function makeAnimal(f){
   for (const s of [-1, 1]){ E('circle', {cx: 34 * s, cy: -160, r: 13, fill: OL}, A.eyes); E('circle', {cx: 34 * s + 4, cy: -165, r: 4.5, fill: '#fff'}, A.eyes); }
   A.eyesC = E('g', {opacity: 0}, b);
   for (const s of [-1, 1]) E('path', {d: `M ${34 * s - 14} -160 Q ${34 * s} -149 ${34 * s + 14} -160`, fill: 'none', ...ST(5)}, A.eyesC);
+  A.mouth = E('g', null, b);
+  const my = id === 'piggy' ? -82 : -98; A.my = my;
   if (id === 'piggy'){
     E('ellipse', {cx: 0, cy: -122, rx: 36, ry: 25, fill: f.nose, ...ST(5)}, b);
     for (const s of [-1, 1]) E('ellipse', {cx: 11 * s, cy: -122, rx: 5, ry: 8, fill: '#b4566f'}, b);
-    E('path', {d: 'M -20 -90 Q 0 -78 20 -90', fill: 'none', ...ST(5)}, b);
+    E('path', {d: 'M -20 -90 Q 0 -78 20 -90', fill: 'none', ...ST(5)}, A.mouth);
   } else {
-    E('path', {d: 'M 0 -118 L 0 -105 M -16 -106 Q -8 -96 0 -104 Q 8 -96 16 -106', fill: 'none', ...ST(5)}, b);
+    E('path', {d: 'M 0 -118 L 0 -105 M -16 -106 Q -8 -96 0 -104 Q 8 -96 16 -106', fill: 'none', ...ST(5)}, A.mouth);
     E('path', {d: 'M -13 -134 Q 0 -138 13 -134 Q 6 -120 0 -118 Q -6 -120 -13 -134 Z', fill: f.nose, ...ST(3)}, b);
   }
-  if (id === 'bunny') E('rect', {x: -7, y: -103, width: 14, height: 12, rx: 3, fill: '#fff', ...ST(3)}, b);
+  if (id === 'bunny') E('rect', {x: -7, y: -103, width: 14, height: 12, rx: 3, fill: '#fff', ...ST(3)}, A.mouth);
+  // open wide, for brushing teeth
+  A.mouthO = E('g', {opacity: 0}, b);
+  E('ellipse', {cx: 0, cy: my + 2, rx: 24, ry: 18, fill: '#7a2f45', ...ST(4)}, A.mouthO);
+  E('ellipse', {cx: 0, cy: my + 11, rx: 13, ry: 6, fill: '#ff8fa3'}, A.mouthO);
+  E('rect', {x: -16, y: my - 13, width: 32, height: 8, rx: 3, fill: '#fff'}, A.mouthO);
+  E('rect', {x: -12, y: my + 9, width: 24, height: 6, rx: 3, fill: '#fff'}, A.mouthO);
+  A.setMouth = v => { A.open = v; A.mouth.setAttribute('opacity', v ? 0 : 1); A.mouthO.setAttribute('opacity', v ? 1 : 0); };
   if (id === 'kitty') for (const s of [-1, 1]) E('path', {d: `M ${30 * s} -120 L ${80 * s} -128 M ${30 * s} -112 L ${78 * s} -104`, ...ST(3), opacity: .7}, b);
   if (id === 'puppy') ears(g => E('ellipse', {cx: -88, cy: -140, rx: 30, ry: 60, transform: 'rotate(16 -88 -140)', fill: f.ear, ...ST()}, g));
+  // pajama sleeves sit under the front paws
+  A.sleeves = [-1, 1].map(() => E('g', null, A.bf));
   // front paws (their own layer, so a tub rim or blanket can sit between body and paws)
   A.paws = [-1, 1].map(() => { const g = E('g', null, A.bf);
     E('ellipse', {cx: 0, cy: 0, rx: 29, ry: 22, fill: f.body, ...ST()}, g);
     E('path', {d: 'M -8 -7 L -8 5 M 8 -7 L 8 5', ...ST(4), opacity: .45}, g); return g; });
   A.setPose = p => { A.pose = p; A.paws.forEach((g, i) => { const s = i ? 1 : -1;
-    g.setAttribute('transform', p === 'rim' ? `translate(${72 * s} 58)` : `translate(${86 * s} 24) rotate(${-74 * s})`); }); };
+    g.setAttribute('transform', p === 'rim' ? `translate(${72 * s} 58)` : `translate(${86 * s} 24) rotate(${-74 * s})`);
+    A.sleeves[i].setAttribute('transform', p === 'rim' ? `translate(${72 * s} 14)` : `translate(${80 * s} -4) rotate(${-12 * s})`); }); };
+  A.worn = {};
+  A.wear = (kind, col) => {
+    const g = kind === 'top' ? A.topG : A.pantsG; g.replaceChildren(); if (kind === 'top') A.sleeves.forEach(s => s.replaceChildren());
+    A.worn[kind] = col; if (!col) return;
+    const fill = `url(#pj-${col})`;
+    if (kind === 'pants'){ E('path', {d: PANTS_D, fill, ...ST()}, g); return; }
+    E('path', {d: TOP_D, fill, ...ST()}, g);
+    for (const y of [-34, -4, 26]) E('circle', {cx: 0, cy: y, r: 5, fill: '#fff', ...ST(2.5)}, g);
+    A.sleeves.forEach(s => E('ellipse', {cx: 0, cy: 0, rx: 24, ry: 38, fill, ...ST()}, s));
+  };
+  A.dress = pj => { if (pj){ A.wear('top', pj.top); A.wear('pants', pj.pants); } };
   A.setPose('stand');
   A.setSleep = v => { A.sleep = v; A.eyes.setAttribute('opacity', v ? 0 : 1); A.eyesC.setAttribute('opacity', v ? 1 : 0); };
   A.happy = () => { A.hT = 0; };
@@ -558,6 +655,75 @@ function dropsBlob(g){ const m = E('g', null, g);
     E('path', {d: 'M0 -15 C 7 -5 10 3 0 10 C -10 3 -7 -5 0 -15 Z', fill: '#8ed6ff', stroke: '#3a86c8', 'stroke-width': 2.5}, d);
     E('ellipse', {cx: -3, cy: 1, rx: 2, ry: 3.5, fill: '#fff'}, d); } return m; }
 function makeSpot(A, part){ const [x, y] = anchor(A.f, part); return {part, x, y, g: E('g', {transform: `translate(${x} ${y})`}, A.bs), hp: 1, pin: 1}; }
+
+/* ---------- pajamas, toothbrush and the drag-and-drop helper ---------- */
+// Shapes the friends wear (animal coordinates), and the flat pieces that hang on the clothesline.
+const TOP_D = 'M -88 -46 Q -98 15 -86 62 Q 0 76 86 62 Q 98 15 88 -46 Q 50 -70 0 -68 Q -50 -70 -88 -46 Z';
+const PANTS_D = 'M -90 36 Q -94 80 -72 112 L -10 112 L -4 84 L 4 84 L 10 112 L 72 112 Q 94 80 90 36 Z';
+const TOP_ITEM = 'M -40 -52 L -72 -38 L -88 -4 L -60 8 L -50 -14 L -50 58 L 50 58 L 50 -14 L 60 8 L 88 -4 L 72 -38 L 40 -52 Q 0 -32 -40 -52 Z';
+const PANTS_ITEM = 'M -48 -56 L 48 -56 L 56 58 L 10 58 L 0 -4 L -10 58 L -56 58 Z';
+function pjDefs(d){
+  const b = E('pattern', {id: 'pj-blue', patternUnits: 'userSpaceOnUse', width: 44, height: 44}, d);
+  E('rect', {width: 44, height: 44, fill: '#6aa8ff'}, b);
+  E('path', {d: starD(7, 3), transform: 'translate(11 11)', fill: '#fff3a0'}, b); E('path', {d: starD(7, 3), transform: 'translate(33 33)', fill: '#fff3a0'}, b);
+  const r = E('pattern', {id: 'pj-red', patternUnits: 'userSpaceOnUse', width: 24, height: 24}, d);
+  E('rect', {width: 24, height: 24, fill: '#ff7a7a'}, r); E('rect', {width: 24, height: 9, fill: '#fff'}, r);
+}
+function wallpaperDefs(d){
+  const wp = E('pattern', {id: 'wp', patternUnits: 'userSpaceOnUse', viewBox: '0 0 80 80', width: 80, height: 80}, d);
+  E('rect', {width: 80, height: 80, fill: '#cdbdf0'}, wp);
+  E('circle', {cx: 20, cy: 20, r: 4, fill: '#fff', opacity: .4}, wp); E('circle', {cx: 60, cy: 60, r: 4, fill: '#fff', opacity: .4}, wp);
+  return wp;
+}
+function drawPiece(g, kind, col){
+  const fill = `url(#pj-${col})`;
+  E('path', {d: kind === 'top' ? TOP_ITEM : PANTS_ITEM, fill, ...ST(5)}, g);
+  if (kind === 'top') for (const y of [-26, 2, 30]) E('circle', {cx: 0, cy: y, r: 5, fill: '#fff', ...ST(2.5)}, g);
+  else E('rect', {x: -47, y: -53, width: 94, height: 10, fill: '#fff', opacity: .75}, g);
+  for (const x of [-30, 30]) E('rect', {x: x - 5, y: kind === 'top' ? -60 : -64, width: 10, height: 22, rx: 3, fill: '#d9a066', ...ST(3)}, g);
+}
+function drawBrush(g){ // origin at the bristles, handle to the right
+  E('rect', {x: 14, y: -7, width: 90, height: 14, rx: 7, fill: '#7fd3ff', ...ST(4)}, g);
+  E('rect', {x: -22, y: -12, width: 40, height: 24, rx: 7, fill: '#fff', ...ST(4)}, g);
+  E('rect', {x: -20, y: -30, width: 36, height: 18, rx: 3, fill: '#e3f4ff', ...ST(3)}, g);
+  for (let i = -14; i <= 10; i += 8) E('path', {d: `M ${i} -28 L ${i} -14`, stroke: '#9cc9e8', 'stroke-width': 2.5}, g);
+  g.paste = E('g', {opacity: 0}, g);
+  E('path', {d: 'M -22 -32 Q -14 -46 -4 -36 Q 6 -48 16 -34 Q 20 -28 14 -28 L -18 -28 Q -24 -28 -22 -32 Z', fill: '#fff', ...ST(3)}, g.paste);
+  E('path', {d: 'M -14 -34 Q -6 -40 4 -36 Q 10 -40 14 -34', fill: 'none', stroke: '#5ec27a', 'stroke-width': 3}, g.paste);
+}
+function drawPaste(g){
+  E('path', {d: 'M -46 -16 L 22 -13 L 22 13 L -46 16 Z', fill: '#fff'}, g);
+  E('rect', {x: -30, y: -14, width: 30, height: 28, fill: '#5ec27a'}, g);
+  E('path', {d: 'M -46 -16 L 22 -13 L 22 13 L -46 16 Z', fill: 'none', ...ST(4)}, g);
+  E('rect', {x: 22, y: -9, width: 16, height: 18, rx: 4, fill: '#ffcf3f', ...ST(4)}, g);
+  E('path', {d: 'M -46 -10 L -38 -10 M -46 -2 L -38 -2 M -46 6 L -38 6', stroke: OL, 'stroke-width': 2.5}, g);
+}
+// A piece she can drag. It floats home when let go anywhere that isn't the target, and after two
+// misses (or two taps) it shows her the way by gliding part of the way there and back.
+function makeItem(parent, draw, name){
+  const D = {g: E('g', null, parent), x: 0, y: 0, hx: 0, hy: 0, k: 1, held: null, hidden: false, placed: false, taps: 0, misses: 0, hintT: -1, wig: 9, name};
+  D.in = E('g', null, D.g); draw(D.in);
+  D.home = (x, y, k) => { D.hx = x; D.hy = y; D.k = k; if (!D.placed){ D.x = x; D.y = y; D.placed = true; } };
+  D.show = v => { D.hidden = !v; D.g.style.display = v ? '' : 'none'; };
+  D.grab = p => { D.held = p; D.ox = D.x - p.x; D.oy = D.y - p.y; p.item = D; p.sx = p.x; p.sy = p.y; D.hintT = -1; sfx('pick'); parent.appendChild(D.g); };
+  D.release = () => { if (D.held) D.held.item = null; D.held = null; };
+  D.update = (t, dt, tgt) => {
+    D.wig += dt;
+    let rot = Math.sin(t * 2 + D.hx * .01) * 2, s = 1;
+    if (D.held){ D.x = D.held.x + D.ox; D.y = D.held.y + D.oy; s = 1.15; rot = 0; }
+    else {
+      let x = D.hx, y = D.hy;
+      if (D.hintT >= 0 && tgt){ D.hintT += dt; const u = Math.sin(Math.min(1, D.hintT / 1.8) * Math.PI);
+        x += (tgt.x - x) * .65 * u; y += (tgt.y - y) * .65 * u; if (D.hintT >= 1.8) D.hintT = -1; }
+      const a = D.hintT >= 0 ? .35 : 1 - Math.pow(.004, dt); D.x += (x - D.x) * a; D.y += (y - D.y) * a;
+    }
+    if (D.wig < .5) rot += Math.sin(D.wig * 30) * 12 * (1 - D.wig / .5);
+    D.g.setAttribute('transform', `translate(${D.x.toFixed(1)} ${D.y.toFixed(1)}) scale(${(D.k * s).toFixed(3)}) rotate(${rot.toFixed(1)})`);
+  };
+  return D;
+}
+// A tap without a drag: say its name, wiggle, and after two taps show where it goes.
+function itemTap(D){ D.taps++; D.wig = 0; say(D.name); if (D.taps >= 2) D.hintT = 0; }
 
 /* ---------- props ---------- */
 function makeDuck(parent){
@@ -598,13 +764,13 @@ const pulse = (el, cx, cy, s) => el.setAttribute('transform', s === 1 ? '' : `tr
 
 /* ---------- scene plumbing ---------- */
 let SC = null, sid = 0, busy = false, started = false;
-const G = {asleep: [], first: true};
+const G = {asleep: [], first: true, pj: {}};
 const ptrs = new Map();
 function later(ms, fn){ const id = sid; return setTimeout(() => { if (id === sid) fn(); }, ms); }
 function setScene(sc){
   sid++; ptrs.clear(); streamOn(false);
   stage.replaceChildren(); P.length = 0;
-  SC = sc; sc.build(); sc.layout();
+  guide(); SC = sc; sc.build(); sc.layout();
 }
 function fadeTo(make){
   if (busy) return; busy = true; ptrs.clear(); streamOn(false);
@@ -685,6 +851,8 @@ function yardScene(){
     for (const o of fr) o.A.update(t, dt);
     for (const c of clouds){ c.x += c.sp * dt; const span = W + 240 * U, x = ((c.fx * W + c.x * U) % span) - 120 * U;
       c.g.setAttribute('transform', `translate(${x} ${Math.max(SAFE.t + 40 * U, H * c.fy)}) scale(${U * .7})`); }
+    if (!chosen && fr.length){ const o = fr[Math.floor(t / 2.5) % fr.length], b = boxOf(o.A.g);
+      guide([{x: b.x, y: b.y + b.h * .05, rx: b.w * .58, ry: b.h * .56}], ptrs.size ? null : {x: b.x, y: b.y + b.h * .1}); } else guide();
     if (!chosen && started && idle > 8){ idle = 0; const o = pick(fr); if (o){ o.A.jump(50); sfx('boop'); } say('Who needs a bath? Tap a friend!'); }
   };
   return sc;
@@ -694,6 +862,24 @@ function yardScene(){
 function bathScene(f){
   const sc = {}; let A, area, wall, floor, base, pat, ring, water, duck, sponge, towel, shower, spots = [];
   let phase = 'scrub', idle = 0, hintOn = false, hintN = 0, tx = 0, ty = 0, k = 1, headY = 0, headX = 0, shY = -400, duckJ = 9, shakeT = 9, drainT = -1, dropAcc = 0;
+  let brush, paste, teethP = 0, saidWide = false, saidBrush = false, lastTouch = null;
+  function setGuide(){
+    if (active()){
+      const ref = lastTouch || {x: 0, y: -120}; let best = null, bd = 1e9;
+      for (const s of spots){ if (s.hp <= 0) continue; const d = Math.hypot(s.x - ref.x, s.y - ref.y); if (d < bd){ bd = d; best = s; } }
+      if (best){ const q = Sx(best.x, best.y); guide([{x: q.x, y: q.y, r: 56 * k}], ptrs.size ? null : q); } else guide();
+    } else if (phase === 'paste'){
+      const bt = {x: brush.x, y: brush.y - 12 * k}, near = Math.hypot(paste.x - brush.x, paste.y - brush.y) < 130 * k;
+      if (paste.held) guide([{x: bt.x, y: bt.y, r: 62 * k}], null, {x1: paste.x, y1: paste.y, x2: bt.x, y2: bt.y}, near);
+      else if (brush.held) guide([{x: paste.x, y: paste.y, r: 62 * k}], null, {x1: brush.x, y1: brush.y, x2: paste.x, y2: paste.y}, near);
+      else guide([{x: paste.x - 6 * k, y: paste.y, r: 62 * k}], {x: paste.x - 6 * k, y: paste.y});
+    } else if (phase === 'brush'){
+      const m = mouthXY();
+      if (brush.held){ const d = Math.hypot(brush.x - m.x, brush.y - m.y);
+        guide([{x: m.x, y: m.y, r: 50 * k}], null, d > 150 * k ? {x1: brush.x, y1: brush.y, x2: m.x, y2: m.y} : null, d < 150 * k); }
+      else guide([{x: brush.x + 36 * k, y: brush.y - 6 * k, rx: 86 * k, ry: 46 * k}], {x: brush.x + 10 * k, y: brush.y - 6 * k});
+    } else guide();
+  }
   const tool = {x: 205, y: 10};
   const VERB = {scrub: 'Scrub', rinse: 'Rinse', dry: 'Dry'};
   const L = (x, y) => ({x: (x - tx) / k, y: (y - ty) / k});
@@ -720,9 +906,10 @@ function bathScene(f){
     area.append(A.gf, A.gs);
     const parts = shuffle(['nose', 'tummy', ...shuffle(['ear', 'head', 'cheek', 'paw', 'tail']).slice(0, 3)]);
     spots = parts.map(p => { const s = makeSpot(A, p); s.mud = mudBlob(s.g); s.suds = sudsBlob(s.g); s.suds.setAttribute('transform', 'scale(0)'); return s; });
-    ring = E('circle', {r: 52, fill: 'none', stroke: '#ffcf3f', 'stroke-width': 8, opacity: 0}, A.bs);
+    ring = E('circle', {r: 52, fill: 'none', stroke: '#ffcf3f', 'stroke-width': 8, opacity: 0}, A.bs); ring.style.display = 'none';
     sponge = makeSponge(area); towel = makeTowel(area); towel.style.display = 'none';
     shower = E('g', null, stage); makeShower(shower);
+    paste = makeItem(stage, drawPaste, 'Toothpaste!'); brush = makeItem(stage, drawBrush, 'Toothbrush!'); paste.show(false); brush.show(false);
   };
   sc.layout = () => {
     k = Math.min(W * .92 / 540, H * .9 / 610);
@@ -735,9 +922,41 @@ function bathScene(f){
     const tile = clamp(64 * k, 34, 90); pat.setAttribute('width', tile); pat.setAttribute('height', tile);
     headY = Math.max(SAFE.t + 14 + 40 * k, ty - 392 * k);
     if (!headX) headX = W / 2;
+    const bh = Sx(168, 4), ph = Sx(96, 22); brush.home(bh.x, bh.y, k); paste.home(ph.x, ph.y, k);
   };
   sc.enter = () => { musicPlay('bath'); say(`Uh oh! ${f.name} is all muddy! Scrub, scrub!`, {now: 1}); };
-  sc.dbg = () => ({phase, hp: spots.map(s => +s.hp.toFixed(2)), pts: spots.map(s => Sx(s.x, s.y))});
+  const mouthXY = () => Sx(0, A.my);
+  sc.dbg = () => ({phase, hp: spots.map(s => +s.hp.toFixed(2)), pts: spots.map(s => Sx(s.x, s.y)), teeth: +teethP.toFixed(2),
+    brush: {x: brush.x, y: brush.y}, paste: {x: paste.x, y: paste.y}, mouth: mouthXY()});
+  sc.teeth = () => startTeeth();
+  // Brushing teeth: toothpaste onto the brush, then the brush to the mouth.
+  function startTeeth(){
+    phase = 'paste'; idle = 0; sponge.style.display = towel.style.display = 'none';
+    brush.x = paste.x = W + 160 * k; brush.show(true); paste.show(true);
+    say("Let's brush teeth! Toothpaste on the brush!", {now: 1});
+  }
+  function applyPaste(){
+    phase = 'brush'; idle = 0; paste.release(); paste.show(false); brush.in.paste.setAttribute('opacity', 1);
+    sfx('squish'); sparkle(brush.x, brush.y - 20 * k, 8, ['#fff', '#bff0ff', '#9ee6b0']); say('Toothpaste! Now brush, brush!', {now: 1});
+  }
+  function brushAt(x, y, amt){
+    if (phase !== 'brush') return;
+    const m = mouthXY(), d = Math.hypot(x - m.x, y - m.y);
+    if (d < 150 * k){ if (!A.open){ A.setMouth(true); if (!saidWide){ saidWide = true; say('Open wide!'); } } }
+    else if (A.open) A.setMouth(false);
+    if (d > 120 * k || amt <= 0) return;
+    const before = teethP; teethP = Math.min(1, teethP + amt); idle = 0;
+    if (Math.random() < .5) bubble(m.x + rnd(-24, 24) * k, m.y + rnd(-10, 14) * k, .6);
+    if (before < .45 && teethP >= .45 && !saidBrush){ saidBrush = true; say('Brush, brush!'); }
+    if (teethP >= 1) teethDone();
+  }
+  function teethDone(){
+    phase = 'teethEnd'; brush.release(); brush.hx = W + 200 * k; paste.show(false);
+    A.setMouth(false); A.happy(); A.jump(30); sfx('yay');
+    const m = mouthXY(); sparkle(m.x, m.y, 18, ['#ffffff', '#fff6b0', '#bff0ff']);
+    say('Sparkly teeth!', {now: 1});
+    later(2300, () => fadeTo(() => pjScene(f)));
+  }
   function visSpot(s){
     const h = Math.max(0, s.hp);
     if (phase === 'scrub'){ s.mud.setAttribute('opacity', h.toFixed(3)); s.mud.setAttribute('transform', `scale(${(.55 + .45 * h).toFixed(3)})`);
@@ -778,11 +997,12 @@ function bathScene(f){
       phase = 'end'; sfx('yay'); sfx('shake'); shakeT = 0; towel.style.display = 'none';
       const c = Sx(0, -100); sparkle(c.x, c.y, 24);
       say(`All clean! Yay, ${f.name}!`, {now: 1});
-      later(2900, () => fadeTo(() => bedScene(f)));
+      later(2600, startTeeth);
     }
   }
   sc.down = p => {
-    idle = 0; const l = L(p.x, p.y);
+    idle = 0; const l = L(p.x, p.y); lastTouch = l;
+    if (phase === 'paste' || phase === 'brush') for (const D of [brush, paste]) if (!D.hidden && !D.held && hit(D.g, p.x, p.y, 18)) return D.grab(p);
     if (Math.hypot(l.x + 172, l.y - 6) < 64){ p.duck = 1; duckJ = 0; sfx('squeak'); say('Duck!'); sparkle(p.x, p.y, 6); return; }
     if (phase === 'scrub'){ sfx('scrub'); for (let i = 0; i < 3; i++) bubble(p.x + rnd(-10, 10) * U, p.y + rnd(-10, 10) * U); }
     else if (phase === 'dry'){ sfx('fluff'); fluffP(p.x, p.y); }
@@ -791,8 +1011,14 @@ function bathScene(f){
     rub(l, .3);
   };
   sc.move = p => {
+    if (p.item){
+      if (p.item === brush){ const d = Math.hypot(p.x - p.px, p.y - p.py); brushAt(p.x + brush.ox, p.y + brush.oy, d / k * .0008);
+        if (phase === 'brush' && A.open && d > 2) sfx('brush'); }
+      return;
+    }
     if (p.duck) return;
     const d = Math.hypot(p.x - p.px, p.y - p.py); if (d < .5) return;
+    lastTouch = L(p.x, p.y);
     idle = 0; p.acc = (p.acc || 0) + d;
     if (p.acc > 16 * U){ p.acc = 0;
       if (phase === 'scrub'){ bubble(p.x, p.y); sfx('scrub'); } else if (phase === 'dry'){ fluffP(p.x, p.y); sfx('fluff'); } else if (phase !== 'rinse') bubble(p.x, p.y); }
@@ -840,17 +1066,126 @@ function bathScene(f){
       if (pour){ dropAcc += dt * (prim ? 75 : 30);
         while (dropAcc > 1){ dropAcc--; dropP(headX + rnd(-30, 30) * k, headY + shY + 42 * k, Math.max(headY + 70 * k, pour.y) + rnd(-12, 12) * k); } }
     } else streamOn(false);
+    setGuide();
+    // toothbrush and toothpaste
+    if (!brush.hidden || !paste.hidden){
+      const m = mouthXY();
+      paste.update(t, dt, {x: brush.x, y: brush.y}); brush.update(t, dt, m);
+      if (brush.held) brushAt(brush.x, brush.y, dt * .15); else if (A.open && phase !== 'teethEnd') A.setMouth(false);
+      if ((phase === 'paste' || phase === 'brush') && idle > 6){
+        idle = 0; hintN++;
+        if (phase === 'paste'){ paste.hintT = 0; if (hintN % 2) say('Put toothpaste on the brush!'); }
+        else { brush.hintT = 0; if (hintN % 2) say('Brush the teeth!'); }
+      }
+    }
+  };
+  sc.up = p => {
+    const D = p.item; if (!D) return; D.release();
+    if (Math.hypot(p.x - p.sx, p.y - p.sy) < 14) return itemTap(D);
+    if (phase === 'paste' && (D === paste || D === brush)){
+      // either one dropped on the other counts
+      if (Math.hypot(paste.x - brush.x, paste.y - brush.y) < 130 * k || D.misses >= 2) applyPaste();
+      else { D.misses++; sfx('boop'); if (D.misses >= 2) D.hintT = 0; }
+    }
   };
   return sc;
 }
 
-/* ---------- 3. bedtime room (also used for the goodnight-everyone ending) ---------- */
+/* ---------- 3. pajamas: drag a shirt and pants from the clothesline onto the friend ---------- */
+function pjScene(f){
+  const sc = {}; let A, wall, floor, base, rug, wp, lines, items = [], idle = 0, done = false, hintN = 0;
+  const wear = {top: null, pants: null}, NAME = {top: 'shirt', pants: 'pants'};
+  const center = () => { const r = A.g.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height * .55, r}; };
+  sc.build = () => {
+    addDefs(d => { wp = wallpaperDefs(d); pjDefs(d); });
+    wall = E('rect', {x: 0, y: 0, fill: 'url(#wp)'}, stage);
+    floor = E('rect', {x: 0, fill: '#e7b98a'}, stage); base = E('rect', {x: 0, fill: '#f6f0e8'}, stage);
+    rug = E('ellipse', {fill: '#9adbcf', stroke: OL}, stage);
+    lines = E('path', {fill: 'none', stroke: '#b88a62', 'stroke-linecap': 'round'}, stage);
+    A = makeAnimal(f); A.setPose('stand'); stage.append(A.g, A.gf);
+    items = [['top', 'blue'], ['top', 'red'], ['pants', 'blue'], ['pants', 'red']].map(([kind, col]) => {
+      const D = makeItem(stage, g => drawPiece(g, kind, col), `${col === 'blue' ? 'Blue' : 'Red'} ${NAME[kind]}!`);
+      D.kind = kind; D.col = col; return D; });
+  };
+  sc.layout = () => {
+    const land = W / H >= 1, floorY = H * (land ? .9 : .87);
+    let ik, fx, fs, pos, rows;
+    if (land){ // friend on the left, two short lines of pajamas on the right
+      fs = Math.min(H * .8 / 470, W * .42 / 300); fx = W * .28;
+      ik = Math.min(W * .17 / 180, H * .3 / 130);
+      const xs = [W * .6, W * .83], ys = [Math.max(SAFE.t + 70 * ik, H * .27), H * .64];
+      pos = [[xs[0], ys[0]], [xs[1], ys[0]], [xs[0], ys[1]], [xs[1], ys[1]]];
+      rows = ys.map(y => [W * .47, W * .97, y - 56 * ik]);
+    } else { // two lines of pajamas across the top, friend underneath
+      ik = Math.min(W * .4 / 180, H * .11 / 130);
+      const y0 = Math.max(SAFE.t + 70 * ik + 8, H * .13), ys = [y0, y0 + 150 * ik], xs = [W * .27, W * .73];
+      pos = [[xs[0], ys[0]], [xs[1], ys[0]], [xs[0], ys[1]], [xs[1], ys[1]]];
+      rows = ys.map(y => [W * .03, W * .97, y - 56 * ik]);
+      fx = W / 2; fs = Math.min(W * .78 / 300, (floorY - (ys[1] + 70 * ik) - 24) / 470);
+    }
+    A.place(fx - 40 * fs, floorY - 124 * fs, fs);
+    items.forEach((D, i) => D.home(pos[i][0], pos[i][1], ik));
+    lines.setAttribute('d', rows.map(([a, b, y]) => `M ${a.toFixed(1)} ${y.toFixed(1)} Q ${((a + b) / 2).toFixed(1)} ${(y + 14 * ik).toFixed(1)} ${b.toFixed(1)} ${y.toFixed(1)}`).join(' '));
+    lines.setAttribute('stroke-width', Math.max(2, 4 * ik));
+    wall.setAttribute('width', W); wall.setAttribute('height', H);
+    wp.setAttribute('width', clamp(80 * fs, 40, 110)); wp.setAttribute('height', clamp(80 * fs, 40, 110));
+    const ft = floorY - 50 * fs;
+    floor.setAttribute('y', ft); floor.setAttribute('width', W); floor.setAttribute('height', Math.max(0, H - ft));
+    base.setAttribute('y', ft - 14 * fs); base.setAttribute('width', W); base.setAttribute('height', 16 * fs);
+    rug.setAttribute('cx', fx); rug.setAttribute('cy', floorY + 4 * fs); rug.setAttribute('rx', 210 * fs); rug.setAttribute('ry', 34 * fs); rug.setAttribute('stroke-width', 5 * fs);
+  };
+  sc.enter = () => { musicPlay('bed'); say('Pajama time! Pick a shirt and pants!', {now: 1}); };
+  sc.dbg = () => ({done, wear: {top: wear.top && wear.top.col, pants: wear.pants && wear.pants.col}, items: items.map(D => ({kind: D.kind, col: D.col, x: D.x, y: D.y, hidden: D.hidden})), friend: (({x, y}) => ({x, y}))(center())});
+  function putOn(D){
+    const prev = wear[D.kind], c = center();
+    if (prev && prev !== D){ prev.show(true); prev.x = c.x; prev.y = c.y; } // swap: the old piece floats back to the line
+    wear[D.kind] = D; D.show(false); A.wear(D.kind, D.col); A.happy(); sfx('snap');
+    sparkle(c.x, c.r.top + c.r.height * (D.kind === 'top' ? .55 : .8), 12);
+    say(D.name, {now: 1});
+    if (wear.top && wear.pants) G.pj[f.id] = {top: wear.top.col, pants: wear.pants.col};
+    if (wear.top && wear.pants && !done){
+      done = true;
+      later(1000, () => { sfx('yay'); A.jump(60); say(`Cozy pajamas, ${f.name}!`); });
+      later(3400, () => fadeTo(() => bedScene(f)));
+    } else if (!done) later(800, () => { if (!done) say(wear.top ? 'Now the pants!' : 'Now a shirt!'); });
+  }
+  sc.down = p => {
+    idle = 0;
+    for (let i = items.length - 1; i >= 0; i--){ const D = items[i]; if (!D.hidden && !D.held && hit(D.g, p.x, p.y, 18)) return D.grab(p); }
+    if (hit(A.g, p.x, p.y, 4)){ sfx('giggle'); say(f.snd); A.happy(); return; }
+    tapFx(p.x, p.y);
+  };
+  sc.up = p => {
+    const D = p.item; if (!D) return; D.release();
+    if (Math.hypot(p.x - p.sx, p.y - p.sy) < 14) return itemTap(D);
+    const r = A.g.getBoundingClientRect(), pad = 60;
+    const over = D.x > r.left - pad && D.x < r.right + pad && D.y > r.top - pad && D.y < r.bottom + pad;
+    if (over || D.misses >= 2) putOn(D); else { D.misses++; sfx('boop'); if (D.misses >= 2) D.hintT = 0; }
+  };
+  sc.update = (t, dt) => {
+    idle += dt; A.update(t, dt);
+    const c = center();
+    for (const D of items) D.update(t, dt, c);
+    const held = items.find(D => D.held);
+    if (done) guide();
+    else if (held){ const r = c.r, over = held.x > r.left - 60 && held.x < r.right + 60 && held.y > r.top - 60 && held.y < r.bottom + 60;
+      guide([{x: c.x, y: c.y, rx: r.width * .55, ry: r.height * .5}], null, over ? null : {x1: held.x, y1: held.y, x2: c.x, y2: c.y}, over); }
+    else { const kind = wear.top ? 'pants' : 'top', need = items.filter(D => D.kind === kind && !D.hidden);
+      guide(need.map(D => ({x: D.x, y: D.y, r: 88 * D.k})), need[0] && !ptrs.size ? {x: need[0].x, y: need[0].y} : null); }
+    if (!done && idle > 7){
+      idle = 0; hintN++;
+      const kind = wear.top ? 'pants' : 'top', D = items.find(d => d.kind === kind && !d.hidden);
+      if (D){ D.hintT = 0; if (hintN % 2) say(`Put the ${NAME[kind]} on ${f.name}!`); }
+    }
+  };
+  return sc;
+}
+
+/* ---------- 4. bedtime room (also used for the goodnight-everyone ending) ---------- */
 function makeRoom(mode){
   const R = {mode}; let wp;
   addDefs(d => {
-    wp = E('pattern', {id: 'wp', patternUnits: 'userSpaceOnUse', viewBox: '0 0 80 80', width: 80, height: 80}, d);
-    E('rect', {width: 80, height: 80, fill: '#cdbdf0'}, wp);
-    E('circle', {cx: 20, cy: 20, r: 4, fill: '#fff', opacity: .4}, wp); E('circle', {cx: 60, cy: 60, r: 4, fill: '#fff', opacity: .4}, wp);
+    wp = wallpaperDefs(d); pjDefs(d);
     const q = E('pattern', {id: 'quilt', patternUnits: 'userSpaceOnUse', viewBox: '0 0 60 60', width: 60, height: 60}, d);
     E('rect', {width: 60, height: 60, fill: '#ffcf5c'}, q);
     E('path', {d: starD(8), transform: 'translate(15 15)', fill: '#fff3c4'}, q); E('path', {d: starD(8), transform: 'translate(45 45)', fill: '#fff3c4'}, q);
@@ -962,7 +1297,7 @@ function roomTap(R, p, sleeping){
 
 function bedScene(f){
   const sc = {}; let R, A, step = 'bed', fly = -1, coverT = -1, darkT = -1, idle = 0, zT = 0;
-  sc.build = () => { R = makeRoom('single'); A = makeAnimal(f); A.setPose('stand'); R.loose.append(A.g, A.gf); };
+  sc.build = () => { R = makeRoom('single'); A = makeAnimal(f); A.setPose('stand'); A.dress(G.pj[f.id]); R.loose.append(A.g, A.gf); };
   sc.layout = () => { R.layout(); if (step === 'bed') A.place(R.stand.x, R.stand.y, R.stand.s); };
   sc.enter = () => { musicPlay('bed'); say(`Time for bed, ${f.name}! Hop into bed!`, {now: 1}); };
   sc.dbg = () => ({step});
@@ -1006,6 +1341,10 @@ function bedScene(f){
     if (coverT >= 0){ coverT = Math.min(1, coverT + dt / .6); R.bed.setCover(easeOut(coverT)); if (coverT >= 1) coverT = -1; }
     if (darkT >= 0 && darkT < 1){ darkT = Math.min(1, darkT + dt / 1.4); R.setDark(darkT); }
     const amp = idle > 6 ? .06 : .025, s = 1 + amp * (.5 + .5 * Math.sin(t * 6));
+    const gEl = step === 'bed' ? R.bed.p : step === 'blanket' ? R.bed.blk : step === 'lamp' ? R.lamp.shade : null;
+    if (gEl){ const b = boxOf(gEl), big = step === 'bed';
+      guide([{x: b.x, y: b.y, rx: Math.min(b.w * (big ? .52 : .56), W / 2 - 6), ry: Math.max(b.h * (big ? .52 : .9), 40 * R.k)}], ptrs.size ? null : {x: b.x, y: b.y + (big ? b.h * .12 : 0)}); }
+    else guide();
     pulse(R.bed.p, 0, -80, step === 'bed' ? s : 1); pulse(R.bed.blk, 0, 86, step === 'blanket' ? 1 + (s - 1) * 1.6 : 1); pulse(R.lamp.p, 0, -200, step === 'lamp' ? s : 1);
     if (idle > 7 && (step === 'bed' || step === 'blanket' || step === 'lamp')){
       idle = 0; say({bed: 'Hop into bed!', blanket: 'Tap the blanket!', lamp: 'Turn off the light!'}[step]);
@@ -1017,12 +1356,12 @@ function bedScene(f){
   return sc;
 }
 
-/* ---------- 4. goodnight, everyone ---------- */
+/* ---------- 5. goodnight, everyone ---------- */
 function endScene(){
   const sc = {}; let R, As = [], zT = 0, zi = 0, dawn = -1;
   sc.build = () => {
     R = makeRoom('all'); R.lamp.setOn(false); R.setDark(1); R.bed.setCover(1);
-    As = FR.map((f, i) => { const A = makeAnimal(f), s = .6; A.setPose('rim'); A.setSleep(true); A.sleepTilt = i % 2 ? 6 : -6; A.st = A.sleepTilt; A.t0 = i * 1.3;
+    As = FR.map((f, i) => { const A = makeAnimal(f), s = .6; A.setPose('rim'); A.dress(G.pj[f.id] || {top: 'blue', pants: 'blue'}); A.setSleep(true); A.sleepTilt = i % 2 ? 6 : -6; A.st = A.sleepTilt; A.t0 = i * 1.3;
       R.bed.slotBack.append(A.g); R.bed.slotFront.append(A.gf); A.place((i - 1.5) * 175, -5 - 55 * s, s); A.hx = (i - 1.5) * 175; return A; });
   };
   sc.layout = () => R.layout();
@@ -1036,7 +1375,7 @@ function endScene(){
     dawn = 0; R.morning(); sfx('yay');
     for (const A of As){ A.setSleep(false); A.sleepTilt = 0; A.happy(); A.jump(40); }
     say('Good morning, everyone! Time to play!', {now: 1});
-    later(4200, () => { G.asleep = []; G.first = true; fadeTo(yardScene); });
+    later(4200, () => { G.asleep = []; G.first = true; G.pj = {}; fadeTo(yardScene); });
   }
   sc.down = p => {
     if (dawn >= 0){ for (const A of As) if (hit(A.g, p.x, p.y, 0)){ sfx('giggle'); say(A.f.snd); A.happy(); return; } tapFx(p.x, p.y); return; }
@@ -1089,7 +1428,8 @@ function holdEnd(){ cancelAnimationFrame(holdRaf); holdStart = 0; ringEl.style.s
 gate.addEventListener('pointerdown', e => { e.preventDefault(); holdStart = performance.now(); holdTick(); });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) gate.addEventListener(ev, holdEnd);
 gate.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openPanel(); } });
-function syncToggles(){ $('#tSnd').classList.toggle('on', S.snd); $('#tMus').classList.toggle('on', S.music); $('#tVoice').classList.toggle('on', S.voice); }
+function syncToggles(){ $('#tSnd').classList.toggle('on', S.snd); $('#tMus').classList.toggle('on', S.music); $('#tVoice').classList.toggle('on', S.voice);
+  for (const b of $('#volSeg').children) b.classList.toggle('on', b.dataset.v === (VOLS[S.vol] ? S.vol : 'medium')); }
 function openPanel(){ hush(); streamOn(false); syncToggles(); loadVoices(); fillVoiceList(); panel.hidden = false; }
 function fillVoiceList(){
   const sel = $('#selVoice'), opts = [['', 'Best voice on this device']];
@@ -1100,13 +1440,18 @@ function fillVoiceList(){
   $('#voiceNow').textContent = 'Speaking with: ' + voiceLabel();
 }
 $('#selVoice').onchange = e => { S.voiceURI = e.target.value; save(); loadVoices(); fillVoiceList(); hush(); say("Hi! Let's take a bath!", {now: 1}); };
-$('#bTry').onclick = () => { audioInit(); hush(); say("Hi! Let's take a bath!", {now: 1}); };
+$('#bTry').onclick = () => { audioInit(); hush(); say("Hi! Let's take a bath!", {now: 1, force: 1}); };
 $('#bClose').onclick = () => { panel.hidden = true; };
 $('#tSnd').onclick = () => { S.snd = !S.snd; save(); syncToggles(); audioInit(); if (mg) mg.gain.value = S.snd ? 1 : 0; if (S.snd) sfx('chime'); };
 $('#tMus').onclick = () => { S.music = !S.music; save(); syncToggles(); audioInit(); musLevel(); };
+$('#volSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.vol = b.dataset.v; save(); syncToggles(); audioInit(); if (outG) outG.gain.value = vset().out;
+  sfx('chime'); say("Hi! Let's take a bath!", {now: 1});
+};
 $('#tVoice').onclick = () => { S.voice = !S.voice; save(); syncToggles(); if (S.voice) say("Hi! Let's take a bath!", {now: 1}); else hush(); };
 $('#bRestart').onclick = () => {
-  panel.hidden = true; G.asleep = []; G.first = true;
+  panel.hidden = true; G.asleep = []; G.first = true; G.pj = {};
   if (!started){ setScene(yardScene()); return; }
   fadeTo(yardScene);
 };
@@ -1129,17 +1474,18 @@ function frame(now){
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   if (SC && SC.update && started) SC.update(now / 1000, dt);
   else if (SC && SC.update) SC.update(now / 1000, 0);
-  musTick(); stepP(dt); drawP();
+  musTick(); stepP(dt); drawP(); if (started && !busy) drawGuide(now / 1000);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
 // Test hooks for Playwright.
-window.BB = {G, FR, SAID, MUS, phrases: allPhrases, pid, voice: voiceLabel, get ac(){ return ac; }, get bus(){ return bus; }, get scene(){ return SC; }, go: n => setScene(n === 'bath' ? bathScene(FR[0]) : n === 'bed' ? bedScene(FR[0]) : n === 'end' ? endScene() : yardScene()),
+window.BB = {G, FR, SAID, MUS, phrases: allPhrases, pid, voice: voiceLabel, get ac(){ return ac; }, get bus(){ return bus; }, get scene(){ return SC; }, go: (n, i = 0) => setScene(n === 'bath' ? bathScene(FR[i]) : n === 'pj' ? pjScene(FR[i]) : n === 'bed' ? bedScene(FR[i]) : n === 'end' ? endScene() : yardScene()),
   start(){ $('#bPlay').click(); }};
 
 // "More games" link back to the landing page, shown only on the live site.
-try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = false; } catch (e) {}
+// Shown on the start screen (a grown-up taps Play) and in the grown-up panel, never mid-game.
+try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = $('#moreTop').hidden = false; } catch (e) {}
 // Offline support.
 try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 </script>
