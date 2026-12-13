@@ -87,7 +87,7 @@ function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } cat
 function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
 
 // "More games" link back to the landing page, shown only on the live site.
-try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = false; } catch (e) {}
+try { if (window.self === window.top && /(github\.io|sockfort\.games)$/.test(location.hostname)) $('#more').hidden = false; } catch (e) {}
 // Offline support.
 try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 </script>

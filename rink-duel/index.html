@@ -2152,7 +2152,7 @@ try{
   if(ios&&!standalone&&window.self===window.top)$('#ios').hidden=false;
 }catch(e){}
 try{if(window.isSecureContext&&'serviceWorker' in navigator&&window.self===window.top)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
-try{if(window.self===window.top&&/github\.io$/.test(location.hostname))$('#more').hidden=false}catch(e){}
+try{if(window.self===window.top&&/(github\.io|sockfort\.games)$/.test(location.hostname))$('#more').hidden=false}catch(e){}
 
 /* QR: tiny QR code encoder + camera decoder (byte mode, versions 1-10). */
 const QR=(()=>{

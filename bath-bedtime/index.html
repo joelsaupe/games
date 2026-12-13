@@ -1541,7 +1541,7 @@ window.BB = {G, FR, SAID, MUS, phrases: allPhrases, pid, voice: voiceLabel, get 
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, stop);
   b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
 }
-try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = $('#moreTop').hidden = false; } catch (e) {}
+try { if (window.self === window.top && /(github\.io|sockfort\.games)$/.test(location.hostname)) $('#more').hidden = $('#moreTop').hidden = false; } catch (e) {}
 // Offline support.
 try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 </script>
