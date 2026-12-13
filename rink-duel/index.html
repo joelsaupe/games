@@ -236,7 +236,7 @@ h1{font-weight:800;font-size:clamp(52px,15vw,84px);line-height:.92;margin:0}
       <div><h3>Skating and shooting</h3><p>Drag anywhere on your side of the screen to skate. Hold Shoot to wind up and let go to fire; push toward a corner of the net as you shoot to pick your spot. Tap Pass for a soft pass to your teammate, or hold it to power up (a blue ring fills around your player) and let go for a hard pass that's tougher to intercept. Push your stick away from your teammate as you let go to pass into open ice in that direction. You take control of whoever the pass is for.</p></div>
       <div><h3>Without the puck</h3><p>The buttons become Check, a body check that knocks the puck loose, and Switch, which takes control of your other skater.</p></div>
       <div><h3>Faceoffs</h3><p>Tap Shoot the moment the puck hits the ice. The yellow ring shrinks onto the puck to show you when; too early is a violation. Win it and the puck goes back to your teammate. Push your stick forward as you tap to chip it ahead instead.</p></div>
-      <div><h3>One-timers</h3><p>Press Shoot while a pass is on its way to you and you fire it the moment it arrives. The button says 1-Timer when it's ready.</p></div>
+      <div><h3>One-timers</h3><p>Press Shoot while a pass is on its way to you and you fire it the moment it arrives. The Shoot button says One-timer when it's ready.</p></div>
       <div><h3>Fights</h3><p>A big hit can drop the gloves. Shoot throws a punch and holding Pass blocks. Both fighters sit 15 seconds in the box, and the winner's team gets a burst of speed. You can turn fights off in Settings.</p></div>
       <div><h3>Overtime and shootouts</h3><p>Three periods. A tie goes to sudden-death overtime, then a shootout: best of three, then sudden death. Every goal gets a slow-motion replay; tap anywhere to skip it.</p></div>
       <div><h3>Real rules</h3><p>Optional, in Settings. Offside: a teammate can't enter the attacking zone ahead of the puck. Icing: shooting from your half past the other goal line untouched brings the faceoff back to your end. Penalties: hits on players without the puck, hits from behind and stick steals from behind send a player to the box and give the other team a power play.</p></div>
@@ -1549,8 +1549,9 @@ function drawPanels(){
       ctx.beginPath();ctx.arc(bt.x,bt.y,bt.r,0,TAU);ctx.fillStyle=on?J.tint:'rgba(255,255,255,.09)';ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle=on?J.tint:'rgba(255,255,255,.5)';ctx.stroke();
       const lone=sk(p.pl,1-s.idx).out&&!G.fight;
-      const lbl=G.state==='faceoff'?(bt.id==='shoot'?'DRAW':'—'):G.fight?(bt.id==='shoot'?'PUNCH':'BLOCK'):bt.id==='shoot'?(has?'SHOOT':passIn(p.pl)?'1-TIMER':'CHECK'):lone?'—':(has?'PASS':'SWITCH');
-      ctx.fillStyle=on&&lum(J.tint)>.3?'#0a0b0c':'#fff';ctx.font=`700 ${Math.round(bt.r*.38)}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lbl,bt.x,bt.y+1);
+      const lbl=G.state==='faceoff'?(bt.id==='shoot'?'DRAW':'—'):G.fight?(bt.id==='shoot'?'PUNCH':'BLOCK'):bt.id==='shoot'?(has?'SHOOT':passIn(p.pl)?'ONE-TIMER':'CHECK'):lone?'—':(has?'PASS':'SWITCH');
+      ctx.fillStyle=on&&lum(J.tint)>.3?'#0a0b0c':'#fff';let fz=Math.round(bt.r*.38);ctx.font=`700 ${fz}px ${FONT}`;const tw=ctx.measureText(lbl).width;if(tw>bt.r*1.62){fz=Math.floor(fz*bt.r*1.62/tw);ctx.font=`700 ${fz}px ${FONT}`}
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lbl,bt.x,bt.y+1);
       if(bt.id==='pass'&&has&&s.pch>0){ctx.strokeStyle='#5fd0ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bt.x,bt.y,bt.r+5,-Math.PI/2,-Math.PI/2+s.pch*TAU);ctx.stroke()}
       if(bt.id==='shoot'){
         let f=0,col='#ffc629';if(has&&s.charge>0)f=s.charge;else if(!has&&s.checkCd>0){f=1-s.checkCd;col='rgba(255,255,255,.35)'}
