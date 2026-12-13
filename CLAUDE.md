@@ -58,6 +58,13 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   so each game's own worker stays in charge there. It is network first, so a pushed landing page
   shows up the next time it's opened (and works offline from its saved copy). Keep it that way.
   Bump its `site-v<N>` only when you change the files it pre-caches.
+- Opened while online, the landing page registers every game's own service worker (one per `GAMES`
+  slug, `<slug>/sw.js` with scope `<slug>/`) and calls `update()` on ones it already has, so installing
+  the Sock Fort app saves every game for offline play. It also fetches each card picture so the root
+  worker keeps a copy. Offline, it shows a banner, and each card says "Ready offline" or "Needs
+  internet" (dimmed; a tap explains instead of opening a browser error page). "Ready" means
+  `caches.match('<slug>/')` finds the game, so every game's worker must keep `'./'` in `CORE`
+  (the template does).
 - The site is called Sock Fort Games (`SITE.name` in `index.html`). Its icon is `assets/icon.svg`;
   `assets/app-icon-*.png` and `assets/apple-touch-icon.png` are rendered from it (the maskable one
   keeps the art in the middle 80%). Redraw the PNGs if the SVG changes.

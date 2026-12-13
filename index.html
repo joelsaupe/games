@@ -57,6 +57,12 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
 .art{display:block;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px -30px rgba(0,0,0,.8),0 0 0 6px rgba(255,255,255,.03);transform:rotate(-1.2deg)}
 .art img{display:block;width:100%;height:auto;aspect-ratio:1200/939;object-fit:cover}
 @media (prefers-reduced-motion:no-preference){.art{transition:transform .25s}.art:hover{transform:rotate(0) scale(1.01)}}
+.offbar{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:12px 16px;border-radius:14px;background:#1d2630;border:1px solid var(--line);color:#dfe6ec;font-size:15px;font-weight:600}
+.offbar[hidden]{display:none}
+.offbar::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#f0b44c}
+.play.na,.art.na{cursor:default}
+.play.na{background:#3a434c;color:#b4bec7}
+.art.na img{filter:grayscale(1) brightness(.6)}
 </style>
 <div class="wrap">
   <nav class="top" aria-label="Site">
@@ -66,6 +72,7 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
     </a>
     <a class="jump" href="#games">All games</a>
   </nav>
+  <p class="offbar" id="offbar" role="status" hidden>You're offline. Games marked Ready offline still work.</p>
   <header class="hero" id="hero">
     <div class="hgrid">
       <div>
@@ -99,6 +106,19 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
 .card.soon h3{font-size:28px;color:#dfe6ec}
 .card.soon p{color:var(--mute);max-width:18em;margin:6px auto 0}
 .card[hidden],.filters[hidden]{display:none}
+.card{position:relative}
+.card .badge{position:absolute;top:12px;left:12px;display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.card.ok .badge,.card.na .badge{display:inline-flex}
+.card.ok .badge{background:#2f9e5b;color:#fff}
+.card.ok .badge::before{content:"✓"}
+.card.na .badge{background:#3a434c;color:#dfe6ec}
+.card.na{cursor:default}
+.card.na img{filter:grayscale(1) brightness(.6)}
+.card.na h3,.card.na p{opacity:.6}
+.card.na .go{background:#3a434c!important;color:#b4bec7}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:min(92vw,420px);padding:14px 18px;border-radius:14px;
+  background:#f3f6f8;color:#0f1216;font-weight:600;font-size:16px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 20px}
 .filters button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.06);color:#dfe6ec;font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;touch-action:manipulation}
@@ -127,11 +147,11 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
   <section class="install" id="install" aria-labelledby="instH">
     <div class="wrap">
       <h2 id="instH">Keep a game on your Home Screen</h2>
-      <p>Open a game first, then add it. It gets its own icon, runs full screen and keeps working without a connection.</p>
+      <p>Add this page to get every game in one app. Opening it while you're online saves all the games for playing without a connection. To add just one game, open that game first, then add it.</p>
       <div class="steps">
-        <div class="step"><h3>iPhone and iPad</h3><ol><li>Open the game in <b>Safari</b>.</li><li>Tap <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>.</li></ol></div>
-        <div class="step"><h3>Android</h3><ol><li>Open the game in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol></div>
-        <div class="step"><h3>Computer</h3><ol><li>Open the game in <b>Chrome</b> or <b>Edge</b>.</li><li>Click the <b>install</b> icon at the right of the address bar.</li></ol></div>
+        <div class="step"><h3>iPhone and iPad</h3><ol><li>Open this page or a game in <b>Safari</b>.</li><li>Tap <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>.</li></ol></div>
+        <div class="step"><h3>Android</h3><ol><li>Open this page or a game in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li></ol></div>
+        <div class="step"><h3>Computer</h3><ol><li>Open this page or a game in <b>Chrome</b> or <b>Edge</b>.</li><li>Click the <b>install</b> icon at the right of the address bar.</li></ol></div>
       </div>
     </div>
   </section>
@@ -175,7 +195,7 @@ for(const g of GAMES){
   const b=el('div','body');b.append(el('h3','',g.title),el('p','',g.blurb));
   const m=el('div','meta');[g.sport,...g.facts.slice(0,2)].forEach(x=>m.append(el('span','',x)));
   const go=el('span','go','Play');go.style.background=g.accent;
-  b.append(m,go);a.append(img,b);grid.append(a);
+  b.append(m,go);a.append(img,el('span','badge'),b);grid.append(a);
 }
 const soon=el('div','card soon');const sb=el('div');sb.append(el('h3','','More games on the way'),el('p','','New games show up here as soon as they\'re ready.'));soon.append(sb);grid.append(soon);
 // Category filter. #toddlers, #sports etc. in the address opens the list already filtered.
@@ -205,6 +225,55 @@ addEventListener('hashchange',()=>{const c=fromHash();if(c){setCat(c,false);$('#
 let away=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>5*60e3)location.reload()});
 try{if(window.isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+
+// Offline play for every game. Opened online, this page installs (or refreshes) each game's own service
+// worker, which saves that game, so the whole collection works offline from one Home Screen app.
+// Offline, each game shows whether it's saved: "Ready offline", or "Needs internet" (dimmed, won't open).
+const swOK=window.isSecureContext&&'serviceWorker' in navigator&&'caches' in window;
+const scopeOf=g=>new URL(g.slug+'/',location.href).href;
+async function saveGames(){
+  if(!swOK||!navigator.onLine)return;
+  for(const g of GAMES){
+    try{
+      const had=await navigator.serviceWorker.getRegistration(scopeOf(g));
+      const r=await navigator.serviceWorker.register(g.slug+'/sw.js',{scope:g.slug+'/'});
+      if(had&&had.scope===r.scope&&r.active)r.update().catch(()=>{}); // pick up a newer version of the game
+    }catch(e){}
+    fetch(g.art).catch(()=>{}); // so its picture shows offline too
+  }
+}
+async function isSaved(g){
+  if(!swOK)return false;
+  try{return !!(await caches.match(scopeOf(g)))}catch(e){return false}
+}
+const toast=el('div','toast');toast.setAttribute('role','status');document.body.append(toast);
+let toastT=0;
+function say(t){toast.textContent=t;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),3200)}
+const NEEDS='Needs internet';
+async function showOffline(){
+  const off=!navigator.onLine,state={};
+  for(const g of GAMES)state[g.slug]=off?((await isSaved(g))?'ok':'na'):'';
+  $('#offbar').hidden=!off;
+  for(const {a,g} of cards){
+    const s=state[g.slug];
+    a.classList.toggle('ok',s==='ok');a.classList.toggle('na',s==='na');
+    a.querySelector('.badge').textContent=s==='ok'?'Ready offline':s==='na'?NEEDS:'';
+    a.querySelector('.go').textContent=s==='na'?NEEDS:'Play';
+    if(s==='na')a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled');
+  }
+  const fs=state[f.slug];
+  for(const x of [$('#fPlay'),$('#fArt')]){x.classList.toggle('na',fs==='na');if(fs==='na')x.setAttribute('aria-disabled','true');else x.removeAttribute('aria-disabled')}
+  $('#fPlay').textContent=fs==='na'?NEEDS:'Play now';
+}
+// A game that isn't saved can't open offline, so explain instead of showing the browser's error page.
+const blocked=(e,g)=>{if(e.currentTarget.classList.contains('na')){e.preventDefault();say('Connect to the internet once to save '+g.title+' for offline play.')}};
+for(const {a,g} of cards)a.addEventListener('click',e=>blocked(e,g));
+for(const x of [$('#fPlay'),$('#fArt')])x.addEventListener('click',e=>blocked(e,f));
+addEventListener('offline',showOffline);
+addEventListener('online',()=>{showOffline();saveGames()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)showOffline()});
+showOffline();
+if(document.readyState==='complete')setTimeout(saveGames,500);else addEventListener('load',()=>setTimeout(saveGames,500));
 }
 </script>
 </body>
