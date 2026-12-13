@@ -254,7 +254,7 @@ div.kitb{cursor:default}
       <div><h3>Career</h3><p>Pick a team and play a season while the rest of the league is simulated. The top 8 in each conference make the playoffs, and four rounds decide the Stanley Cup. Playoff overtime keeps going until someone scores. Your career is saved on this device.</p></div>
       <div><h3>Custom teams</h3><p>In the team list, tap New team to make your own: city, name, colors, conference and an emblem. Your teams are saved on this device and work in every mode, including Career, where your team joins the league.</p></div>
       <div><h3>One device</h3><p>Lay the device flat with one player at each end. Player 1 sits at the bottom, or at the right end when the device is sideways.</p></div>
-      <div><h3>Home ice and jerseys</h3><p>Before a game, each team card shows who is home and who is away. Tap Switch home ice to change it; the home team shoots second in a shootout. Pick a dark or white jersey for your team with the jersey buttons. One team always wears dark and the other white, so picking yours switches the other team's.</p></div>
+      <div><h3>Home ice and jerseys</h3><p>Before a game, each team card shows who is home and who is away. Tap Switch home ice to change it; the home team shoots second in a shootout. On a tablet, teams change ends every period like the NHL (you can turn that off in Settings). On a phone your team always skates up the screen. Pick a dark or white jersey for your team with the jersey buttons. One team always wears dark and the other white, so picking yours switches the other team's.</p></div>
       <div><h3>Players</h3><p>Every NHL team brings its two best-known skaters and its No. 1 goalie for 2026-27. The player you control shows his name and number on the ice, and so does whoever has the puck. Custom teams get made-up players.</p></div>
       <div><h3>Multiplayer</h3><p>Two players can share one device, with one player at each end, or each use their own phone or tablet on the same Wi-Fi. For Wi-Fi, one player taps Host a game and the other taps Join a game and scans the host's code with their camera; then the host scans the code that appears on the other screen. Once you're connected, each player picks their own team, the host sets the rules, and the host drops the puck. The host chooses which team gets home ice, and each player picks their own jersey. If a camera won't scan, open "Can't scan?" and swap text codes instead.</p></div>
       <div><h3>Keyboard</h3><p>Player 1: arrow keys, K to shoot, L to pass. Player 2: W A S D, F to shoot, G to pass. Esc pauses.</p></div>
@@ -431,7 +431,7 @@ const label=p=>p>4?'OT'+(p-3):p>3?'OT':['','1st','2nd','3rd'][p];
 const fmt=s=>{const c=Math.ceil(s);return (c/60|0)+':'+String(c%60).padStart(2,'0')};
 
 /* ---------- settings ---------- */
-const S={mode:'2',diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,r_off:false,r_ice:false,r_pen:false};
+const S={mode:'2',ends:true,diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,r_off:false,r_ice:false,r_pen:false};
 try{const o=JSON.parse(localStorage.getItem('rinkduel')||'{}');
   if(o.opp&&!o.t0){if(o.side==='1'){o.t0=o.opp;o.t1='UTA'}else{o.t0='UTA';o.t1=o.opp}}
   delete o.opp;delete o.side;Object.assign(S,o)}catch(e){}
@@ -1362,7 +1362,13 @@ function soNext(){
 let LY=null;
 const stat=document.createElement('canvas'),sctx=stat.getContext('2d');
 function insets(){const cs=getComputedStyle($('#probe'));return {t:parseFloat(cs.paddingTop)||0,r:parseFloat(cs.paddingRight)||0,b:parseFloat(cs.paddingBottom)||0,l:parseFloat(cs.paddingLeft)||0}}
+// Teams change ends every period, like the NHL (home team picks the starting end, overtime counts as a period).
+// Only on tablets, where the view works like a TV broadcast; on phones your team always skates up the screen.
+const isTablet=()=>Math.min(innerWidth,innerHeight)>=600;
+const endFlip=()=>G&&G.mode!=='demo'&&G.mode!=='2p'&&S.ends!==false&&isTablet()&&G.period%2===0?1:0;
+let flipNote=0;
 function layout(){
+  if(G&&LY&&LY.flip!==undefined&&endFlip()!==LY.flip)flipNote=2.4;
   const w=innerWidth,h=innerHeight,dpr=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';
   const ins=insets(),portrait=h>=w,minD=Math.min(w,h);
@@ -1386,6 +1392,7 @@ function layout(){
     area={x:ins.l+th,y:ins.t,w:w-ins.l-ins.r-2*th,h:h-ins.t-ins.b};
   }
   if(me)R+=Math.PI;
+  const flip=endFlip();if(flip)R+=Math.PI;
   const rot=Math.abs(Math.sin(R))>.5,ex=2*HX+7,ey=2*HY+7,sw=rot?ey:ex,sh=rot?ex:ey;
   const s=Math.max(.5,Math.min(area.w/sw,area.h/sh));
   for(const p of panels){
@@ -1406,7 +1413,7 @@ function layout(){
       p.btns=[{id:'shoot',x:0,y:lh*.2,r:sbr},{id:'pass',x:0,y:lh*.2-sbr-Math.min(BR,sbr)-18,r:Math.min(BR,sbr)}];
     }
   }
-  LY={w,h,dpr,portrait,R,cos:Math.cos(R),sin:Math.sin(R),cx:area.x+area.w/2,cy:area.y+area.h/2,s,panels,area,JR,BR};
+  LY={flip,w,h,dpr,portrait,R,cos:Math.cos(R),sin:Math.sin(R),cx:area.x+area.w/2,cy:area.y+area.h/2,s,panels,area,JR,BR};
   joy[0]=joy[1]=null;ptrs.clear();btn.forEach(b=>{b.shoot=b.pass=false});
   buildStatic();
   if(!$('#over').classList.contains('hide'))placeOver();
@@ -1566,6 +1573,8 @@ function drawOverlay(){
     for(const v of vs){ctx.save();ctx.translate(v.x,v.y);ctx.rotate(v.a);ctx.globalAlpha=Math.min(1,G.msgT*3);
       drawText(m.big,0,0,big,col);if(m.small)drawText(m.small,0,big*.72,big*.36,'#ffffff',700);ctx.restore()}
   }
+  if(flipNote>0&&G.state!=='over'){const f=clamp(LY.s*4.6,15,26);ctx.save();ctx.globalAlpha=Math.min(1,flipNote*2);
+    drawText('Teams switch ends',LY.cx,LY.area.y+LY.area.h*.8,f,'#ffc629',700);ctx.restore()}
   ctx.globalAlpha=1;
 }
 // Broadcast-style scoreboard: team blocks in team colors, big score digits, period and an arena-style clock.
@@ -1680,6 +1689,8 @@ function frame(now){
   if(G&&G.mode==='lan'&&NET&&NET.role==='guest')netGuestTick(dt);
   else if(G&&!paused){acc+=dt;let n=0;while(acc>=STEP&&n<14){step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
   if(G&&G.mode==='lan')netHostTick();
+  if(G&&LY&&endFlip()!==LY.flip)layout();
+  if(flipNote>0)flipNote-=dt;
   if(G&&LY)render();
 }
 
@@ -2049,7 +2060,7 @@ function renderScr(scr){
     const tg=(box,rows)=>{box.innerHTML='';for(const [k,name,desc] of rows){const b=el('button','tgr');b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!S[k]));
       const tx=el('span');tx.append(el('b','',name),el('small','',desc));b.append(tx,el('i','sw'));b.onclick=()=>{S[k]=!S[k];save();audioInit();renderScr('settings')};box.append(b)}};
     tg($('#tgRules'),[['r_off','Offside','A teammate can\'t enter the attacking zone ahead of the puck.'],['r_ice','Icing','Shooting the length of the ice brings the faceoff back to your end.'],['r_pen','Penalties','Dirty hits and steals from behind give the other team a power play.']]);
-    tg($('#tgGame'),[['fight','Fights','A big hit can turn into a fight.'],['rep','Goal replays','Slow-motion replay after every goal. Tap to skip.'],['snd','Sound','Crowd, horn, whistles and hits.']]);
+    tg($('#tgGame'),[['fight','Fights','A big hit can turn into a fight.'],['ends','Switch ends each period','On tablets, teams change ends every period like the NHL. Phones always keep your team skating up the screen.'],['rep','Goal replays','Slow-motion replay after every goal. Tap to skip.'],['snd','Sound','Crowd, horn, whistles and hits.']]);
   }else if(scr==='career')renderCareer();
   else if(scr==='editor')renderEditor();
   else if(scr==='lobby')renderLobby();
