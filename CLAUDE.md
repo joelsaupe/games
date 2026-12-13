@@ -55,6 +55,8 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
   with no server and no internet.
 - If you change any network message or snapshot field, bump `PROTO` in `rink-duel/index.html`
   so mismatched versions refuse to connect instead of misbehaving.
+- Real player names live in the `ROS` table in `rink-duel/index.html` (two skaters and the No. 1
+  goalie per team, 2026-27). Update it when rosters change; custom teams get made-up names.
 - `window.RD` exposes test hooks (game state, network, QR) for Playwright tests.
 
 ## Adding a new game
