@@ -194,6 +194,11 @@ const start=fromHash()||'';
 setCat(start,false);
 if(start)$('#games').scrollIntoView();
 addEventListener('hashchange',()=>{const c=fromHash();if(c){setCat(c,false);$('#games').scrollIntoView()}});
+// Kept on a Home Screen, iOS resumes this page as it was. Reload when it comes back after a while,
+// so new games show up; sw.js fetches the newest page first and keeps a copy for offline.
+let away=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>5*60e3)location.reload()});
+try{if(window.isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>

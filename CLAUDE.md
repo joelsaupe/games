@@ -10,6 +10,7 @@ https://joelsaupe.github.io/games/ and is personal and non-commercial.
 
 ```
 index.html        landing page; the game list is the GAMES array near the bottom
+sw.js             landing page's own service worker (see below); games have their own
 assets/           landing-page art (one screenshot per game) and favicon
 _template/        starter files for a new game (copy it, don't edit it in place)
 rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
@@ -47,6 +48,15 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
   1-player vs computer mode and Easy/Normal/Hard. Easy should actually be easy.
 - Sound uses Web Audio synth effects (no audio files needed), with a mute setting.
 - Keep the "More games" link (it goes to `../` and only shows on github.io).
+
+## Landing page notes
+
+- `sw.js` at the root only handles the landing page and `assets/`; it ignores the game folders,
+  so each game's own worker stays in charge there. It is network first, so a pushed landing page
+  shows up the next time it's opened (and works offline from its saved copy). Keep it that way.
+  Bump its `site-v<N>` only when you change the files it pre-caches.
+- Opened from a Home Screen, the page reloads itself after being away more than five minutes,
+  because iOS resumes Home Screen apps as they were.
 
 ## Rink Duel notes
 
