@@ -73,13 +73,16 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
 ## Bath & Bedtime notes
 
 - It's for a 2-year-old: nothing can be lost or failed, there are no timers and no text to read,
-  and every tap does something. A glowing ring and a tapping hand show what to touch next, and a
-  dotted arrow shows where a dragged piece goes (`guide()`, drawn on the canvas); every scene sets
-  it each frame. Narration is optional and off by default. Keep it that way.
+  and every tap does something. When she seems stuck (no tap and no progress for `GUIDE_WAIT`
+  seconds), a glowing ring and a tapping hand show what to touch next and a dotted arrow shows
+  where a dragged piece goes (`guide()`, drawn on the canvas; every scene sets it each frame, and
+  `progress()` resets the wait). Narration is optional and off by default. Keep it that way.
 - Each friend goes yard → bath (scrub, rinse, dry, then brush teeth) → pajamas → bed. Teeth and
   pajamas are drag and drop (`makeItem`): a piece let go anywhere else floats home, and after two
   misses or two taps it glides partway to its target to show the way; after two misses any drop
-  counts. The chosen pajamas (`G.pj`) stay on in bed and in the goodnight scene.
+  counts. Once a shirt and pants are on, a green check appears and she taps it to confirm the
+  outfit (she can still swap until then). The chosen pajamas (`G.pj`) stay on in bed and in the
+  goodnight scene.
 - Settings sit behind a press-and-hold on the moon button (a grown-up gate). The "More games"
   link is on the start screen (press and hold, like the moon) and inside that panel, never on
   screen mid-game, so little hands can't leave the game.

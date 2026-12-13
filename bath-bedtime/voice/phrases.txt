@@ -37,6 +37,7 @@ sparkly-teeth|Sparkly teeth!
 put-toothpaste-on-the-brush|Put toothpaste on the brush!
 brush-the-teeth|Brush the teeth!
 pajama-time-pick-a-shirt-and-pants|Pajama time! Pick a shirt and pants!
+ready-for-bed|Ready for bed?
 blue-shirt|Blue shirt!
 red-shirt|Red shirt!
 blue-pants|Blue pants!

@@ -420,7 +420,7 @@ function allPhrases(){
     'Shh. Sleeping.', 'Teddy bear!', 'Moon!', 'Star!', 'Lamp!', 'Pillow!', 'Everyone is asleep. Goodnight, everyone!', 'Good morning, everyone! Time to play!', "Hi! Let's take a bath!",
     "Let's brush teeth! Toothpaste on the brush!", 'Toothpaste! Now brush, brush!', 'Toothbrush!', 'Toothpaste!', 'Open wide!', 'Brush, brush!',
     'Sparkly teeth!', 'Put toothpaste on the brush!', 'Brush the teeth!',
-    'Pajama time! Pick a shirt and pants!', 'Blue shirt!', 'Red shirt!', 'Blue pants!', 'Red pants!', 'Now the pants!', 'Now a shirt!']);
+    'Pajama time! Pick a shirt and pants!', 'Ready for bed?', 'Blue shirt!', 'Red shirt!', 'Blue pants!', 'Red pants!', 'Now the pants!', 'Now a shirt!']);
   for (const f of FR){
     for (const t of [f.snd, `${f.name}! ${f.snd}`, `Uh oh! ${f.name} is all muddy! Scrub, scrub!`, `All clean! Yay, ${f.name}!`, `Time for bed, ${f.name}! Hop into bed!`, `Goodnight, ${f.name}!`,
       `Cozy pajamas, ${f.name}!`, `Put the shirt on ${f.name}!`, `Put the pants on ${f.name}!`]) L.add(t);
@@ -434,6 +434,10 @@ function allPhrases(){
    {x, y, rx, ry}; hand is the point to tap; arrow is {x1, y1, x2, y2}; hot turns the ring green when a
    dragged piece is in the right place. Drawn on the canvas above the scene. */
 const GUIDE = {rings: [], hand: null, arrow: null, hot: false};
+// The guide only shows once she seems stuck: no tap and no progress for GUIDE_WAIT seconds
+// (dragging a piece around without getting it there counts as stuck). progress() resets the wait.
+const GUIDE_WAIT = 4; let quietT = 0;
+const progress = () => { quietT = 0; };
 function guide(rings = [], hand = null, arrow = null, hot = false){ GUIDE.rings = rings; GUIDE.hand = hand; GUIDE.arrow = arrow; GUIDE.hot = hot; }
 function rr(c, x, y, w, h, r){ c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function drawHand(x, y, t){
@@ -441,11 +445,16 @@ function drawHand(x, y, t){
   const dx = right ? -.55 : .55, dy = low ? -1 : 1, n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;
   const tap = (1 - Math.abs(Math.sin(t * 3.2))) * 14 * U;
   c.save(); c.translate(x + ux * (8 * U + tap), y + uy * (8 * U + tap)); c.rotate(Math.atan2(uy, ux) - Math.PI / 2); c.scale(1.15 * U, 1.15 * U);
+  // A pointing index finger: it sits on the thumb side of the hand, with the other three fingers
+  // curled and showing as knuckles, so it can't be mistaken for any other gesture.
   c.shadowColor = 'rgba(30,20,50,.3)'; c.shadowBlur = 8; c.lineJoin = 'round'; c.lineWidth = 3.2; c.strokeStyle = OL; c.fillStyle = '#fff';
-  c.beginPath(); rr(c, -21, 34, 42, 40, 15); c.fill(); c.stroke();
-  c.beginPath(); c.ellipse(-22, 48, 8, 14, -.5, 0, 6.283); c.fill(); c.stroke();
-  c.shadowBlur = 0; c.beginPath(); rr(c, -8, 0, 16, 46, 8); c.fill(); c.stroke();
-  c.beginPath(); for (const xx of [-1, 8]) { c.moveTo(xx, 40); c.lineTo(xx, 50); } c.lineWidth = 2.4; c.stroke();
+  c.beginPath(); rr(c, -9, 30, 42, 40, 13); c.fill(); c.stroke();
+  c.shadowBlur = 0;
+  for (const [x, y, w, h] of [[6, 24, 11, 17], [16, 26, 11, 17], [25, 30, 10, 15]]){ c.beginPath(); rr(c, x, y, w, h, 5); c.fill(); c.stroke(); }
+  c.beginPath(); rr(c, -9, 36, 42, 34, 12); c.fill();
+  c.beginPath(); c.moveTo(-9, 48); c.lineTo(-9, 58); c.moveTo(33, 42); c.lineTo(33, 58); c.stroke();
+  c.beginPath(); c.ellipse(-12, 50, 7.5, 13, .45, 0, 6.283); c.fill(); c.stroke();
+  c.beginPath(); rr(c, -7, 0, 14, 46, 7); c.fill(); c.stroke();
   c.restore();
 }
 function drawArrow(a, t){
@@ -465,17 +474,19 @@ function drawArrow(a, t){
   c.fillStyle = '#fff'; c.fill(); c.strokeStyle = OL; c.lineWidth = 3 * U; c.lineJoin = 'round'; c.stroke();
   c.restore();
 }
-function drawGuide(t){
+function drawGuide(t, a = 1){
   const c = fctx, col = GUIDE.hot ? '#5fe08f' : '#ffd23f';
+  c.save(); c.globalAlpha = a;
   for (const g of GUIDE.rings){
     const rx = g.rx || g.r, ry = g.ry || g.r, pul = 1 + .06 * Math.sin(t * 6), ph = (t * .7) % 1;
     c.save(); c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 16 * U; c.lineWidth = (GUIDE.hot ? 8 : 6) * U;
     c.beginPath(); c.ellipse(g.x, g.y, rx * pul, ry * pul, 0, 0, 6.283); c.stroke(); c.restore();
-    c.save(); c.globalAlpha = (1 - ph) * .7; c.strokeStyle = '#fff'; c.lineWidth = 4 * U;
+    c.save(); c.globalAlpha = (1 - ph) * .7 * a; c.strokeStyle = '#fff'; c.lineWidth = 4 * U;
     c.beginPath(); c.ellipse(g.x, g.y, rx * (1 + ph * .45), ry * (1 + ph * .45), 0, 0, 6.283); c.stroke(); c.restore();
   }
   if (GUIDE.arrow) drawArrow(GUIDE.arrow, t);
   if (GUIDE.hand) drawHand(GUIDE.hand.x, GUIDE.hand.y, t);
+  c.restore();
 }
 const boxOf = el => { const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height}; };
 
@@ -660,7 +671,8 @@ function makeSpot(A, part){ const [x, y] = anchor(A.f, part); return {part, x, y
 
 /* ---------- pajamas, toothbrush and the drag-and-drop helper ---------- */
 // Shapes the friends wear (animal coordinates), and the flat pieces that hang on the clothesline.
-const TOP_D = 'M -88 -46 Q -98 15 -86 62 Q 0 76 86 62 Q 98 15 88 -46 Q 50 -70 0 -68 Q -50 -70 -88 -46 Z';
+// The neckline tucks up under the head and the shoulders follow the body's curve.
+const TOP_D = 'M -40 -88 Q -78 -78 -90 -36 Q -98 15 -88 64 Q 0 78 88 64 Q 98 15 90 -36 Q 78 -78 40 -88 Q 0 -76 -40 -88 Z';
 const PANTS_D = 'M -90 36 Q -94 80 -72 112 L -10 112 L -4 84 L 4 84 L 10 112 L 72 112 Q 94 80 90 36 Z';
 const TOP_ITEM = 'M -40 -52 L -72 -38 L -88 -4 L -60 8 L -50 -14 L -50 58 L 50 58 L 50 -14 L 60 8 L 88 -4 L 72 -38 L 40 -52 Q 0 -32 -40 -52 Z';
 const PANTS_ITEM = 'M -48 -56 L 48 -56 L 56 58 L 10 58 L 0 -4 L -10 58 L -56 58 Z';
@@ -772,7 +784,7 @@ function later(ms, fn){ const id = sid; return setTimeout(() => { if (id === sid
 function setScene(sc){
   sid++; ptrs.clear(); streamOn(false);
   stage.replaceChildren(); P.length = 0;
-  guide(); SC = sc; sc.build(); sc.layout();
+  guide(); progress(); SC = sc; sc.build(); sc.layout();
 }
 function fadeTo(make){
   if (busy) return; busy = true; ptrs.clear(); streamOn(false);
@@ -947,7 +959,7 @@ function bathScene(f){
     if (d < 150 * k){ if (!A.open){ A.setMouth(true); if (!saidWide){ saidWide = true; say('Open wide!'); } } }
     else if (A.open) A.setMouth(false);
     if (d > 120 * k || amt <= 0) return;
-    const before = teethP; teethP = Math.min(1, teethP + amt); idle = 0;
+    const before = teethP; teethP = Math.min(1, teethP + amt); idle = 0; progress();
     if (Math.random() < .5) bubble(m.x + rnd(-24, 24) * k, m.y + rnd(-10, 14) * k, .6);
     if (before < .45 && teethP >= .45 && !saidBrush){ saidBrush = true; say('Brush, brush!'); }
     if (teethP >= 1) teethDone();
@@ -975,7 +987,7 @@ function bathScene(f){
     const inTub = l.x > -300 && l.x < 300 && l.y > -390 && l.y < 270;
     const m = bd < 110 ? 1 : bd < 240 ? .45 : inTub ? .2 : 0;
     if (!m) return;
-    best.hp -= amt * m;
+    best.hp -= amt * m; progress();
     if (best.hp <= 0){ best.hp = 0; visSpot(best); clearSpot(best); } else visSpot(best);
   }
   function clearSpot(s){
@@ -1095,7 +1107,8 @@ function bathScene(f){
 
 /* ---------- 3. pajamas: drag a shirt and pants from the clothesline onto the friend ---------- */
 function pjScene(f){
-  const sc = {}; let A, wall, floor, base, rug, wp, lines, items = [], idle = 0, done = false, hintN = 0;
+  // dressed: a shirt and pants are on; done: she has tapped the green check to confirm the outfit.
+  const sc = {}; let A, wall, floor, base, rug, wp, lines, btn, btnIn, items = [], idle = 0, dressed = false, done = false, hintN = 0, btnT = -1, bx = 0, by = 0, bk = 1;
   const wear = {top: null, pants: null}, NAME = {top: 'shirt', pants: 'pants'};
   const center = () => { const r = A.g.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height * .55, r}; };
   sc.build = () => {
@@ -1105,17 +1118,24 @@ function pjScene(f){
     rug = E('ellipse', {fill: '#9adbcf', stroke: OL}, stage);
     lines = E('path', {fill: 'none', stroke: '#b88a62', 'stroke-linecap': 'round'}, stage);
     A = makeAnimal(f); A.setPose('stand'); stage.append(A.g, A.gf);
+    // the big green check that confirms the outfit; it appears once a shirt and pants are on
+    btn = E('g', {opacity: 0}, stage); btnIn = E('g', null, btn);
+    E('circle', {r: 54, fill: '#5fbf7a', ...ST(6)}, btnIn); E('circle', {cx: -16, cy: -18, r: 14, fill: '#fff', opacity: .3}, btnIn);
+    E('path', {d: 'M -24 2 L -7 19 L 25 -16', fill: 'none', stroke: '#fff', 'stroke-width': 13, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, btnIn);
     items = [['top', 'blue'], ['top', 'red'], ['pants', 'blue'], ['pants', 'red']].map(([kind, col]) => {
       const D = makeItem(stage, g => drawPiece(g, kind, col), `${col === 'blue' ? 'Blue' : 'Red'} ${NAME[kind]}!`);
       D.kind = kind; D.col = col; return D; });
   };
   sc.layout = () => {
-    const land = W / H >= 1, floorY = H * (land ? .9 : .87);
+    const land = W / H >= 1, br = clamp(42 * U, 34, 64);
+    // portrait keeps a strip at the bottom for the check button
+    const floorY = land ? H * .9 : H - SAFE.b - br * 2 - 30 * U;
     let ik, fx, fs, pos, rows;
     if (land){ // friend on the left, two short lines of pajamas on the right
       fs = Math.min(H * .8 / 470, W * .42 / 300); fx = W * .28;
       ik = Math.min(W * .17 / 180, H * .3 / 130);
-      const xs = [W * .6, W * .83], ys = [Math.max(SAFE.t + 70 * ik, H * .27), H * .64];
+      const xs = [W * .6, W * .83], ys = [Math.max(SAFE.t + 70 * ik, H * .23), H * .55];
+      bx = W * .715; by = Math.min(H - SAFE.b - br - 8, ys[1] + 64 * ik + br + 10);
       pos = [[xs[0], ys[0]], [xs[1], ys[0]], [xs[0], ys[1]], [xs[1], ys[1]]];
       rows = ys.map(y => [W * .47, W * .97, y - 56 * ik]);
     } else { // two lines of pajamas across the top, friend underneath
@@ -1124,9 +1144,11 @@ function pjScene(f){
       pos = [[xs[0], ys[0]], [xs[1], ys[0]], [xs[0], ys[1]], [xs[1], ys[1]]];
       rows = ys.map(y => [W * .03, W * .97, y - 56 * ik]);
       fx = W / 2; fs = Math.min(W * .78 / 300, (floorY - (ys[1] + 70 * ik) - 24) / 470);
+      bx = W / 2; by = H - SAFE.b - br - 14 * U;
     }
     A.place(fx - 40 * fs, floorY - 124 * fs, fs);
     items.forEach((D, i) => D.home(pos[i][0], pos[i][1], ik));
+    bk = br / 54;
     lines.setAttribute('d', rows.map(([a, b, y]) => `M ${a.toFixed(1)} ${y.toFixed(1)} Q ${((a + b) / 2).toFixed(1)} ${(y + 14 * ik).toFixed(1)} ${b.toFixed(1)} ${y.toFixed(1)}`).join(' '));
     lines.setAttribute('stroke-width', Math.max(2, 4 * ik));
     wall.setAttribute('width', W); wall.setAttribute('height', H);
@@ -1137,7 +1159,7 @@ function pjScene(f){
     rug.setAttribute('cx', fx); rug.setAttribute('cy', floorY + 4 * fs); rug.setAttribute('rx', 210 * fs); rug.setAttribute('ry', 34 * fs); rug.setAttribute('stroke-width', 5 * fs);
   };
   sc.enter = () => { musicPlay('bed'); say('Pajama time! Pick a shirt and pants!', {now: 1}); };
-  sc.dbg = () => ({done, wear: {top: wear.top && wear.top.col, pants: wear.pants && wear.pants.col}, items: items.map(D => ({kind: D.kind, col: D.col, x: D.x, y: D.y, hidden: D.hidden})), friend: (({x, y}) => ({x, y}))(center())});
+  sc.dbg = () => ({done, dressed, btn: {x: bx, y: by}, wear: {top: wear.top && wear.top.col, pants: wear.pants && wear.pants.col}, items: items.map(D => ({kind: D.kind, col: D.col, x: D.x, y: D.y, hidden: D.hidden})), friend: (({x, y}) => ({x, y}))(center())});
   function putOn(D){
     const prev = wear[D.kind], c = center();
     if (prev && prev !== D){ prev.show(true); prev.x = c.x; prev.y = c.y; } // swap: the old piece floats back to the line
@@ -1145,14 +1167,22 @@ function pjScene(f){
     sparkle(c.x, c.r.top + c.r.height * (D.kind === 'top' ? .55 : .8), 12);
     say(D.name, {now: 1});
     if (wear.top && wear.pants) G.pj[f.id] = {top: wear.top.col, pants: wear.pants.col};
-    if (wear.top && wear.pants && !done){
-      done = true;
-      later(1000, () => { sfx('yay'); A.jump(60); say(`Cozy pajamas, ${f.name}!`); });
-      later(3400, () => fadeTo(() => bedScene(f)));
-    } else if (!done) later(800, () => { if (!done) say(wear.top ? 'Now the pants!' : 'Now a shirt!'); });
+    if (wear.top && wear.pants && !dressed){
+      // all dressed: show the check button; she can keep swapping until she taps it
+      dressed = true; btnT = 0; idle = 0;
+      later(450, () => sfx('chime')); later(800, () => { if (!done) say('Ready for bed?'); });
+    } else if (!dressed) later(800, () => { if (!dressed) say(wear.top ? 'Now the pants!' : 'Now a shirt!'); });
+  }
+  function confirmOutfit(){
+    done = true; idle = 0; btnT = 0; sfx('yay'); A.jump(60); A.happy(); sparkle(bx, by, 14);
+    const c = center(); sparkle(c.x, c.y, 18);
+    say(`Cozy pajamas, ${f.name}!`, {now: 1});
+    later(2400, () => fadeTo(() => bedScene(f)));
   }
   sc.down = p => {
     idle = 0;
+    if (dressed && !done && Math.hypot(p.x - bx, p.y - by) < 54 * bk + 18) return confirmOutfit();
+    if (done) return tapFx(p.x, p.y);
     for (let i = items.length - 1; i >= 0; i--){ const D = items[i]; if (!D.hidden && !D.held && hit(D.g, p.x, p.y, 18)) return D.grab(p); }
     if (hit(A.g, p.x, p.y, 4)){ sfx('giggle'); say(f.snd); A.happy(); return; }
     tapFx(p.x, p.y);
@@ -1168,16 +1198,23 @@ function pjScene(f){
     idle += dt; A.update(t, dt);
     const c = center();
     for (const D of items) D.update(t, dt, c);
+    // check button: pops in, bounces gently, shrinks away once tapped
+    if (btnT >= 0){ btnT += dt;
+      const pop = done ? Math.min(1.15, Math.max(0, 1 - (btnT - .2) * 3)) : Math.min(1, btnT * 4), back = pop < 1 && !done ? 1 + Math.sin(pop * Math.PI) * .25 : 1;
+      const s = bk * pop * back * (1 + (!done ? .05 * Math.sin(t * 5) : 0));
+      btn.setAttribute('opacity', pop > 0 ? 1 : 0); btn.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${s.toFixed(3)})`); }
     const held = items.find(D => D.held);
     if (done) guide();
     else if (held){ const r = c.r, over = held.x > r.left - 60 && held.x < r.right + 60 && held.y > r.top - 60 && held.y < r.bottom + 60;
       guide([{x: c.x, y: c.y, rx: r.width * .55, ry: r.height * .5}], null, over ? null : {x1: held.x, y1: held.y, x2: c.x, y2: c.y}, over); }
+    else if (dressed) guide([{x: bx, y: by, r: 54 * bk + 10}], ptrs.size ? null : {x: bx, y: by});
     else { const kind = wear.top ? 'pants' : 'top', need = items.filter(D => D.kind === kind && !D.hidden);
       guide(need.map(D => ({x: D.x, y: D.y, r: 88 * D.k})), need[0] && !ptrs.size ? {x: need[0].x, y: need[0].y} : null); }
     if (!done && idle > 7){
       idle = 0; hintN++;
-      const kind = wear.top ? 'pants' : 'top', D = items.find(d => d.kind === kind && !d.hidden);
-      if (D){ D.hintT = 0; if (hintN % 2) say(`Put the ${NAME[kind]} on ${f.name}!`); }
+      if (dressed){ if (hintN % 2) say('Ready for bed?'); }
+      else { const kind = wear.top ? 'pants' : 'top', D = items.find(d => d.kind === kind && !d.hidden);
+        if (D){ D.hintT = 0; if (hintN % 2) say(`Put the ${NAME[kind]} on ${f.name}!`); } }
     }
   };
   return sc;
@@ -1342,7 +1379,7 @@ function bedScene(f){
     }
     if (coverT >= 0){ coverT = Math.min(1, coverT + dt / .6); R.bed.setCover(easeOut(coverT)); if (coverT >= 1) coverT = -1; }
     if (darkT >= 0 && darkT < 1){ darkT = Math.min(1, darkT + dt / 1.4); R.setDark(darkT); }
-    const amp = idle > 6 ? .06 : .025, s = 1 + amp * (.5 + .5 * Math.sin(t * 6));
+    const amp = quietT > GUIDE_WAIT ? .05 : 0, s = 1 + amp * (.5 + .5 * Math.sin(t * 6));
     const gEl = step === 'bed' ? R.bed.p : step === 'blanket' ? R.bed.blk : step === 'lamp' ? R.lamp.shade : null;
     if (gEl){ const b = boxOf(gEl), big = step === 'bed';
       guide([{x: b.x, y: b.y, rx: Math.min(b.w * (big ? .52 : .56), W / 2 - 6), ry: Math.max(b.h * (big ? .52 : .9), 40 * R.k)}], ptrs.size ? null : {x: b.x, y: b.y + (big ? b.h * .12 : 0)}); }
@@ -1399,6 +1436,7 @@ stage.addEventListener('pointerdown', e => {
   e.preventDefault(); audioInit();
   if (busy || !started || !SC) return;
   try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+  progress();
   const p = {id: e.pointerId, x: e.clientX, y: e.clientY, px: e.clientX, py: e.clientY};
   ptrs.set(e.pointerId, p); if (SC.down) SC.down(p);
 });
@@ -1406,7 +1444,7 @@ stage.addEventListener('pointermove', e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   p.px = p.x; p.py = p.y; p.x = e.clientX; p.y = e.clientY; if (SC && SC.move) SC.move(p);
 });
-const up = e => { const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId); if (SC && SC.up) SC.up(p); };
+const up = e => { const p = ptrs.get(e.pointerId); if (!p) return; ptrs.delete(e.pointerId); progress(); if (SC && SC.up) SC.up(p); };
 stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
 for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => e.preventDefault());
 let hiddenAt = 0;
@@ -1476,7 +1514,9 @@ function frame(now){
   const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   if (SC && SC.update && started) SC.update(now / 1000, dt);
   else if (SC && SC.update) SC.update(now / 1000, 0);
-  musTick(); stepP(dt); drawP(); if (started && !busy) drawGuide(now / 1000);
+  musTick(); stepP(dt); drawP();
+  quietT += dt;
+  if (started && !busy && quietT > GUIDE_WAIT) drawGuide(now / 1000, Math.min(1, (quietT - GUIDE_WAIT) / .5));
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
