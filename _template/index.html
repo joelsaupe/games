@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>GAME_TITLE</title>
+<meta name="theme-color" content="#0f1216">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GAME_TITLE">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+:root{--bg:#0f1216;--ink:#eef3f8;--accent:#6cace4}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:16px/1.4 system-ui,sans-serif}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+/* Overlays keep clear of the notch and home bar */
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.ov[hidden]{display:none}
+h1{margin:0;font-size:clamp(32px,8vw,64px)}
+button,.chip{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;border-radius:999px;text-decoration:none}
+.go{background:var(--accent);color:#08111a;font-weight:700;font-size:20px;padding:14px 36px}
+.chip{background:rgba(255,255,255,.1);padding:8px 16px;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="ov" id="menu">
+  <h1>GAME_TITLE</h1>
+  <button class="go" id="bPlay">Play</button>
+  <a class="chip" id="more" href="../" hidden>More games</a>
+</div>
+<script>
+'use strict';
+const $ = q => document.querySelector(q);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+
+// Size the canvas to the screen at device pixel ratio, and draw in CSS pixels.
+function resize(){
+  const d = Math.min(window.devicePixelRatio || 1, 3);
+  W = innerWidth; H = innerHeight;
+  cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+// Game state. Replace with the real game.
+const G = {state: 'menu', x: 0, y: 0, tx: 0, ty: 0};
+
+// Touch and mouse input (Pointer Events). Each pointer can be tracked by its id for two players.
+cv.addEventListener('pointerdown', e => { G.tx = e.clientX; G.ty = e.clientY; });
+cv.addEventListener('pointermove', e => { if (e.buttons) { G.tx = e.clientX; G.ty = e.clientY; } });
+
+$('#bPlay').onclick = () => { $('#menu').hidden = true; G.state = 'play'; G.x = G.tx = W / 2; G.y = G.ty = H / 2; };
+
+// Fixed-timestep loop: same game speed on 60 Hz and 120 Hz screens.
+const STEP = 1 / 120;
+function update(dt){
+  if (G.state !== 'play') return;
+  G.x += (G.tx - G.x) * Math.min(1, dt * 10);
+  G.y += (G.ty - G.y) * Math.min(1, dt * 10);
+}
+function draw(){
+  ctx.fillStyle = '#0f1216'; ctx.fillRect(0, 0, W, H);
+  if (G.state !== 'play') return;
+  ctx.fillStyle = '#6cace4';
+  ctx.beginPath(); ctx.arc(G.x, G.y, 24, 0, Math.PI * 2); ctx.fill();
+}
+let last = performance.now(), acc = 0;
+function frame(now){
+  acc += Math.min(.25, (now - last) / 1000); last = now;
+  while (acc >= STEP) { update(STEP); acc -= STEP; }
+  draw();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Storage: always prefix keys with the slug, because every game shares one website.
+const KEY = 'GAME_SLUG';
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+
+// "More games" link back to the landing page, shown only on the live site.
+try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = false; } catch (e) {}
+// Offline support.
+try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+</script>
+</body>
+</html>

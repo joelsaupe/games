@@ -7,9 +7,11 @@ and installs as its own app.
 ```
 index.html          landing page (game list is the GAMES array near the bottom)
 assets/             landing-page art and icon
+_template/          starter files for a new game
 rink-duel/          Rink Duel (hockey)
   index.html  sw.js  manifest.webmanifest  icons/
 .nojekyll           tells Pages to serve files as-is
+CLAUDE.md           house rules Claude reads before working on this repo
 ```
 
 ## Hosting
@@ -19,8 +21,10 @@ Every push to `main` goes live within a minute or two.
 
 ## Adding a game
 
-1. Put the game in a new folder, e.g. `my-game/`, with its own `index.html`,
-   `manifest.webmanifest` (`start_url` and `scope` set to `./`) and `sw.js`.
+The full checklist is in `CLAUDE.md`. In short:
+
+1. Copy `_template/` to a new folder, e.g. `my-game/`, and fill in the name. It already has
+   `index.html`, `manifest.webmanifest` (`start_url` and `scope` set to `./`) and `sw.js`.
 2. Give the service worker a cache name unique to the game (e.g. `my-game-v1`), and only
    delete caches with that prefix when it activates. All games share one website, so a
    worker that clears every cache would wipe the other games' offline copies.
@@ -31,5 +35,5 @@ Every push to `main` goes live within a minute or two.
 ## Updating a game
 
 Change the files in its folder and bump the version in its `sw.js`
-(Rink Duel: `const V = 'rink-duel-v9'`). Installed copies pick up the new version on
+(Rink Duel: `const V = 'rink-duel-v10'`). Installed copies pick up the new version on
 their own, usually by the second launch.

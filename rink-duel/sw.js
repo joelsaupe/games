@@ -1,6 +1,7 @@
 // Rink Duel service worker: cache everything so the game works offline.
-// Only touches caches named rink-duel-*, so other games on the same site keep theirs.
-const V = 'rink-duel-v9';
+// Only touches its own caches (rink-duel-v<N>), so other games on the same site keep theirs.
+const V = 'rink-duel-v10';
+const MINE = /^rink-duel-v\d+$/;
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
@@ -9,7 +10,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith('rink-duel-') && k !== V).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => MINE.test(k) && k !== V).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
