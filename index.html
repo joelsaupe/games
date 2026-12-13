@@ -32,7 +32,7 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
 .brand svg{width:36px;height:36px}
 .top a.jump{font-weight:600;font-size:15px;color:var(--mute);text-decoration:none;padding:10px 4px}
 .hero{position:relative;padding:8px 0 56px;isolation:isolate}
-.hero::before{content:"";position:absolute;inset:-120px -10vw 0;z-index:-1;
+.hero::before{content:"";position:absolute;inset:-120px -10vw 0;z-index:-1;pointer-events:none;
   background:radial-gradient(60% 70% at 75% 45%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%),
   linear-gradient(transparent 70%,var(--bg))}
 .hgrid{display:grid;gap:32px;align-items:center}
@@ -63,13 +63,13 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
   <header class="hero" id="hero">
     <div class="hgrid">
       <div>
-        <span class="tag"><i></i><span id="fTag">New · Hockey</span></span>
-        <h1 id="fTitle">Rink Duel</h1>
-        <p class="lede" id="fLede">Two-on-two hockey for one or two players, on one phone or tablet or on two over Wi-Fi. Faceoffs, one-timers, fights, power plays and a run at the Stanley Cup.</p>
-        <div class="cta"><a class="play" id="fPlay" href="rink-duel/">Play now</a><a class="ghost" href="#install">Keep it on your Home Screen</a></div>
-        <ul class="facts" id="fFacts"><li>1 or 2 players</li><li>One device or two</li><li>Works offline</li></ul>
+        <span class="tag"><i></i><span id="fTag">New · Toddlers</span></span>
+        <h1 id="fTitle">Bath &amp; Bedtime</h1>
+        <p class="lede" id="fLede">A gentle game for little ones. Scrub four muddy friends in the tub, rinse off the bubbles, dry them with a towel, then tuck them into bed and turn out the light.</p>
+        <div class="cta"><a class="play" id="fPlay" href="bath-bedtime/">Play now</a><a class="ghost" href="#install">Keep it on your Home Screen</a></div>
+        <ul class="facts" id="fFacts"><li>Ages 2 and up</li><li>Spoken words</li><li>Works offline</li></ul>
       </div>
-      <a class="art" id="fArt" href="rink-duel/" aria-label="Play Rink Duel"><img id="fImg" src="assets/rink-duel.jpg" alt="Rink Duel: two teams battling in front of the net on a top-down rink" width="1200" height="939"></a>
+      <a class="art" id="fArt" href="bath-bedtime/" aria-label="Play Bath &amp; Bedtime"><img id="fImg" src="assets/bath-bedtime.jpg" alt="Bath &amp; Bedtime: four muddy cartoon animals standing in a mud puddle on a grassy hill" width="1200" height="939"></a>
     </div>
   </header>
 </div>
@@ -92,10 +92,19 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
 .card.soon{display:grid;place-items:center;text-align:center;min-height:220px;align-self:start;border-style:dashed;border-color:rgba(255,255,255,.2);background:transparent;padding:24px}
 .card.soon h3{font-size:28px;color:#dfe6ec}
 .card.soon p{color:var(--mute);max-width:18em;margin:6px auto 0}
+.card[hidden],.filters[hidden]{display:none}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 20px}
+.filters button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:#dfe6ec;font:700 16px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;touch-action:manipulation}
+.filters button:hover{border-color:rgba(255,255,255,.28)}
+.filters button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#0f1216}
+.filters .n{font-weight:600;font-size:14px;opacity:.6}
 </style>
 <main>
   <section class="shelf wrap" id="games" aria-labelledby="gamesH">
     <div class="shead"><h2 id="gamesH">All games</h2><p id="count"></p></div>
+    <div class="filters" id="filters" role="group" aria-label="Show games for"></div>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -131,9 +140,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 <script>
 {
 // ── Add a game: put its folder next to this file, then add an entry here. The first entry is featured at the top.
+// category drives the filter buttons above the game list (reuse one that fits; a new name adds a new button).
 const SITE={name:'Game Night'};
 const GAMES=[
-  {slug:'rink-duel',title:'Rink Duel',sport:'Hockey',isNew:true,accent:'#6cace4',art:'assets/rink-duel.jpg',
+  {slug:'bath-bedtime',title:'Bath & Bedtime',sport:'Toddlers',category:'Toddlers',isNew:true,accent:'#ffd86b',art:'assets/bath-bedtime.jpg',
+   alt:'Bath & Bedtime: four muddy cartoon animals standing in a mud puddle on a grassy hill',
+   lede:'A gentle game for little ones. Scrub four muddy friends in the tub, rinse off the bubbles, dry them with a towel, then tuck them into bed and turn out the light.',
+   blurb:'Scrub, rinse, dry and tuck in. Spoken words for body parts and bedtime things, and nothing to lose.',
+   facts:['Ages 2 and up','Spoken words','Works offline']},
+  {slug:'rink-duel',title:'Rink Duel',sport:'Hockey',category:'Sports',accent:'#6cace4',art:'assets/rink-duel.jpg',
    alt:'Rink Duel: two teams battling in front of the net on a top-down rink',
    lede:'Two-on-two hockey for one or two players, on one phone or tablet or on two over Wi-Fi. Faceoffs, one-timers, fights, power plays and a run at the Stanley Cup.',
    blurb:'Arcade hockey with every NHL team or one you design. Play the computer, a friend, or a full career.',
@@ -147,9 +162,9 @@ document.documentElement.style.setProperty('--accent',f.accent);
 $('#fTag').textContent=(f.isNew?'New · ':'')+f.sport;$('#fTitle').textContent=f.title;$('#fLede').textContent=f.lede;
 $('#fPlay').href=href;$('#fArt').href=href;$('#fArt').setAttribute('aria-label','Play '+f.title);$('#fImg').src=f.art;$('#fImg').alt=f.alt;
 const ul=$('#fFacts');ul.replaceChildren(...f.facts.map(x=>el('li','',x)));
-const grid=$('#grid');
+const grid=$('#grid'),cards=[];
 for(const g of GAMES){
-  const a=el('a','card');a.href=g.slug+'/';
+  const a=el('a','card');a.href=g.slug+'/';cards.push({a,g});
   const img=el('img');img.src=g.art;img.alt=g.alt;img.loading='lazy';
   const b=el('div','body');b.append(el('h3','',g.title),el('p','',g.blurb));
   const m=el('div','meta');[g.sport,...g.facts.slice(0,2)].forEach(x=>m.append(el('span','',x)));
@@ -157,7 +172,28 @@ for(const g of GAMES){
   b.append(m,go);a.append(img,b);grid.append(a);
 }
 const soon=el('div','card soon');const sb=el('div');sb.append(el('h3','','More games on the way'),el('p','','New games show up here as soon as they\'re ready.'));soon.append(sb);grid.append(soon);
-$('#count').textContent=GAMES.length===1?'1 game':GAMES.length+' games';
+// Category filter. #toddlers, #sports etc. in the address opens the list already filtered.
+const CATS=[...new Set(GAMES.map(g=>g.category).filter(Boolean))],fl=$('#filters');
+const cslug=c=>c.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+const nGames=n=>n===1?'1 game':n+' games';
+function setCat(c,save){
+  let n=0;for(const {a,g} of cards){a.hidden=!!c&&g.category!==c;if(!a.hidden)n++}
+  for(const b of fl.children)b.setAttribute('aria-pressed',String(b.dataset.c===c));
+  $('#count').textContent=c?n+' of '+nGames(GAMES.length):nGames(GAMES.length);
+  if(save)history.replaceState(null,'',c?'#'+cslug(c):location.pathname+location.search);
+}
+if(CATS.length>1){
+  for(const c of ['',...CATS]){
+    const b=el('button','',c||'All');b.type='button';b.dataset.c=c;
+    b.append(el('span','n',String(c?GAMES.filter(g=>g.category===c).length:GAMES.length)));
+    b.onclick=()=>setCat(c,true);fl.append(b);
+  }
+}else fl.hidden=true;
+const fromHash=()=>CATS.find(c=>location.hash==='#'+cslug(c));
+const start=fromHash()||'';
+setCat(start,false);
+if(start)$('#games').scrollIntoView();
+addEventListener('hashchange',()=>{const c=fromHash();if(c){setCat(c,false);$('#games').scrollIntoView()}});
 }
 </script>
 </body>

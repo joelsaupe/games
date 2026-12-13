@@ -9,6 +9,7 @@ index.html          landing page (game list is the GAMES array near the bottom)
 assets/             landing-page art and icon
 _template/          starter files for a new game
 rink-duel/          Rink Duel (hockey)
+bath-bedtime/       Bath & Bedtime (toddlers)
   index.html  sw.js  manifest.webmanifest  icons/
 .nojekyll           tells Pages to serve files as-is
 CLAUDE.md           house rules Claude reads before working on this repo
@@ -30,6 +31,7 @@ The full checklist is in `CLAUDE.md`. In short:
    worker that clears every cache would wipe the other games' offline copies.
 3. Use storage keys unique to the game (Rink Duel uses `rinkduel` and `rinkduel-career`).
 4. Add an entry to the `GAMES` list in the landing page's `index.html` and a screenshot in `assets/`.
+   Give it a `category` (Toddlers, Sports, ...); the landing page builds its filter buttons from these.
    The first entry is the featured game at the top.
 
 ## Updating a game

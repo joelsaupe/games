@@ -14,6 +14,7 @@ assets/           landing-page art (one screenshot per game) and favicon
 _template/        starter files for a new game (copy it, don't edit it in place)
 rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
                   manifest.webmanifest and icons/
+bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
 .nojekyll         serve files as-is (keep it)
 ```
 
@@ -59,6 +60,21 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
   goalie per team, 2026-27). Update it when rosters change; custom teams get made-up names.
 - `window.RD` exposes test hooks (game state, network, QR) for Playwright tests.
 
+## Bath & Bedtime notes
+
+- It's for a 2-year-old: nothing can be lost or failed, there are no timers and no text to read,
+  every tap does something, and spoken words carry the instructions. Keep it that way.
+- Settings sit behind a press-and-hold on the moon button (a grown-up gate). Its "More games"
+  link lives inside that panel rather than on screen, so little hands can't leave the game.
+- After all four friends are asleep it plays a lullaby, wakes everyone up in the morning and starts
+  over by itself; no grown-up is needed.
+- Spoken lines use the device's speech voice unless `voice/manifest.json` lists recorded clips,
+  made on a Mac by `bath-bedtime/voice/make-voice.sh` (instructions inside). Every spoken line
+  must be listed in `allPhrases()` in `bath-bedtime/index.html`; when you add or change one,
+  regenerate `voice/phrases.txt` from `BB.phrases()` and tell Joel to rerun the script.
+- It owns the `bath-bedtime` storage key and the `bath-bedtime-v*` caches. `window.BB` exposes
+  test hooks (scene switching, `scene.dbg()`, spoken lines in `BB.SAID`).
+
 ## Adding a new game
 
 1. Pick a slug: lowercase letters, digits and dashes (e.g. `pond-hockey`). Copy
@@ -73,8 +89,9 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
 4. Save a gameplay screenshot as `assets/<slug>.jpg`, about 1200px wide and landscape-ish.
 5. Add an entry to `GAMES` in the root `index.html`. The first entry is the big featured
    game at the top, so put a new game first with `isNew:true` and remove `isNew` from the
-   game it replaces. Fields: `slug, title, sport, isNew, accent, art, alt, lede, blurb,
-   facts` (three short facts).
+   game it replaces. Fields: `slug, title, sport, category, isNew, accent, art, alt, lede,
+   blurb, facts` (three short facts). `category` sets which filter button on the landing page
+   shows the game (Toddlers, Sports so far). Reuse one that fits; a new name adds a new button.
 6. Test (below), then commit and push.
 
 ## Testing
