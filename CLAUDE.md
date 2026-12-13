@@ -47,6 +47,16 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
 - Sound uses Web Audio synth effects (no audio files needed), with a mute setting.
 - Keep the "More games" link (it goes to `../` and only shows on github.io).
 
+## Rink Duel notes
+
+- Wi-Fi play ("Two devices") is host-authoritative: the host runs the simulation, the guest
+  sends stick and button input and draws snapshots the host streams over WebRTC. Devices
+  pair by scanning QR codes (a small QR encoder and camera decoder are built into the file),
+  with no server and no internet.
+- If you change any network message or snapshot field, bump `PROTO` in `rink-duel/index.html`
+  so mismatched versions refuse to connect instead of misbehaving.
+- `window.RD` exposes test hooks (game state, network, QR) for Playwright tests.
+
 ## Adding a new game
 
 1. Pick a slug: lowercase letters, digits and dashes (e.g. `pond-hockey`). Copy
