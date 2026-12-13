@@ -81,8 +81,8 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
   misses or two taps it glides partway to its target to show the way; after two misses any drop
   counts. The chosen pajamas (`G.pj`) stay on in bed and in the goodnight scene.
 - Settings sit behind a press-and-hold on the moon button (a grown-up gate). The "More games"
-  link is on the start screen and inside that panel, never on screen mid-game, so little hands
-  can't leave the game.
+  link is on the start screen (press and hold, like the moon) and inside that panel, never on
+  screen mid-game, so little hands can't leave the game.
 - After all four friends are asleep it plays a lullaby, wakes everyone up in the morning and starts
   over by itself; no grown-up is needed.
 - Spoken lines use the device's speech voice unless `voice/manifest.json` lists recorded clips,

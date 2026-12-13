@@ -38,6 +38,8 @@ h1 span{color:var(--accent)}
 .back{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;
   min-height:44px;padding:0 16px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
 .back[hidden]{display:none}
+.back{border:0;cursor:pointer;overflow:hidden;isolation:isolate;font-family:inherit;touch-action:none;-webkit-touch-callout:none}
+.back .fill{position:absolute;inset:0;z-index:-1;background:rgba(255,216,107,.6);transform-origin:left;transform:scaleX(var(--p,0))}
 @keyframes bob{50%{transform:translateY(-10px) scale(1.04)}}
 .tip{margin:0;font-size:14px;max-width:30em;opacity:.92;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 #fade{position:fixed;inset:0;background:#1b1f4a;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:4}
@@ -73,7 +75,7 @@ h1 span{color:var(--accent)}
 <canvas id="fx"></canvas>
 <div id="probe"></div>
 <div class="ov" id="menu">
-  <a class="back" id="moreTop" href="../" hidden>&larr; More games</a>
+  <button class="back" id="moreTop" hidden aria-label="More games (press and hold)"><span class="fill"></span><span class="lbl">&larr; More games</span></button>
   <h1>Bath <span>&amp;</span> Bedtime</h1>
   <button id="bPlay" aria-label="Play"><svg viewBox="0 0 40 40"><path d="M9 5 L35 20 L9 35 Z" fill="#fff" stroke="#3d2f52" stroke-width="4" stroke-linejoin="round"/></svg></button>
   <p class="tip">Bath, teeth, pajamas and bed for four muddy friends.<br>Grown-ups: press and hold the moon for settings.</p>
@@ -1485,6 +1487,20 @@ window.BB = {G, FR, SAID, MUS, phrases: allPhrases, pid, voice: voiceLabel, get 
 
 // "More games" link back to the landing page, shown only on the live site.
 // Shown on the start screen (a grown-up taps Play) and in the grown-up panel, never mid-game.
+// On the start screen it's press and hold, like the moon, so a quick tap from a little one does nothing.
+{
+  const b = $('#moreTop'), lbl = b.querySelector('.lbl'), go = () => { location.href = '../'; };
+  let t0 = 0, raf = 0, msgT = 0;
+  const show = p => b.style.setProperty('--p', p.toFixed(3));
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / 1200); show(p); if (p >= 1){ t0 = 0; go(); return; } raf = requestAnimationFrame(tick); };
+  const stop = () => {
+    if (!t0) return; cancelAnimationFrame(raf); t0 = 0; show(0);
+    lbl.textContent = 'Hold to open'; clearTimeout(msgT); msgT = setTimeout(() => { lbl.textContent = '\u2190 More games'; }, 1600);
+  };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); tick(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, stop);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+}
 try { if (window.self === window.top && /github\.io$/.test(location.hostname)) $('#more').hidden = $('#moreTop').hidden = false; } catch (e) {}
 // Offline support.
 try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
