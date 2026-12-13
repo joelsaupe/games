@@ -1,1 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="10" fill="#6cace4"/><ellipse cx="20" cy="24" rx="10" ry="5" fill="#0f1216"/><ellipse cx="20" cy="21" rx="10" ry="5" fill="#2a3038"/><path d="M9 12h9M6 16h6" stroke="#0f1216" stroke-width="2.6" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="sky" cx=".5" cy=".3" r=".85">
+      <stop offset="0" stop-color="#ffb470"/>
+      <stop offset=".55" stop-color="#f4736f"/>
+      <stop offset="1" stop-color="#c4457a"/>
+    </radialGradient>
+    <pattern id="blanket" patternUnits="userSpaceOnUse" width="64" height="64">
+      <rect width="64" height="64" fill="#5aa9f0"/>
+      <circle cx="16" cy="16" r="7" fill="#fff" opacity=".9"/>
+      <circle cx="48" cy="48" r="7" fill="#fff" opacity=".9"/>
+    </pattern>
+    <clipPath id="sockClip"><path id="sockShape" d="M 524 118 L 662 118 L 662 182 Q 724 182 728 226 Q 730 266 690 266 L 610 266 Q 566 266 566 226 L 566 196 L 524 196 Z"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <!-- sparkles -->
+  <g fill="#fff">
+    <path d="M190 210 L198 232 L220 240 L198 248 L190 270 L182 248 L160 240 L182 232 Z" opacity=".9"/>
+    <path d="M300 120 L305 134 L319 139 L305 144 L300 158 L295 144 L281 139 L295 134 Z" opacity=".8"/>
+    <path d="M860 340 L866 357 L883 363 L866 369 L860 386 L854 369 L837 363 L854 357 Z" opacity=".85"/>
+  </g>
+  <g fill="none" stroke="#3d2f52" stroke-linejoin="round" stroke-linecap="round">
+    <!-- flag pole and sock flag -->
+    <path d="M512 300 L512 110" stroke-width="14"/>
+    <g clip-path="url(#sockClip)">
+      <rect x="500" y="100" width="260" height="190" fill="#ff5d6c" stroke="none"/>
+      <rect x="500" y="142" width="260" height="20" fill="#fff" stroke="none"/>
+      <rect x="500" y="118" width="170" height="16" fill="#ffd166" stroke="none"/>
+      <path d="M 690 266 Q 730 266 728 226 Q 724 196 690 186 L 690 266 Z" fill="#fff" stroke="none"/>
+    </g>
+    <use href="#sockShape" stroke-width="12"/>
+    <circle cx="512" cy="106" r="14" fill="#ffd166" stroke-width="10"/>
+    <!-- the fort: a blanket over two chairs -->
+    <path d="M 168 812 Q 230 560 512 290 Q 794 560 856 812 Z" fill="url(#blanket)" stroke-width="16"/>
+    <path d="M 168 812 Q 230 560 512 290" stroke="#ffffff" stroke-width="7" opacity=".5" transform="translate(18 6)"/>
+    <!-- doorway with two eyes peeking out -->
+    <path d="M 404 812 Q 400 600 512 572 Q 624 600 620 812 Z" fill="#2b2050" stroke-width="14"/>
+    <ellipse cx="476" cy="690" rx="26" ry="30" fill="#fff" stroke="none"/>
+    <ellipse cx="548" cy="690" rx="26" ry="30" fill="#fff" stroke="none"/>
+    <circle cx="482" cy="698" r="13" fill="#2b2050" stroke="none"/>
+    <circle cx="554" cy="698" r="13" fill="#2b2050" stroke="none"/>
+    <!-- string of lights across the fort -->
+    <path d="M 236 610 Q 512 700 788 610" stroke-width="7"/>
+    <g stroke-width="6">
+      <circle cx="290" cy="634" r="17" fill="#ffd166"/>
+      <circle cx="360" cy="660" r="17" fill="#7ee0c3"/>
+      <circle cx="664" cy="660" r="17" fill="#ff9ad5"/>
+      <circle cx="734" cy="634" r="17" fill="#ffd166"/>
+    </g>
+    <!-- floor cushion -->
+    <rect x="120" y="790" width="784" height="86" rx="43" fill="#ffd166" stroke-width="16"/>
+    <path d="M 200 833 L 824 833" stroke="#f2b94a" stroke-width="10"/>
+  </g>
+</svg>

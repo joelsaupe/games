@@ -1,12 +1,12 @@
-// Service worker for the Game Night landing page only. Each game has its own worker in its own
+// Service worker for the Sock Fort Games landing page only. Each game has its own worker in its own
 // folder, so this one ignores every request outside the landing page and assets/.
 // Network first: a newly pushed landing page shows up the next time it's opened, and the saved
 // copy is used when there's no connection.
-const V = 'site-v1';
+const V = 'site-v2';
 const MINE = /^site-v\d+$/;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(['./', './assets/icon.svg'])).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(['./', './assets/icon.svg', './manifest.webmanifest'])).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()

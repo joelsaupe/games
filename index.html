@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Game Night</title>
+<title>Sock Fort Games</title>
 <meta name="description" content="Homemade games for phones and tablets. Tap a game to play, then add it to your Home Screen.">
 <meta name="theme-color" content="#0f1216">
 <meta name="color-scheme" content="dark">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sock Fort">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&display=swap">
@@ -28,9 +34,9 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 26px/1 var(--head)}
-.brand svg{width:36px;height:36px}
-.top a.jump{font-weight:600;font-size:15px;color:var(--mute);text-decoration:none;padding:10px 4px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 clamp(21px,6.2vw,26px)/1 var(--head);white-space:nowrap}
+.brand img{width:36px;height:36px;border-radius:10px;display:block}
+.top a.jump{font-weight:600;font-size:15px;color:var(--mute);text-decoration:none;padding:10px 4px;white-space:nowrap}
 .hero{position:relative;padding:8px 0 56px;isolation:isolate}
 .hero::before{content:"";position:absolute;inset:-120px -10vw 0;z-index:-1;pointer-events:none;
   background:radial-gradient(60% 70% at 75% 45%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 70%),
@@ -55,8 +61,8 @@ h1,h2,h3{font-family:var(--head);line-height:1.02;margin:0}
 <div class="wrap">
   <nav class="top" aria-label="Site">
     <a class="brand" href="./">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="#6cace4"/><ellipse cx="20" cy="24" rx="10" ry="5" fill="#0f1216"/><ellipse cx="20" cy="21" rx="10" ry="5" fill="#2a3038"/><path d="M9 12h9M6 16h6" stroke="#0f1216" stroke-width="2.6" stroke-linecap="round"/></svg>
-      <span id="siteName">Game Night</span>
+      <img src="assets/icon.svg" alt="" width="36" height="36">
+      <span id="siteName">Sock Fort Games</span>
     </a>
     <a class="jump" href="#games">All games</a>
   </nav>
@@ -141,7 +147,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 {
 // ── Add a game: put its folder next to this file, then add an entry here. The first entry is featured at the top.
 // category drives the filter buttons above the game list (reuse one that fits; a new name adds a new button).
-const SITE={name:'Game Night'};
+const SITE={name:'Sock Fort Games'};
 const GAMES=[
   {slug:'bath-bedtime',title:'Bath & Bedtime',sport:'Toddlers',category:'Toddlers',isNew:true,accent:'#ffd86b',art:'assets/bath-bedtime.jpg',
    alt:'Bath & Bedtime: four muddy cartoon animals standing in a mud puddle on a grassy hill',

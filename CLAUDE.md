@@ -1,8 +1,9 @@
-# Game Night: notes for Claude
+# Sock Fort Games: notes for Claude
 
 Joel's personal collection of homemade games for phone and tablet. Each game is an
-installable, offline web app (PWA). The site is hosted on GitHub Pages at
-https://joelsaupe.github.io/games/ and is personal and non-commercial.
+installable, offline web app (PWA). The site is hosted on GitHub Pages at https://sockfort.games/
+(custom domain; the old https://joelsaupe.github.io/games/ forwards there) and is personal and
+non-commercial.
 
 **Every push to `main` goes live in 1–2 minutes.** Test before you push.
 
@@ -11,12 +12,14 @@ https://joelsaupe.github.io/games/ and is personal and non-commercial.
 ```
 index.html        landing page; the game list is the GAMES array near the bottom
 sw.js             landing page's own service worker (see below); games have their own
+manifest.webmanifest  makes the landing page installable as "Sock Fort" (icons in assets/)
 assets/           landing-page art (one screenshot per game) and favicon
 _template/        starter files for a new game (copy it, don't edit it in place)
 rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
                   manifest.webmanifest and icons/
 bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
 .nojekyll         serve files as-is (keep it)
+CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep it)
 ```
 
 ## Rules for every change
@@ -26,7 +29,7 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
 - **Never rename or move a game folder.** Installed home-screen apps and shared links point
   at that URL; changing it breaks them.
 - **Use relative paths only** (`sw.js`, `icons/icon-192.png`, `../` for the landing page).
-  The site lives under `/games/`, so a path that starts with `/` breaks.
+  The site has lived under `/games/` before, so a path that starts with `/` can break.
 - **Keep each game self-contained:** plain HTML, CSS and JS with no build step, ideally one
   `index.html`. It must work offline after the first load. Google Fonts are fine because
   the service worker caches them; avoid other CDNs.
@@ -47,7 +50,7 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
 - Local two-player on one device is a favorite where the game allows it, often with a
   1-player vs computer mode and Easy/Normal/Hard. Easy should actually be easy.
 - Sound uses Web Audio synth effects (no audio files needed), with a mute setting.
-- Keep the "More games" link (it goes to `../` and only shows on github.io).
+- Keep the "More games" link (it goes to `../` and only shows on sockfort.games or github.io).
 
 ## Landing page notes
 
@@ -55,6 +58,9 @@ bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded v
   so each game's own worker stays in charge there. It is network first, so a pushed landing page
   shows up the next time it's opened (and works offline from its saved copy). Keep it that way.
   Bump its `site-v<N>` only when you change the files it pre-caches.
+- The site is called Sock Fort Games (`SITE.name` in `index.html`). Its icon is `assets/icon.svg`;
+  `assets/app-icon-*.png` and `assets/apple-touch-icon.png` are rendered from it (the maskable one
+  keeps the art in the middle 80%). Redraw the PNGs if the SVG changes.
 - Opened from a Home Screen, the page reloads itself after being away more than five minutes,
   because iOS resumes Home Screen apps as they were.
 

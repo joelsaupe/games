@@ -1,4 +1,4 @@
-# Game Night
+# Sock Fort Games
 
 Homemade games for phones and tablets, hosted on GitHub Pages.
 The landing page (`index.html`) lists every game; each game lives in its own folder
