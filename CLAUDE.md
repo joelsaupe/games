@@ -149,18 +149,22 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   tougher map (more gold, weaker aliens per stream, but two routes to cover). Re-check with a bot after
   changing numbers.
 - Menus: the main menu has a card per map with a picture drawn by `drawBoard()` (sample mazes in
-  `SAMPLES`; `boardState()` works out the routes on a throwaway board by swapping `G` for a moment),
-  best results per difficulty, and a Continue card that draws the saved board. How to play has tabs
-  (Basics with a before/after maze picture, Towers, Aliens). Starting a new game over a save and
-  Restart on the pause screen both need a second tap. Everything must fit without scrolling at
+  `SAMPLES`; `boardState()` works out the routes on a throwaway board by swapping `G` for a moment)
+  and best results per difficulty. There is one main button: "Continue · wave N" when the chosen map
+  and difficulty have a saved game (the card then shows that saved board and a "Saved" tag, and the
+  difficulty gets a dot), otherwise "Play <map> · <difficulty>". "Start over" under it and Restart on
+  the pause screen both need a second tap. How to play has tabs (Basics with a before/after maze
+  picture, Towers, Aliens). Everything must fit without scrolling at
   390×844, 844×390 and 667×375 (the overlays scroll only as a fallback).
 - Music is an original four-bar loop from a small Web Audio step sequencer (`playStep()`). Its
   intensity comes from `musicWant()`: 0 menu, 1 building, 2 wave, 3 boss on the board, and only
   changes on a bar line. Music (`S.music`, `MUS.gain`, `MUSVOL`) and sound effects (`S.mute`,
   `master`) have separate toggles and share one compressor. Music ducks under the win and lose
   jingles, and the audio context is suspended while the app is hidden.
-- The run is saved to `detour-run` (`v: 2`, includes the level) at the start of every wave; settings
-  and best waves per level and difficulty are in `detour`. Caches are `detour-v*`.
+- Each map and difficulty keeps its own saved game, `detour-run:<level>:<diff>` (`v: 2`), written at
+  the start of every wave (`saveRun()`, `loadRun(level, diff)`); an old single `detour-run` save is
+  moved over on load. Settings, the last map and difficulty played, and best waves per level and
+  difficulty are in `detour`. Caches are `detour-v*`.
 
 ## Adding a new game
 

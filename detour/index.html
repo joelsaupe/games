@@ -165,19 +165,15 @@ h2{margin:0;font-size:26px;line-height:1.1}
 
 /* Main menu: map cards with board previews */
 #menu{background:linear-gradient(180deg,rgba(10,13,16,.6),rgba(10,13,16,.88))}
-.mm{width:min(100%,520px);display:grid;gap:12px;grid-template-areas:"head" "cont" "pick" "foot"}
+.mm{width:min(100%,520px);display:grid;gap:12px;grid-template-areas:"head" "maps" "start" "foot"}
 .mhead{grid-area:head;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .panel{background:rgba(17,21,26,.93);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;
   box-shadow:0 16px 50px rgba(0,0,0,.4)}
-.cont{grid-area:cont;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
-.cont canvas{width:112px;aspect-ratio:22/14;border-radius:10px;background:#0c1013}
-.cmeta{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}
-.cmeta b{font-size:17px}
-.cmeta span:last-child{font-size:13px;color:var(--dim)}
-.cont .go{grid-column:1/-1}
+.mapsP{grid-area:maps}
+.startP{grid-area:start}
 .pick{grid-area:pick}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.map{display:flex;flex-direction:column;gap:6px;text-align:left;background:rgba(255,255,255,.05);border-radius:16px;padding:8px;
+.map{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;background:rgba(255,255,255,.05);border-radius:16px;padding:8px;
   box-shadow:inset 0 0 0 2px transparent;transition:background .15s,box-shadow .15s}
 .map canvas{width:100%;aspect-ratio:22/14;border-radius:10px;background:#0c1013}
 .map b{font-size:16px;padding:0 2px}
@@ -189,11 +185,16 @@ h2{margin:0;font-size:26px;line-height:1.1}
 .mb i small{font-size:10px;font-weight:700;color:var(--dim)}
 .mb i.won{background:rgba(127,214,160,.22);color:#c7f5d6}
 .mb i.won small{color:#9fe0b6}
-#playNote{text-align:center}
+.tag{position:absolute;top:13px;left:13px;background:var(--accent);color:#0b1a12;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;
+  box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.seg .dot{display:inline-block;vertical-align:middle;width:7px;height:7px;margin:-2px 0 0 5px;border-radius:50%;background:var(--accent)}
+.link{color:var(--dim);font-size:14px;font-weight:700;padding:8px 14px;min-height:40px;align-self:center;text-decoration:underline;text-underline-offset:3px}
+.link.warn{color:#ffcf6b;text-decoration:none}
 .mfoot{grid-area:foot;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.mfoot .chip{background:#1d232a;border:1px solid var(--line)}
 @media (orientation:landscape){
   .mm{width:min(100%,980px);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto 1fr;
-    grid-template-areas:"head pick" "cont pick" "foot pick";align-items:start;column-gap:18px}
+    grid-template-areas:"head maps" "start maps" "foot maps";align-items:start;column-gap:18px}
   .mhead{align-items:flex-start;text-align:left;padding-top:4px}
   .mfoot{justify-content:flex-start;align-self:end}
 }
@@ -262,9 +263,9 @@ h2{margin:0;font-size:26px;line-height:1.1}
   .tiles b{font-size:18px}
   .mm{gap:10px}
   .panel{padding:10px 12px;gap:7px}
-  .map .md,.pick .lbl,#playNote{display:none}
+  .map .md,.mm .lbl{display:none}
   .map canvas{aspect-ratio:22/12}
-  .cont canvas{width:92px}
+  .link{min-height:34px;padding:4px 14px}
   .mhead .sub{font-size:14px}
   .opt{min-height:56px;padding:8px 6px}
 }
@@ -300,22 +301,19 @@ h2{margin:0;font-size:26px;line-height:1.1}
       <h1 class="logo">Detour</h1>
       <p class="sub">Aliens are after your socks. Build a maze and make them take the long way round.</p>
     </header>
-    <section class="panel cont" id="contBox" hidden aria-label="Saved game">
-      <canvas id="contPv"></canvas>
-      <div class="cmeta"><span class="lbl">Saved game</span><b id="contT"></b><span id="contS"></span></div>
-      <button class="go" id="bCont">Continue</button>
-    </section>
-    <section class="panel pick" aria-label="New game">
+    <section class="panel mapsP" aria-label="Map">
       <p class="lbl">Map</p>
       <div class="maps">
-        <button class="map" data-l="meadow"><canvas></canvas><b>Meadow</b><span class="md"></span><span class="mb"></span></button>
-        <button class="map" data-l="cross"><canvas></canvas><b>Crossroads</b><span class="md"></span><span class="mb"></span></button>
+        <button class="map" data-l="meadow"><canvas></canvas><span class="tag" hidden></span><b>Meadow</b><span class="md"></span><span class="mb"></span></button>
+        <button class="map" data-l="cross"><canvas></canvas><span class="tag" hidden></span><b>Crossroads</b><span class="md"></span><span class="mb"></span></button>
       </div>
+    </section>
+    <section class="panel startP" aria-label="Start">
       <p class="lbl">Difficulty</p>
-      <div class="seg full" id="diff"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div>
+      <div class="seg full" id="diff"><button data-d="easy">Easy<i class="dot" hidden></i></button><button data-d="normal">Normal<i class="dot" hidden></i></button><button data-d="hard">Hard<i class="dot" hidden></i></button></div>
       <p class="small" id="diffAbout"></p>
       <button class="go big" id="bPlay">Play</button>
-      <p class="small" id="playNote" hidden>Starting a new game replaces your saved one.</p>
+      <button class="link" id="bNew" hidden>Start over</button>
     </section>
     <nav class="mfoot">
       <button class="chip" id="bHelp">How to play</button>
@@ -505,12 +503,15 @@ function wavePreview(n){
 }
 
 /* ================= Storage (keys start with the slug) ================= */
-const KEY = 'detour', RUN = 'detour-run';
+const KEY = 'detour', RUN0 = 'detour-run';
 function loadJ(k){ try { return JSON.parse(localStorage.getItem(k)) || null; } catch (e) { return null; } }
 function saveJ(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 const S = Object.assign({mute: false, music: true, diff: 'normal', lvl: 'meadow', best: {}}, loadJ(KEY) || {});
 const saveS = () => saveJ(KEY, S);
-const loadRun = () => { const r = loadJ(RUN); return r && r.v === 2 && DIFF[r.diff] && LEVELS[r.level] ? r : null; };
+// One saved game per map and difficulty, so starting one never wipes out another.
+const runKey = (lvl, diff) => RUN0 + ':' + lvl + ':' + diff;
+const loadRun = (lvl, diff) => { const r = loadJ(runKey(lvl, diff)); return r && r.v === 2 && r.level === lvl && r.diff === diff ? r : null; };
+try { const old = loadJ(RUN0); if (old && old.v === 2 && LEVELS[old.level] && DIFF[old.diff]) saveJ(runKey(old.level, old.diff), old); saveJ(RUN0, null); } catch (e) {}
 const bestKey = (lvl, diff) => lvl + ':' + diff;
 
 /* ================= Game state ================= */
@@ -1753,6 +1754,7 @@ function pause(p){
 function disarm(){ restartArm = false; $('#bRestart').classList.remove('armed'); $('#bRestart [data-txt]').textContent = 'Restart map'; }
 function startGame(diff, snap, level = (snap && snap.level) || 'meadow'){
   newGame(diff, false, level);
+  menuLvl = S.lvl = level; menuDiff = S.diff = diff; saveS();
   G.prevBest = S.best[bestKey(level, diff)] || 0;
   if (snap) restore(snap);
   for (const k in lastHud) delete lastHud[k];
@@ -1791,7 +1793,7 @@ function endHeader(title, sub){
 function endIcons(){ for (const c of $('#endStats').querySelectorAll('canvas[data-icon]')) towerIcon(c, c.dataset.icon); }
 function lose(){
   G.state = 'over'; G.ghost = null; P = null; renderCard();
-  saveJ(RUN, null); noteBest(); sfx('lose'); musicDuck(3.5);
+  saveJ(runKey(G.level, G.diff), null); noteBest(); sfx('lose'); musicDuck(3.5);
   setTimeout(() => {
     endHeader('The socks are gone!', G.cleared ? 'You held the aliens off for ' + waves(G.cleared) + '.' : 'They got through on the first wave.');
     $('#endB').textContent = 'Your best here: ' + waves(S.best[bestKey(G.level, G.diff)] || 0) + '.';
@@ -1801,7 +1803,7 @@ function lose(){
   }, 700);
 }
 function win(){
-  G.won = true; G.paused = true; saveJ(RUN, null); sfx('win'); musicDuck(3); renderCard();
+  G.won = true; G.paused = true; saveJ(runKey(G.level, G.diff), null); sfx('win'); musicDuck(3); renderCard();
   endHeader('The fort is safe!', 'You stopped all ' + MAXW + ' waves with ' + G.lives + (G.lives === 1 ? ' sock' : ' socks') + ' to spare.');
   $('#endB').textContent = 'Keep going to see how long your maze holds against endless waves.';
   $('#bEnd1').textContent = 'Keep going';
@@ -1812,7 +1814,7 @@ function win(){
 
 function saveRun(){
   if (!G || G.demo || G.state !== 'play' || G.phase !== 'build') return;
-  saveJ(RUN, {v: 2, level: G.level, diff: G.diff, wave: G.wave, cleared: G.cleared, gold: G.gold, lives: G.lives, endless: G.endless, leaked: G.leaked, st: G.st,
+  saveJ(runKey(G.level, G.diff), {v: 2, level: G.level, diff: G.diff, wave: G.wave, cleared: G.cleared, gold: G.gold, lives: G.lives, endless: G.endless, leaked: G.leaked, st: G.st,
     tw: G.towers.map(t => [t.x, t.y, ORDER.indexOf(t.type), t.p[0], t.p[1], t.p[2], t.spent, t.mode, Math.round(t.dmg), t.kills])});
 }
 function restore(s){
@@ -1832,45 +1834,51 @@ function restore(s){
 // Menu
 let menuDiff = DIFF[S.diff] ? S.diff : 'normal', menuLvl = LEVELS[S.lvl] ? S.lvl : 'meadow', newArm = false, restartArm = false, helpFrom = '#menu', helpTab = 'basics';
 const DIFF_ABOUT = {easy: 'aliens 30% weaker. Relaxed.', normal: 'a fair fight.', hard: 'tougher aliens. Needs a strong maze.'};
+const savedTw = r => (r.tw || []).filter(t => ORDER[t[2]]).map(t => [ORDER[t[2]], t[0], t[1], [t[3] | 0, t[4] | 0, t[5] | 0]]);
 function menuUI(){
-  const r = loadRun(), D = DIFF[menuDiff];
-  for (const b of $('#diff').children) { const on = b.dataset.d === menuDiff; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  const D = DIFF[menuDiff], r = loadRun(menuLvl, menuDiff);
+  for (const b of $('#diff').children) {
+    const on = b.dataset.d === menuDiff; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+    b.querySelector('.dot').hidden = !loadRun(menuLvl, b.dataset.d);
+  }
   for (const b of document.querySelectorAll('.map')) {
-    const l = b.dataset.l, on = l === menuLvl;
+    const l = b.dataset.l, on = l === menuLvl, sv = loadRun(l, menuDiff);
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
     b.querySelector('.md').textContent = LEVELS[l].about;
+    const tag = b.querySelector('.tag'); tag.hidden = !sv; if (sv) tag.textContent = 'Saved · wave ' + (sv.wave + 1);
     b.querySelector('.mb').innerHTML = Object.keys(DIFF).map(d => {
       const v = S.best[bestKey(l, d)] || 0;
       return '<i class="' + (v >= MAXW ? 'won' : '') + '" title="Best on ' + DIFF[d].name + '"><small>' + DIFF[d].name + '</small>' + (v >= MAXW ? '✓ won' : v ? v + '/' + MAXW : '–') + '</i>';
     }).join('');
   }
-  $('#diffAbout').textContent = D.lives + ' socks, ' + (D.gold + LEVELS[menuLvl].gold) + ' gold to start, ' + DIFF_ABOUT[menuDiff];
   newArm = false;
-  $('#bPlay').classList.remove('warn');
-  $('#bPlay').textContent = 'Play ' + LEVELS[menuLvl].name + ' · ' + D.name;
-  $('#playNote').hidden = !r;
-  $('#contBox').hidden = !r;
+  $('#bNew').classList.remove('warn'); $('#bNew').textContent = 'Start over'; $('#bNew').hidden = !r;
   if (r) {
-    $('#contT').textContent = LEVELS[r.level].name + ' · ' + DIFF[r.diff].name;
-    $('#contS').textContent = 'Wave ' + (r.wave + 1) + ' next · ' + r.lives + (r.lives === 1 ? ' sock' : ' socks') + ' · ' + r.gold + ' gold';
+    $('#diffAbout').textContent = 'Saved: ' + r.lives + (r.lives === 1 ? ' sock' : ' socks') + ' left, ' + r.gold + ' gold';
+    $('#bPlay').textContent = 'Continue · wave ' + (r.wave + 1);
+  } else {
+    $('#diffAbout').textContent = D.lives + ' socks, ' + (D.gold + LEVELS[menuLvl].gold) + ' gold to start, ' + DIFF_ABOUT[menuDiff];
+    $('#bPlay').textContent = 'Play ' + LEVELS[menuLvl].name + ' · ' + D.name;
   }
   setMute(S.mute); setMusic(S.music);
   requestAnimationFrame(menuPreviews);
 }
+// Each card shows your saved board for the chosen difficulty, or a sample maze
 function menuPreviews(){
   if ($('#menu').hidden) return;
-  for (const b of document.querySelectorAll('.map')) drawBoard(b.querySelector('canvas'), b.dataset.l, sampleTowers(b.dataset.l));
-  const r = loadRun();
-  if (r) drawBoard($('#contPv'), r.level, (r.tw || []).filter(t => ORDER[t[2]]).map(t => [ORDER[t[2]], t[0], t[1], [t[3] | 0, t[4] | 0, t[5] | 0]]), false);
+  for (const b of document.querySelectorAll('.map')) {
+    const l = b.dataset.l, sv = loadRun(l, menuDiff);
+    drawBoard(b.querySelector('canvas'), l, sv ? savedTw(sv) : sampleTowers(l), !sv);
+  }
 }
 for (const b of $('#diff').children) b.onclick = () => { audio(); sfx('click'); menuDiff = b.dataset.d; S.diff = menuDiff; saveS(); menuUI(); };
 for (const b of document.querySelectorAll('.map')) b.onclick = () => { audio(); sfx('click'); menuLvl = b.dataset.l; S.lvl = menuLvl; saveS(); menuUI(); };
-$('#bPlay').onclick = () => {
+$('#bPlay').onclick = () => { audio(); const r = loadRun(menuLvl, menuDiff); if (r) startGame(r.diff, r); else startGame(menuDiff, null, menuLvl); };
+$('#bNew').onclick = () => {
   audio();
-  if (loadRun() && !newArm) { newArm = true; $('#bPlay').classList.add('warn'); $('#bPlay').textContent = 'Tap again to replace your saved game'; return; }
+  if (!newArm) { newArm = true; $('#bNew').classList.add('warn'); $('#bNew').textContent = 'Tap again to start this map over'; return; }
   startGame(menuDiff, null, menuLvl);
 };
-$('#bCont').onclick = () => { audio(); const r = loadRun(); if (r) startGame(r.diff, r); };
 
 // How to play, in three tabs
 function openHelp(from){ helpFrom = from; disarm(); show('#helpOv'); helpUI(); }
