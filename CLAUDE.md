@@ -82,7 +82,23 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   so mismatched versions refuse to connect instead of misbehaving.
 - Real player names live in the `ROS` table in `rink-duel/index.html` (two skaters and the No. 1
   goalie per team, 2026-27). Update it when rosters change; custom teams get made-up names.
-- `window.RD` exposes test hooks (game state, network, QR) for Playwright tests.
+- `window.RD` exposes test hooks (game state, network, QR, ratings, career credits) for Playwright tests.
+- Ratings and skills: `TR` holds each NHL team's rating. `genSquad()` builds a team's players from a rating
+  (styles and star bonuses in `PRO`, goalie bonuses in `GKB`, recentered so the team averages its rating);
+  `squadOf()` returns a custom team's own players instead. Skaters have `ska sht pas def`, goalies
+  `ref pos reb`; team rating is `sqOvr()`. `applySquad()` turns skills into per-player multipliers that are
+  exactly 1 at 80, so an 80 team plays like the game did before ratings. Abilities (`ABIL`) switch on at a
+  skill mark for everyone. Ratings apply in Play the computer (Settings `rat`, on by default) and always in
+  Career; two players on one device, Wi-Fi and the menu demo stay neutral.
+- Custom teams can carry players (`pl`: names, numbers and skills, checked by `mkPl()`); the editor gives
+  every skill 70 and a 110-point pool (`PBASE`, `POOL`, 60 to 90 per skill). Older custom teams without
+  `pl` play as an even 80. `pl` travels over Wi-Fi in `teamWire` (that's why `PROTO` is 4).
+- Career saves are `v: 2`: `dev` (your players' skills), `cr` and `crT` (credits to spend and earned), `cnt`
+  and `ach` (milestone counts and tiers paid, see `ACH`), `sa` (season awards, `SAW`), `ps` (goals per
+  skater, shutouts) and `news`. `upgradeCareer()` converts a `v: 1` save and pays credits for its history.
+  Credits buy skill points at `costOf()` (8% more per point). Pacing was checked with a scripted career:
+  about 14 seasons of 16 games to take Utah to 99, roughly 9 with 32-game seasons and 20 with 8.
+  Re-check with a script after changing costs or rewards.
 
 ## Bath & Bedtime notes
 
