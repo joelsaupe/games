@@ -190,6 +190,8 @@ h2{margin:0;font-size:26px;line-height:1.1}
 .seg .dot{display:inline-block;vertical-align:middle;width:7px;height:7px;margin:-2px 0 0 5px;border-radius:50%;background:var(--accent)}
 .link{color:var(--dim);font-size:14px;font-weight:700;padding:8px 14px;min-height:40px;align-self:center;text-decoration:underline;text-underline-offset:3px}
 .link.warn{color:#ffcf6b;text-decoration:none}
+.link.gone{visibility:hidden;pointer-events:none}
+#diffAbout{min-height:1.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mfoot{grid-area:foot;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .mfoot .chip{background:#1d232a;border:1px solid var(--line)}
 @media (orientation:landscape){
@@ -313,7 +315,7 @@ h2{margin:0;font-size:26px;line-height:1.1}
       <div class="seg full" id="diff"><button data-d="easy">Easy<i class="dot" hidden></i></button><button data-d="normal">Normal<i class="dot" hidden></i></button><button data-d="hard">Hard<i class="dot" hidden></i></button></div>
       <p class="small" id="diffAbout"></p>
       <button class="go big" id="bPlay">Play</button>
-      <button class="link" id="bNew" hidden>Start over</button>
+      <button class="link gone" id="bNew" tabindex="-1" aria-hidden="true">Start over</button>
     </section>
     <nav class="mfoot">
       <button class="chip" id="bHelp">How to play</button>
@@ -1833,7 +1835,7 @@ function restore(s){
 
 // Menu
 let menuDiff = DIFF[S.diff] ? S.diff : 'normal', menuLvl = LEVELS[S.lvl] ? S.lvl : 'meadow', newArm = false, restartArm = false, helpFrom = '#menu', helpTab = 'basics';
-const DIFF_ABOUT = {easy: 'aliens 30% weaker. Relaxed.', normal: 'a fair fight.', hard: 'tougher aliens. Needs a strong maze.'};
+const DIFF_ABOUT = {easy: 'weaker aliens', normal: 'a fair fight', hard: 'tougher aliens'};
 const savedTw = r => (r.tw || []).filter(t => ORDER[t[2]]).map(t => [ORDER[t[2]], t[0], t[1], [t[3] | 0, t[4] | 0, t[5] | 0]]);
 function menuUI(){
   const D = DIFF[menuDiff], r = loadRun(menuLvl, menuDiff);
@@ -1852,12 +1854,13 @@ function menuUI(){
     }).join('');
   }
   newArm = false;
-  $('#bNew').classList.remove('warn'); $('#bNew').textContent = 'Start over'; $('#bNew').hidden = !r;
+  const nb = $('#bNew'); nb.classList.remove('warn'); nb.textContent = 'Start over';
+  nb.classList.toggle('gone', !r); nb.tabIndex = r ? 0 : -1; nb.setAttribute('aria-hidden', !r);
   if (r) {
-    $('#diffAbout').textContent = 'Saved: ' + r.lives + (r.lives === 1 ? ' sock' : ' socks') + ' left, ' + r.gold + ' gold';
+    $('#diffAbout').textContent = 'Saved game: ' + r.lives + (r.lives === 1 ? ' sock' : ' socks') + ' left · ' + r.gold + ' gold';
     $('#bPlay').textContent = 'Continue · wave ' + (r.wave + 1);
   } else {
-    $('#diffAbout').textContent = D.lives + ' socks, ' + (D.gold + LEVELS[menuLvl].gold) + ' gold to start, ' + DIFF_ABOUT[menuDiff];
+    $('#diffAbout').textContent = D.lives + ' socks · ' + (D.gold + LEVELS[menuLvl].gold) + ' gold · ' + DIFF_ABOUT[menuDiff];
     $('#bPlay').textContent = 'Play ' + LEVELS[menuLvl].name + ' · ' + D.name;
   }
   setMute(S.mute); setMusic(S.music);
