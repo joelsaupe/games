@@ -10,6 +10,7 @@ assets/             landing-page art and icon
 _template/          starter files for a new game
 rink-duel/          Rink Duel (hockey)
 bath-bedtime/       Bath & Bedtime (toddlers)
+detour/             Detour (maze tower defense)
   index.html  sw.js  manifest.webmanifest  icons/
 .nojekyll           tells Pages to serve files as-is
 CLAUDE.md           house rules Claude reads before working on this repo
