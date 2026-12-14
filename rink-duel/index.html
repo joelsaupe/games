@@ -169,7 +169,7 @@ div.kitb{cursor:default}
       <button class="mode" data-go="multi"><span class="ico"><svg viewBox="0 0 32 32" fill="currentColor"><circle cx="10" cy="9" r="4"/><circle cx="22" cy="9" r="4"/><path d="M3 27c0-6 3-10 7-10s7 4 7 10zM15 27c0-6 3-10 7-10s7 4 7 10z"/></svg></span><span><b>Multiplayer</b><small>Two players on one device, or each on their own over Wi-Fi.</small></span></button>
       <button class="mode" data-go="career"><span class="ico"><svg viewBox="0 0 32 32" fill="currentColor"><path d="M8 4h16v3c0 6-3 10-8 11-5-1-8-5-8-11z"/><rect x="14" y="18" width="4" height="5"/><path d="M10 23h12l1 5H9z"/></svg></span><span><b id="carT">Career</b><small id="carS">Seasons, playoffs and the Stanley Cup.</small></span></button>
     </div>
-    <div class="foot"><button data-go="settings">Settings</button><button data-go="howto">How to play</button><button id="bInst" hidden>Install app</button><a class="chip" id="more" href="../" hidden>More games</a></div>
+    <div class="foot"><button data-go="settings">Settings</button><button data-go="howto">How to play</button><button id="bNews">What's new</button><button id="bInst" hidden>Install app</button><a class="chip" id="more" href="../" hidden>More games</a></div>
     <p class="note" id="ios" hidden>To install on iPhone or iPad, open this page in Safari, tap Share, then Add to Home Screen.</p>
   </section>
   <section class="scr" data-s="setup">
@@ -386,6 +386,17 @@ div.kitb{cursor:default}
 <div id="pause" class="ov hide"><div class="box"><h2 id="pH">Paused</h2><div class="sc" id="pSc"></div><div class="row"><button class="pri" id="pRes">Resume</button></div><div class="row"><button id="pRe">Restart</button><button id="pQuit">Quit</button></div></div></div>
 <div id="over" class="hide"></div>
 <div id="netmsg" class="ov hide" style="background:rgba(5,6,7,.6)"><div class="box"><h2 id="nmT"></h2><p class="k" id="nmS"></p><div class="row"><button class="pri" id="nmOk">Back to menu</button></div></div></div>
+<style>
+#whatsnew{background:rgba(5,6,7,.72);z-index:5}
+#whatsnew .box{width:min(460px,94vw);max-height:100%;text-align:left;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+#whatsnew h2{font-size:32px}
+#wnList{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;display:grid;gap:16px;align-content:start;padding-right:4px}
+.wne small{display:block;font:600 13px system-ui,sans-serif;color:var(--mute)}
+.wne b{display:block;font-size:21px;line-height:1.15;margin-top:2px;color:var(--mb)}
+.wne ul{margin:6px 0 0;padding-left:20px;font:15px/1.45 system-ui,sans-serif;color:#dfe6ec;display:grid;gap:4px}
+@media (max-height:520px){#whatsnew h2{font-size:26px}#whatsnew .box{padding:14px 18px}}
+</style>
+<div id="whatsnew" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="wnT"><div class="box"><div><h2 id="wnT">What's new</h2><p class="k" id="wnS" style="text-align:left;margin-top:2px">Since you last played</p></div><div id="wnList"></div><div class="row"><button class="pri" id="wnOk">Got it</button></div></div></div>
 <div id="cup" class="ov hide">
   <svg viewBox="0 0 120 220" aria-hidden="true"><defs><linearGradient id="sv" x1="0" x2="1"><stop offset="0" stop-color="#8d969f"/><stop offset=".45" stop-color="#f4f6f8"/><stop offset="1" stop-color="#7d868f"/></linearGradient></defs>
     <ellipse cx="60" cy="16" rx="34" ry="7" fill="#cfd5db"/><path d="M26 16 Q28 48 52 56 L68 56 Q92 48 94 16 Z" fill="url(#sv)"/>
@@ -561,6 +572,7 @@ const fmt=s=>{const c=Math.ceil(s);return (c/60|0)+':'+String(c%60).padStart(2,'
 
 /* ---------- settings ---------- */
 const S={mode:'2',ends:true,diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,rat:true,gc:false,r_off:false,r_ice:false,r_pen:false};
+let firstRun=false;try{firstRun=localStorage.getItem('rinkduel')===null}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('rinkduel')||'{}');
   if(o.opp&&!o.t0){if(o.side==='1'){o.t0=o.opp;o.t1='UTA'}else{o.t0='UTA';o.t1=o.opp}}
   delete o.opp;delete o.side;Object.assign(S,o)}catch(e){}
@@ -2546,6 +2558,36 @@ function renderEditor(){
   refresh();
 }
 
+/* ---------- what's new ----------
+   Newest first. When you ship something players would notice, add an entry at the top with the next v,
+   in plain words. Players see every entry newer than S.seen the next time they open the game. */
+const NEWS=[
+ {v:3,date:'December 14, 2026',t:'Take control of your goalie',items:[
+   'Turn on Goalie control in Settings, then double-tap Switch while the puck is in your end to play goalie.',
+   'The stick slides him around the crease, Shoot dives, and Switch goes back to a skater.',
+   'If he catches the puck, Pass clears it to a teammate and Shoot fires it up the ice.']},
+ {v:2,date:'December 14, 2026',t:'Smarter goalies',items:[
+   'Goalies now stop passes headed at the net, not just shots, so no more long-range goals off passes.',
+   'The computer passes to its teammate instead of into open ice.']},
+ {v:1,date:'December 14, 2026',t:'Team ratings, player skills and a deeper Career',items:[
+   'Every team has a rating, and every player has his own skills: skating, shooting, passing and defense, or reflexes, positioning and rebounds for goalies. Stronger teams are tougher to beat.',
+   'High skills unlock abilities like Quick release, Sniper, Playmaker, Enforcer and Lightning pads.',
+   'In Career, wins, playoff runs and achievements earn credits. Spend them in Your players to build your team up over many seasons.',
+   'Custom teams can name their two skaters and goalie and spread a pool of skill points.']}];
+function whatsNew(all){
+  const seen=all?0:(+S.seen||0),list=NEWS.filter(n=>n.v>seen);if(!list.length)return false;
+  const box=$('#wnList');box.innerHTML='';
+  let last='';for(const n of list){const d=el('div','wne'),ul=el('ul');if(n.date!==last)d.append(el('small','',n.date));last=n.date;
+    d.append(el('b','',n.t));for(const it of n.items)ul.append(el('li','',it));d.append(ul);box.append(d)}
+  $('#wnS').hidden=all;
+  $('#whatsnew').classList.remove('hide');box.scrollTop=0;$('#wnOk').focus({preventScroll:true});return true;
+}
+function closeNews(){$('#whatsnew').classList.add('hide');S.seen=NEWS[0].v;save()}
+$('#wnOk').onclick=closeNews;
+$('#whatsnew').addEventListener('click',e=>{if(e.target.id==='whatsnew')closeNews()});
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('#whatsnew').classList.contains('hide'))closeNews()});
+$('#bNews').onclick=()=>whatsNew(true);
+
 /* ---------- install ---------- */
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#bInst').hidden=false});
@@ -3112,8 +3154,10 @@ $('#jGo').onclick=()=>{const v=$('#jIn').value.trim();if(!v||!NET||NET.role!=='g
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(layout,80)});
 addEventListener('orientationchange',()=>{clearTimeout(rt);rt=setTimeout(layout,200)});
 newGame(cfg('demo'));layout();nav('home',false);requestAnimationFrame(frame);
+// A brand-new player has nothing to catch up on; everyone else sees what changed since they last opened the game.
+if(S.seen===undefined&&firstRun&&!C){S.seen=NEWS[0].v;save()}else whatsNew(false);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(LY)buildStatic()});
-window.RD={goal,netToLobby,get NET(){return NET},get paused(){return paused},get scr(){return menu.dataset.s},doPause,resume,release,netLeave,QR,sdpPack,sdpUnpack,netHostCode,netJoinCode,camStart,camStop,netSnap,btn,joy,showCup,get C(){return C},newCareer,simUserGame,startCareerGame,finishUserGame,nextGame,simRest,pen(s,k){return callPenalty(s,k)},fight(){startFight(G.sk[0],G.sk[2])},setSO(v){SOGK=v},setGK(a,b,h,r,d,re,er,am,se,sr){if(sr!==undefined)STRIDE=sr;if(am!==undefined)AIMIN=am;if(se!==undefined)SHERR=se;GKSPD=a;GKTRK=b;if(h)GKHALF=h;if(r)GKRAD=r;if(d)GKDEP=d;if(re!==undefined)GKREACT=re;if(er!==undefined)GKERR=er},get G(){return G},get LY(){return LY},step,startGame,toMenu,layout,TEAMS,TR,ACH,SAW,ABIL,squadOf,genSquad,sqOvr,teamRating,costOf,buy,gain,gameFeats,upgradeCareer,openEditor,get ED(){return ED},plSpent,nav,mkPl,startNextSeason,simScore,myRating:()=>myRating(),applySquad};
+window.RD={goal,netToLobby,get NET(){return NET},get paused(){return paused},get scr(){return menu.dataset.s},doPause,resume,release,netLeave,QR,sdpPack,sdpUnpack,netHostCode,netJoinCode,camStart,camStop,netSnap,btn,joy,showCup,get C(){return C},newCareer,simUserGame,startCareerGame,finishUserGame,nextGame,simRest,pen(s,k){return callPenalty(s,k)},fight(){startFight(G.sk[0],G.sk[2])},setSO(v){SOGK=v},setGK(a,b,h,r,d,re,er,am,se,sr){if(sr!==undefined)STRIDE=sr;if(am!==undefined)AIMIN=am;if(se!==undefined)SHERR=se;GKSPD=a;GKTRK=b;if(h)GKHALF=h;if(r)GKRAD=r;if(d)GKDEP=d;if(re!==undefined)GKREACT=re;if(er!==undefined)GKERR=er},get G(){return G},get LY(){return LY},NEWS,whatsNew,step,startGame,toMenu,layout,TEAMS,TR,ACH,SAW,ABIL,squadOf,genSquad,sqOvr,teamRating,costOf,buy,gain,gameFeats,upgradeCareer,openEditor,get ED(){return ED},plSpent,nav,mkPl,startNextSeason,simScore,myRating:()=>myRating(),applySquad};
 }
 </script>
 </body>

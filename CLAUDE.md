@@ -107,6 +107,10 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   (`endGC()`); holding the puck, Pass clears to a teammate and Shoot fires it up ice. Control returns to a
   skater when the puck leaves your end, a teammate takes it, the goalie clears it, or at any faceoff. The
   snapshot carries `t.gc` and the goalie's `half`, which is why `PROTO` is 5.
+- What's new: `NEWS` in `rink-duel/index.html` is the player-facing changelog, newest first. **When you ship
+  something players would notice, add an entry at the top with the next `v`** (date, a short title, a few
+  plain bullets). On load, players see every entry newer than `S.seen`; "Got it" sets it to the newest.
+  Brand-new players start caught up and see nothing. The home screen's What's new button shows the full list.
 
 ## Bath & Bedtime notes
 
