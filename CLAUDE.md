@@ -92,13 +92,21 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   Career; two players on one device, Wi-Fi and the menu demo stay neutral.
 - Custom teams can carry players (`pl`: names, numbers and skills, checked by `mkPl()`); the editor gives
   every skill 70 and a 110-point pool (`PBASE`, `POOL`, 60 to 90 per skill). Older custom teams without
-  `pl` play as an even 80. `pl` travels over Wi-Fi in `teamWire` (that's why `PROTO` is 4).
+  `pl` play as an even 80. `pl` travels over Wi-Fi in `teamWire`.
 - Career saves are `v: 2`: `dev` (your players' skills), `cr` and `crT` (credits to spend and earned), `cnt`
   and `ach` (milestone counts and tiers paid, see `ACH`), `sa` (season awards, `SAW`), `ps` (goals per
   skater, shutouts) and `news`. `upgradeCareer()` converts a `v: 1` save and pays credits for its history.
   Credits buy skill points at `costOf()` (8% more per point). Pacing was checked with a scripted career:
   about 14 seasons of 16 games to take Utah to 99, roughly 9 with 32-game seasons and 20 with 8.
   Re-check with a script after changing costs or rewards.
+- Goalies react to any loose puck headed on net (`coming` in `goalies()`), not only to shots, and the computer's
+  passes always go to its teammate (only a human's stick aims a pass into open ice).
+- Goalie control (Settings `gc`, off by default, carried in the game's rules as `G.R.gc`): double-tap Switch
+  within 0.4 s while the puck is in your end (`inOwnEnd()`) to take your goalie (`startGC()`, `t.gc`). The stick
+  moves him in the crease, Shoot dives (`g.dive`, a longer `g.half`, then `g.rec`), Switch goes back
+  (`endGC()`); holding the puck, Pass clears to a teammate and Shoot fires it up ice. Control returns to a
+  skater when the puck leaves your end, a teammate takes it, the goalie clears it, or at any faceoff. The
+  snapshot carries `t.gc` and the goalie's `half`, which is why `PROTO` is 5.
 
 ## Bath & Bedtime notes
 

@@ -1,6 +1,6 @@
 // Rink Duel service worker: cache everything so the game works offline.
 // Only touches its own caches (rink-duel-v<N>), so other games on the same site keep theirs.
-const V = 'rink-duel-v15';
+const V = 'rink-duel-v16';
 const MINE = /^rink-duel-v\d+$/;
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];

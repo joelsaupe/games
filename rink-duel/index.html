@@ -246,6 +246,7 @@ div.kitb{cursor:default}
     <div class="how" id="howBody">
       <div><h3>Skating and shooting</h3><p>Drag anywhere on your side of the screen to skate. Hold Shoot to wind up and let go to fire; push toward a corner of the net as you shoot to pick your spot. Tap Pass for a soft pass to your teammate, or hold it to power up (a blue ring fills around your player) and let go for a hard pass that's tougher to intercept. Push your stick away from your teammate as you let go to pass into open ice in that direction. You take control of whoever the pass is for.</p></div>
       <div><h3>Without the puck</h3><p>The buttons become Check, a body check that knocks the puck loose, and Switch, which takes control of your other skater.</p></div>
+      <div><h3>Controlling your goalie</h3><p>Optional: turn on Goalie control in Settings. Then double-tap Switch while the puck is in your end and you take over your goalie, shown by your ring around him. The stick slides him around the crease and Shoot dives toward where you push (he needs a moment to get back up). If he catches the puck, Pass clears it to a teammate and Shoot fires it up the ice. Tap Switch to go back to a skater; you also go back on your own when the puck leaves your end or a teammate gets it.</p></div>
       <div><h3>Faceoffs</h3><p>Tap Shoot the moment the puck hits the ice. The yellow ring shrinks onto the puck to show you when; too early is a violation. Win it and the puck goes back to your teammate. Push your stick forward as you tap to chip it ahead instead.</p></div>
       <div><h3>One-timers</h3><p>Press Shoot while a pass is on its way to you and you fire it the moment it arrives. The Shoot button says One-timer when it's ready.</p></div>
       <div><h3>Fights</h3><p>A big hit can drop the gloves. Shoot throws a punch and holding Pass blocks. Both fighters sit 15 seconds in the box, and the winner's team gets a burst of speed. You can turn fights off in Settings.</p></div>
@@ -559,7 +560,7 @@ const label=p=>p>4?'OT'+(p-3):p>3?'OT':['','1st','2nd','3rd'][p];
 const fmt=s=>{const c=Math.ceil(s);return (c/60|0)+':'+String(c%60).padStart(2,'0')};
 
 /* ---------- settings ---------- */
-const S={mode:'2',ends:true,diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,rat:true,r_off:false,r_ice:false,r_pen:false};
+const S={mode:'2',ends:true,diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,rat:true,gc:false,r_off:false,r_ice:false,r_pen:false};
 try{const o=JSON.parse(localStorage.getItem('rinkduel')||'{}');
   if(o.opp&&!o.t0){if(o.side==='1'){o.t0=o.opp;o.t1='UTA'}else{o.t0='UTA';o.t1=o.opp}}
   delete o.opp;delete o.side;Object.assign(S,o)}catch(e){}
@@ -672,7 +673,7 @@ function cfg(mode){
   const teams=pickTeams();
   const solo=mode==='1p'||mode==='2p';
   return {mode,teams,cpu:mode==='demo'?[true,true]:mode==='1p'?[false,true]:[false,false],diff:S.diff,len:+S.len,home:solo?homeSide():0,kits:solo?kitsNow():null,
-    rules:mode==='demo'?{}:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen},squads:mode==='1p'&&S.rat!==false?teams.map(t=>squadOf(t)):null};
+    rules:mode==='demo'?{}:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen,gc:!!S.gc},squads:mode==='1p'&&S.rat!==false?teams.map(t=>squadOf(t)):null};
 }
 function newGame(c){
   const hi=c.home||0;
@@ -720,7 +721,8 @@ function faceoff(fx=0,fy=0){
     if(s.out){s.x=s.idx?40:-40;s.y=s.team?300:-300}
   }
   for(const g of G.gk){g.x=0;g.y=-ATK[g.team]*(GL-3);g.face=Math.atan2(ATK[g.team],0);g.hold=0;g.rx=0;g.ry=0;g.px=0;g.err=0}
-  G.T.forEach((t,T)=>t.ctl=sk(T,0).out?1:0);G.rec.start=G.rec.n;
+  G.T.forEach((t,T)=>{t.ctl=sk(T,0).out?1:0;t.gc=false});G.rec.start=G.rec.n;
+  for(const g of G.gk){g.dive=0;g.rec=0;g.half=GKHALF}
   P.h=1;G.fo2={phase:'set',t:.75,t0:0,time:0,press:[null,null],aim:[0,0],cpuAt:[null,null],fx,fy};
   for(const t of G.T){t.inp.pS=t.inp.shoot;t.inp.pP=t.inp.pass}
   G.state='faceoff';sfx('whistle');
@@ -771,12 +773,12 @@ const passIn=T=>{const P=G.puck;return !P.owner&&P.pass===T&&P.passT>0};
 function take(s){
   const P=G.puck;if(P.owner===s)return;
   if(s.oneT>0&&P.pass===s.team&&G.state==='play'){
-    const inp=G.T[s.team].inp;s.oneT=0;G.T[s.team].ctl=s.idx;P.owner=s;P.by=s;P.trail.length=0;
+    const inp=G.T[s.team].inp;s.oneT=0;G.T[s.team].ctl=s.idx;G.T[s.team].gc=false;P.owner=s;P.by=s;P.trail.length=0;
     shoot(s,inp.mx,inp.my,.8,true);pop(s.x,s.y,'ONE-TIMER');return;
   }
-  P.owner=s;P.by=s;P.shot=-1;P.pass=-1;P.trail.length=0;s.charge=-1;G.T[s.team].ctl=s.idx;P.last=s.team;P.ice=-1;sfx('stick',.45);
+  P.owner=s;P.by=s;P.shot=-1;P.pass=-1;P.trail.length=0;s.charge=-1;G.T[s.team].ctl=s.idx;G.T[s.team].gc=false;P.last=s.team;P.ice=-1;sfx('stick',.45);
 }
-function grab(g){const P=G.puck;P.by=g;P.last=g.team;P.ice=-1;P.owner=g;P.vx=P.vy=0;P.shot=-1;P.pass=-1;P.trail.length=0;g.hold=.85;sfx('save',.4)}
+function grab(g){const P=G.puck;P.by=g;P.last=g.team;P.ice=-1;P.owner=g;P.vx=P.vy=0;P.shot=-1;P.pass=-1;P.trail.length=0;g.hold=G.T[g.team].gc?3:.85;g.dive=0;g.half=GKHALF;sfx('save',.4)}
 function shoot(s,jx,jy,ch,ot){
   const T=s.team,P=G.puck,gy=ATK[T]*GL,g=G.gk[1-T],jm=hyp(jx,jy);
   let ax=jm>.3?jx/jm:Math.cos(s.face),ay=jm>.3?jy/jm:Math.sin(s.face);
@@ -837,9 +839,35 @@ function goalieClear(g){
   const T=g.team,P=G.puck;let best=null,bs=-1e9;
   for(const s of G.sk){if(s.team!==T||s.out)continue;let md=1e9;for(const o of G.sk)if(o.team!==T)md=Math.min(md,hyp(o.x-s.x,o.y-s.y));
     const sc=Math.min(md,25)+(s.y-g.y)*ATK[T]*.15;if(sc>bs){bs=sc;best=s}}
-  if(!best){P.owner=null;P.vx=0;P.vy=ATK[T]*55;g.pickCd=.8;P.last=T;P.ice=-1;return}
+  if(!best){P.owner=null;P.vx=0;P.vy=ATK[T]*55;g.pickCd=.8;P.last=T;P.ice=-1;endGC(T);return}
   const dx=best.x+best.vx*.3-P.x,dy=best.y+best.vy*.3-P.y,d=hyp(dx,dy)||1,spd=clamp(40+d*.5,46,72);
-  P.owner=null;P.vx=dx/d*spd;P.vy=dy/d*spd;P.pass=T;P.passT=1.4;g.pickCd=.8;G.T[T].ctl=best.idx;P.last=T;P.ice=T;sfx('stick',.6);
+  P.owner=null;P.vx=dx/d*spd;P.vy=dy/d*spd;P.pass=T;P.passT=1.4;g.pickCd=.8;G.T[T].ctl=best.idx;G.T[T].gc=false;P.last=T;P.ice=T;sfx('stick',.6);
+}
+/* ---------- goalie control (optional) ----------
+   With the setting on, double-tap Switch while the puck is in your end to take over your goalie. The stick moves
+   him around the crease, Shoot dives, Switch goes back to a skater. Holding the puck, Pass clears it to a teammate
+   and Shoot fires it up the ice. Control goes back to a skater when the puck leaves your end or a teammate has it. */
+const inOwnEnd=T=>G.puck.y*ATK[T]<-BL;
+function startGC(T){
+  const t=G.T[T],g=G.gk[T],s=ctl(T);t.gc=true;t.swT=-9;s.charge=-1;s.pch=-1;g.dive=0;g.rec=0;g.half=GKHALF;
+  sfx('stick',.4);vib(10);pop(g.x,g.y-ATK[T]*3,'GOALIE');
+}
+function endGC(T){
+  const t=G.T[T];if(!t.gc)return;t.gc=false;const P=G.puck;let best=null,bd=1e9;
+  for(const s of G.sk)if(s.team===T&&!s.out){const d=hyp(s.x-P.x,s.y-P.y);if(d<bd){bd=d;best=s}}if(best)t.ctl=best.idx;
+}
+function goalieInput(T,down,pe){
+  const t=G.T[T],g=G.gk[T],P=G.puck,inp=t.inp;
+  if(P.owner===g){
+    if(pe){g.hold=0;return}
+    if(down){let dx=inp.mx,dy=inp.my;const m=hyp(dx,dy);if(m<.3||dy/m*ATK[T]<.25){dx=0;dy=ATK[T]}else{dx/=m;dy/=m}
+      P.owner=null;P.vx=dx*78;P.vy=dy*78;P.shot=-1;P.pass=-1;P.last=T;P.ice=T;P.cap=130;g.pickCd=.8;g.hold=0;endGC(T);sfx('shot',.6);vib(12)}
+    return;
+  }
+  if(pe){endGC(T);sfx('stick',.2);return}
+  if(down&&g.dive<=0&&g.rec<=0){let dx=inp.mx,dy=inp.my;const m=hyp(dx,dy);
+    if(m<.25){dx=Math.sign((P.x+P.vx*.15)-g.x)||1;dy=0}else{dx/=m;dy/=m}
+    g.dive=.17;g.dvx=dx;g.dvy=dy;g.half=GKHALF*1.6;sfx('swing');vib(10)}
 }
 
 /* ---------- effects ---------- */
@@ -966,6 +994,7 @@ function handleInput(T,dt){
   const t=G.T[T],inp=t.inp,s=ctl(T),P=G.puck;
   const down=inp.shoot&&!inp.pS,up=!inp.shoot&&inp.pS,pe=inp.pass&&!inp.pP,pu=!inp.pass&&inp.pP;
   inp.pS=inp.shoot;inp.pP=inp.pass;
+  if(t.gc){goalieInput(T,down,pe);return}
   if(s.stun>0)return;
   if(P.owner===s){
     if(down)s.charge=0;
@@ -977,7 +1006,10 @@ function handleInput(T,dt){
   }else{
     s.charge=-1;s.pch=-1;
     if(down){if(passIn(T)){s.oneT=.9;sfx('stick',.2)}else check(s,inp.mx,inp.my)}
-    if(pe&&G.state!=='so'&&!sk(T,1-t.ctl).out){t.ctl=1-t.ctl;sfx('stick',.2)}
+    if(pe&&G.state!=='so'){
+      if(G.R.gc&&!G.cpu[T]&&G.ht-(t.swT??-9)<.4&&inOwnEnd(T))startGC(T);
+      else{t.swT=G.ht;if(!sk(T,1-t.ctl).out){t.ctl=1-t.ctl;sfx('stick',.2)}}
+    }
   }
 }
 function toLocal(p,x,y){const dx=x-p.cx,dy=y-p.cy,c=Math.cos(-p.a),s=Math.sin(-p.a);return {x:dx*c-dy*s,y:dx*s+dy*c}}
@@ -1045,6 +1077,15 @@ function goalies(dt){
     if(coming&&!g.thr&&P.shot!==1-T){g.react=rnd(GKREACT*.5,GKREACT*1.4)/k*g.mRea;g.err=gauss()*GKERR/k*g.mErr}
     g.thr=coming;
     const a=1-Math.exp(-GKTRK*k*g.mTrk*(!P.owner&&P.pass>=0&&!coming?PASSTRK:1)*dt),lead=P.owner&&P.owner.type==='S'?.17:0;g.rx+=(P.x+P.vx*lead-g.rx)*a;g.ry+=(P.y+P.vy*lead-g.ry)*a;
+    if(G.T[T].gc&&P.owner!==g){
+      // You're in net: the stick slides him around the crease, a dive lunges and then needs a moment to recover.
+      const inp=G.T[T].inp;let vx=inp.mx,vy=inp.my,sp=GKSPD*k*g.mGs*1.15;const m=hyp(vx,vy);if(m>1){vx/=m;vy/=m}
+      if(g.dive>0){g.dive-=dt;vx=g.dvx;vy=g.dvy;sp=75;if(g.dive<=0){g.half=GKHALF;g.rec=.3}}
+      else if(g.rec>0){g.rec-=dt;vx=vy=0}
+      g.x=clamp(g.x+vx*sp*dt,-GW-.5,GW+.5);g.y=gy+out*clamp((g.y+vy*sp*dt-gy)*out,1.2,6);
+      g.face=turn(g.face,Math.atan2(g.ry-g.y,g.rx-g.x),8*dt);continue;
+    }
+    g.half=GKHALF;g.dive=0;g.rec=0;
     let tx,ty;
     const rel=(g.ry-gy)*out;
     if(P.owner===g){tx=g.x;ty=g.y}
@@ -1091,7 +1132,7 @@ function steals(o,dt){
     const fx=Math.cos(s.face),fy=Math.sin(s.face);
     const ds=hyp(P.x-(s.x+fx*(SR+1.5)),P.y-(s.y+fy*(SR+1.5))),db=hyp(P.x-s.x,P.y-s.y);
     if(ds<2.9*s.reach||db<SR+PR+.5){
-      const t=G.T[s.team],D=diffP(s.team),on=s.idx===t.ctl;
+      const t=G.T[s.team],D=diffP(s.team),on=s.idx===t.ctl&&!t.gc;
       const rate=(D?D.steal*(on?1:.75):(on?2.1:1.4))*s.mStl*o.mProt;
       if(Math.random()<1-Math.exp(-rate*dt)){
         const behind=(s.x-o.x)*Math.cos(o.face)+(s.y-o.y)*Math.sin(o.face)<-1;
@@ -1232,9 +1273,9 @@ function step(dt){
   for(const s of G.sk){
     if(s.out)continue;
     const t=G.T[s.team];let ix=0,iy=0;
-    if(s.idx===t.ctl){if(play||!G.cpu[s.team]){ix=t.inp.mx;iy=t.inp.my}}
+    if(s.idx===t.ctl&&!t.gc){if(play||!G.cpu[s.team]){ix=t.inp.mx;iy=t.inp.my}}
     else if(play)[ix,iy]=mateAI(s);
-    if(play&&(G.cpu[s.team]||s.idx!==t.ctl)){
+    if(play&&(G.cpu[s.team]||s.idx!==t.ctl||t.gc)){
       if(hyp(ix,iy)>.5&&hyp(s.vx,s.vy)<2.5)s.stk=(s.stk||0)+dt;else s.stk=Math.max(0,(s.stk||0)-dt*2);
       if(s.stk>.5){s.stk=0;s.unst=.45;s.usd=Math.random()<.5?1:-1}
       if(s.unst>0){s.unst-=dt;[ix,iy]=[ix*.25-iy*s.usd,iy*.25+ix*s.usd]}
@@ -1242,6 +1283,7 @@ function step(dt){
     moveSkater(s,ix,iy,dt);
   }
   goalies(dt);collide();puckStep(dt,play&&G.state==='play');
+  for(const T of [0,1])if(G.T[T].gc&&G.puck.y*ATK[T]>-BL+3)endGC(T);
   if(play&&G.state==='play'&&(G.R.off||G.R.ice||G.R.pen))rulesCheck();
   for(const s of G.sk){if(s.oneT>0)s.oneT-=dt;if(s.stun>0)s.stun-=dt;if(s.check>0)s.check-=dt;if(s.checkCd>0)s.checkCd-=dt;if(s.pickCd>0)s.pickCd-=dt}
   for(const g of G.gk)if(g.pickCd>0)g.pickCd-=dt;
@@ -1647,7 +1689,7 @@ function drawSkater(s){
   const t=G.T[s.team],J=t.j,human=!G.cpu[s.team];
   ctx.save();ctx.translate(s.x,s.y);
   ctx.fillStyle='rgba(20,40,60,.2)';ctx.beginPath();ctx.ellipse(.7,.9,3.3,2.8,0,0,TAU);ctx.fill();
-  if(human&&s.idx===t.ctl){
+  if(human&&s.idx===t.ctl&&!t.gc){
     ctx.fillStyle=alpha(J.ring,.32);circ(0,0,4.9);
     ctx.strokeStyle='rgba(10,14,20,.6)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,0,4.9,0,TAU);ctx.stroke();
     ctx.strokeStyle=J.ring;ctx.lineWidth=.85;ctx.beginPath();ctx.arc(0,0,4.9,0,TAU);ctx.stroke();
@@ -1672,14 +1714,16 @@ function drawSkater(s){
   if(s.stun>0){ctx.fillStyle='#ffc629';const a=performance.now()/120;for(let i=0;i<3;i++){const b=a+i*TAU/3;circ(s.x+Math.cos(b)*2.6,s.y+Math.sin(b)*2.6,.45)}}
 }
 function drawGoalie(g){
-  const J=G.T[g.team].j;
+  const J=G.T[g.team].j,me=!G.cpu[g.team]&&G.T[g.team].gc,sc=(g.half||GKHALF)/GKHALF;
   ctx.save();ctx.translate(g.x,g.y);
-  ctx.fillStyle='rgba(20,40,60,.2)';ctx.beginPath();ctx.ellipse(.6,.8,3,4,0,0,TAU);ctx.fill();
+  ctx.fillStyle='rgba(20,40,60,.2)';ctx.beginPath();ctx.ellipse(.6,.8,3,4*sc,0,0,TAU);ctx.fill();
+  if(me){ctx.fillStyle=alpha(J.ring,.3);circ(0,0,5.3);ctx.strokeStyle='rgba(10,14,20,.6)';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(0,0,5.3,0,TAU);ctx.stroke();
+    ctx.strokeStyle=J.ring;ctx.lineWidth=.85;ctx.beginPath();ctx.arc(0,0,5.3,0,TAU);ctx.stroke()}
   ctx.rotate(g.face);ctx.lineCap='round';
   ctx.strokeStyle='#1c1d20';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(.6,1.7);ctx.lineTo(2.5,.9);ctx.stroke();
   ctx.strokeStyle='#f0f0f0';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(2.6,.9);ctx.lineTo(2.8,-1.2);ctx.stroke();
-  ctx.fillStyle=J.pad;rr(-.7,-3.4,2.3,1.55,.6);rr(-.7,1.85,2.3,1.55,.6);
-  ctx.fillStyle=J.trim;ctx.fillRect(.25,-3.4,.38,1.55);ctx.fillRect(.25,1.85,.38,1.55);
+  ctx.save();ctx.scale(1,sc);ctx.fillStyle=J.pad;rr(-.7,-3.4,2.3,1.55,.6);rr(-.7,1.85,2.3,1.55,.6);
+  ctx.fillStyle=J.trim;ctx.fillRect(.25,-3.4,.38,1.55);ctx.fillRect(.25,1.85,.38,1.55);ctx.restore();
   ctx.beginPath();ctx.ellipse(-.45,0,1.9,2.75,0,0,TAU);ctx.fillStyle=J.body;ctx.fill();
   ctx.save();ctx.clip();ctx.fillStyle=J.trim;ctx.fillRect(-2.4,-3,1,6);ctx.restore();
   ctx.lineWidth=.22;ctx.strokeStyle='rgba(0,0,0,.35)';ctx.stroke();
@@ -1772,7 +1816,7 @@ function drawBoard(p){
 function drawPanels(){
   const L=LY;
   for(const p of L.panels){
-    const t=G.T[p.pl],J=t.j,b=p.bg,s=ctl(p.pl),has=G.puck.owner===s;
+    const t=G.T[p.pl],J=t.j,b=p.bg,s=ctl(p.pl),has=G.puck.owner===s,gc=t.gc,gHas=G.puck.owner===G.gk[p.pl];
     ctx.fillStyle=mix(J.tint,'#050608',.8);ctx.fillRect(b.x,b.y,b.w,b.h);
     ctx.save();ctx.translate(p.cx,p.cy);ctx.rotate(p.a);
     const {lw,lh}=p;
@@ -1784,6 +1828,7 @@ function drawPanels(){
       if(G.state==='faceoff'&&!G.cpu[p.pl])bits.push(p.kind==='full'?'Faceoff: tap Draw as the puck lands':'Tap Draw as it lands');
       if(G.delayed)bits.push(G.delayed.s.team===p.pl?'Delayed penalty on you':'Delayed penalty');
       if(G.T[p.pl].mom>0)bits.push('Speed burst');
+      if(gc)bits.push(p.kind!=='full'?'In net':gHas?'In net · Pass to clear':'In net · Switch to skate');
       if(bits.length){ctx.font=`600 ${fs}px ${FONT}`;ctx.fillStyle='#ffc629';ctx.textAlign='center';
         ctx.textBaseline='middle';if(p.kind==='full')ctx.fillText(bits.join('  ·  '),0,p.bitsY);else bits.forEach((b,i)=>ctx.fillText(b,0,p.bitsY+i*fs*1.05))}
     }
@@ -1792,12 +1837,12 @@ function drawPanels(){
       ctx.beginPath();ctx.arc(bt.x,bt.y,bt.r,0,TAU);ctx.fillStyle=on?J.tint:'rgba(255,255,255,.09)';ctx.fill();
       ctx.lineWidth=2;ctx.strokeStyle=on?J.tint:'rgba(255,255,255,.5)';ctx.stroke();
       const lone=sk(p.pl,1-s.idx).out&&!G.fight;
-      const lbl=G.state==='faceoff'?(bt.id==='shoot'?'DRAW':'—'):G.fight?(bt.id==='shoot'?'PUNCH':'BLOCK'):bt.id==='shoot'?(has?'SHOOT':passIn(p.pl)?'ONE-TIMER':'CHECK'):lone?'—':(has?'PASS':'SWITCH');
+      const lbl=G.state==='faceoff'?(bt.id==='shoot'?'DRAW':'—'):G.fight?(bt.id==='shoot'?'PUNCH':'BLOCK'):gc?(bt.id==='shoot'?(gHas?'CLEAR':'DIVE'):(gHas?'PASS':'SKATER')):bt.id==='shoot'?(has?'SHOOT':passIn(p.pl)?'ONE-TIMER':'CHECK'):lone?'—':(has?'PASS':'SWITCH');
       ctx.fillStyle=on&&lum(J.tint)>.3?'#0a0b0c':'#fff';let fz=Math.round(bt.r*.38);ctx.font=`700 ${fz}px ${FONT}`;const tw=ctx.measureText(lbl).width;if(tw>bt.r*1.62){fz=Math.floor(fz*bt.r*1.62/tw);ctx.font=`700 ${fz}px ${FONT}`}
       ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lbl,bt.x,bt.y+1);
-      if(bt.id==='pass'&&has&&s.pch>0){ctx.strokeStyle='#5fd0ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bt.x,bt.y,bt.r+5,-Math.PI/2,-Math.PI/2+s.pch*TAU);ctx.stroke()}
+      if(!gc&&bt.id==='pass'&&has&&s.pch>0){ctx.strokeStyle='#5fd0ff';ctx.lineWidth=4;ctx.beginPath();ctx.arc(bt.x,bt.y,bt.r+5,-Math.PI/2,-Math.PI/2+s.pch*TAU);ctx.stroke()}
       if(bt.id==='shoot'){
-        let f=0,col='#ffc629';if(has&&s.charge>0)f=s.charge;else if(!has&&s.checkCd>0){f=1-s.checkCd;col='rgba(255,255,255,.35)'}
+        let f=0,col='#ffc629';if(gc){const g=G.gk[p.pl];if(g.rec>0){f=1-g.rec/.3;col='rgba(255,255,255,.35)'}}else if(has&&s.charge>0)f=s.charge;else if(!has&&s.checkCd>0){f=1-s.checkCd;col='rgba(255,255,255,.35)'}
         if(f>0){ctx.strokeStyle=col;ctx.lineWidth=4;ctx.beginPath();ctx.arc(bt.x,bt.y,bt.r+5,-Math.PI/2,-Math.PI/2+f*TAU);ctx.stroke()}
       }
     }
@@ -1821,8 +1866,8 @@ function drawNames(){
   const lab=(o,txt,main)=>{const [x,y]=W2S(o.x,o.y);const v=vs.length>1&&vs.find(q=>q.p&&q.p.pl===o.team)||vs[0];
     ctx.save();ctx.translate(x,y);ctx.rotate(v.a);const dy=LY.s*6.4+fs*.6;ctx.globalAlpha=main?1:.88;
     ctx.lineWidth=fs*.3;ctx.strokeStyle='rgba(5,6,8,.85)';ctx.strokeText(txt,0,dy);ctx.fillStyle='#fff';ctx.fillText(txt,0,dy);ctx.restore()};
-  for(const s of G.sk){if(s.out)continue;const me=!G.cpu[s.team]&&s.idx===G.T[s.team].ctl;if(me||P.owner===s)lab(s,`${s.last.toUpperCase()} ${s.num}`,me)}
-  for(const g of G.gk)if(P.owner===g&&g.last)lab(g,g.last.toUpperCase(),false);
+  for(const s of G.sk){if(s.out)continue;const me=!G.cpu[s.team]&&s.idx===G.T[s.team].ctl&&!G.T[s.team].gc;if(me||P.owner===s)lab(s,`${s.last.toUpperCase()} ${s.num}`,me)}
+  for(const g of G.gk){const me=!G.cpu[g.team]&&G.T[g.team].gc;if((P.owner===g||me)&&g.last)lab(g,g.last.toUpperCase(),me)}
   ctx.globalAlpha=1;
 }
 function render(){
@@ -2110,7 +2155,7 @@ function simRest(){
 function startCareerGame(){
   const ng=nextGame();if(!ng)return;audioInit();
   begin({mode:'1p',teams:[teamOf(C.team),teamOf(ng.opp)],cpu:[false,true],diff:S.diff,len:+S.len,
-    rules:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen},home:ng.home?0:1,squads:[C.dev,squadOf(teamOf(ng.opp),C.ratings[ng.opp])],
+    rules:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen,gc:!!S.gc},home:ng.home?0:1,squads:[C.dev,squadOf(teamOf(ng.opp),C.ratings[ng.opp])],
     career:{label:ng.label,playoff:!!ng.playoff,done:false}});
 }
 if(C&&C.v===1)upgradeCareer();
@@ -2308,7 +2353,7 @@ menu.addEventListener('click',e=>{
   else nav(g);
 });
 const summary=(o=S)=>{const r=[o.r_off&&'offside',o.r_ice&&'icing',o.r_pen&&'penalties'].filter(Boolean);
-  return `${o.len}-minute periods · ${r.length?'Rules: '+r.join(', '):'Arcade rules'} · Fights ${o.fight?'on':'off'}`};
+  return `${o.len}-minute periods · ${r.length?'Rules: '+r.join(', '):'Arcade rules'} · Fights ${o.fight?'on':'off'}${o.gc?' · Goalie control':''}`};
 function sumBtn(){const b=el('button','sum');b.dataset.go='settings';b.append(el('span','',summary()),el('b','','Change'));return b}
 function kitRow(t,cur,onPick){
   const row=el('div','kits');row.setAttribute('role',onPick?'group':'img');row.setAttribute('aria-label',onPick?'Jersey':`${cur==='dark'?'Dark':'White'} jersey`);
@@ -2369,7 +2414,7 @@ function renderScr(scr){
     const tg=(box,rows)=>{box.innerHTML='';for(const [k,name,desc] of rows){const b=el('button','tgr');b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!S[k]));
       const tx=el('span');tx.append(el('b','',name),el('small','',desc));b.append(tx,el('i','sw'));b.onclick=()=>{S[k]=!S[k];save();audioInit();renderScr('settings')};box.append(b)}};
     tg($('#tgRules'),[['r_off','Offside','A teammate can\'t enter the attacking zone ahead of the puck.'],['r_ice','Icing','Shooting the length of the ice brings the faceoff back to your end.'],['r_pen','Penalties','Dirty hits and steals from behind give the other team a power play.']]);
-    tg($('#tgGame'),[['rat','Team ratings','Against the computer, stronger teams skate, shoot and defend better. Off makes every team equal. Career always uses ratings.'],['fight','Fights','A big hit can turn into a fight.'],['ends','Switch ends each period','On tablets, teams change ends every period like the NHL. Phones always keep your team skating up the screen.'],['rep','Goal replays','Slow-motion replay after every goal. Tap to skip.'],['snd','Sound','Crowd, horn, whistles and hits.']]);
+    tg($('#tgGame'),[['rat','Team ratings','Against the computer, stronger teams skate, shoot and defend better. Off makes every team equal. Career always uses ratings.'],['gc','Goalie control','Double-tap Switch while the puck is in your end to take over your goalie. The stick moves him, Shoot dives, Switch goes back to a skater.'],['fight','Fights','A big hit can turn into a fight.'],['ends','Switch ends each period','On tablets, teams change ends every period like the NHL. Phones always keep your team skating up the screen.'],['rep','Goal replays','Slow-motion replay after every goal. Tap to skip.'],['snd','Sound','Crowd, horn, whistles and hits.']]);
   }else if(scr==='career')renderCareer();
   else if(scr==='dev')renderDev();
   else if(scr==='ach')renderAch();
@@ -2767,7 +2812,7 @@ const QR=(()=>{
    One device hosts and runs the game; the other sends its stick and buttons and draws what the host sends.
    The devices find each other by scanning QR codes once (WebRTC, no server, no internet). */
 var NET=null;
-const PROTO=4;
+const PROTO=5;
 const b64u={enc:b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
   dec:s=>{s=String(s).replace(/[^A-Za-z0-9_+/-]/g,'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const t=atob(s);return Uint8Array.from(t,c=>c.charCodeAt(0))}};
 // Squeeze a data-channel SDP into ~80 bytes so it fits a small, easy-to-scan QR code.
@@ -2926,7 +2971,7 @@ function renderLobby(){
   $('#lobHomeRow').hidden=!host;
   $('#lobNote').textContent=same?`You both picked the ${me.name}. One of you needs a different team.`:!pe?'Waiting for your friend to pick a team…':host?'Each player picks their own team. Drop the puck when you\'re both set.':'Pick your team. The host drops the puck when you\'re both set.';
   const box=$('#lobSet');box.innerHTML='';
-  if(host){box.append(sumBtn());netSend({k:'set',s:{len:S.len,r_off:!!S.r_off,r_ice:!!S.r_ice,r_pen:!!S.r_pen,fight:!!S.fight,home:N.home,kits:N.kits}})}
+  if(host){box.append(sumBtn());netSend({k:'set',s:{len:S.len,r_off:!!S.r_off,r_ice:!!S.r_ice,r_pen:!!S.r_pen,fight:!!S.fight,gc:!!S.gc,home:N.home,kits:N.kits}})}
   else{const d=el('div','sum ro');d.append(el('span','',N.set?summary(N.set):'Waiting for the host\'s settings'),el('b','','Host sets'));box.append(d)}
   $('#lobCta').hidden=!host;$('#lobGo').disabled=!pe||same;
 }
@@ -2964,9 +3009,9 @@ function netRecv(N,data){
     case 'team':if(m.v!==undefined&&m.v!==PROTO){netGone('Different versions','Close and reopen Rink Duel on both devices, then connect again.');break}
       N.peerTeam=teamIn(m.t||{});if(menu.dataset.s==='lobby')renderLobby();else if(menu.dataset.s==='picker'&&pickFor.scr==='lobby')renderScr('picker');break;
     case 'set':if(!host&&m.s){const k=m.s.kits||{},hk=k.host==='white'?'white':'dark';
-      N.set={len:clamp(+m.s.len||2,1,5),r_off:!!m.s.r_off,r_ice:!!m.s.r_ice,r_pen:!!m.s.r_pen,fight:!!m.s.fight,home:m.s.home==='guest'?'guest':'host',kits:{host:hk,guest:hk==='dark'?'white':'dark'}};
+      N.set={len:clamp(+m.s.len||2,1,5),r_off:!!m.s.r_off,r_ice:!!m.s.r_ice,r_pen:!!m.s.r_pen,fight:!!m.s.fight,gc:!!m.s.gc,home:m.s.home==='guest'?'guest':'host',kits:{host:hk,guest:hk==='dark'?'white':'dark'}};
       if(menu.dataset.s==='lobby')renderLobby()}break;
-    case 'kit':if(host&&(m.v==='dark'||m.v==='white')){N.kits={guest:m.v,host:m.v==='dark'?'white':'dark'};if(menu.dataset.s==='lobby')renderLobby();else netSend({k:'set',s:{len:S.len,r_off:!!S.r_off,r_ice:!!S.r_ice,r_pen:!!S.r_pen,fight:!!S.fight,home:N.home,kits:N.kits}})}break;
+    case 'kit':if(host&&(m.v==='dark'||m.v==='white')){N.kits={guest:m.v,host:m.v==='dark'?'white':'dark'};if(menu.dataset.s==='lobby')renderLobby();else netSend({k:'set',s:{len:S.len,r_off:!!S.r_off,r_ice:!!S.r_ice,r_pen:!!S.r_pen,fight:!!S.fight,gc:!!S.gc,home:N.home,kits:N.kits}})}break;
     case 'lobby':netToLobby(true);break;
   }
 }
@@ -2990,11 +3035,11 @@ const r2=v=>Math.round(v*100)/100;
 function netSnap(){
   const P=G.puck,F=G.fight,sk=[],gk=[];
   for(const s of G.sk)sk.push(r2(s.x),r2(s.y),r2(s.face),r2(s.charge),r2(s.pch),r2(s.oneT),r2(s.stun),r2(s.checkCd),s.out?1:0,r2(s.pen),s.penKind==='minor'?1:s.penKind==='major'?2:0);
-  for(const g of G.gk)gk.push(r2(g.x),r2(g.y),r2(g.face));
+  for(const g of G.gk)gk.push(r2(g.x),r2(g.y),r2(g.face),r2(g.half||GKHALF));
   const own=P.owner?(P.owner.type==='G'?4+G.gk.indexOf(P.owner):G.sk.indexOf(P.owner)):-1;
   return {k:'s',t:Math.round(G.ht*1000)/1000,st:G.state,p:G.period,c:r2(G.clock),ot:G.ot?1:0,sw:G.soWin,sh:r2(G.shake),
     m:G.msg?[G.msg.big,G.msg.small||'',G.msg.col||'']:0,mt:r2(G.msgT),
-    T:G.T.map(t=>[t.score,t.sog,t.hits,t.fw,t.fow,r2(t.mom),t.ctl]),sk,gk,
+    T:G.T.map(t=>[t.score,t.sog,t.hits,t.fw,t.fow,r2(t.mom),t.ctl,t.gc?1:0]),sk,gk,
     pk:[r2(P.x),r2(P.y),r2(P.h||0),own,P.pass,r2(P.passT)],tr:P.trail.map(r2),
     po:G.pops.length?G.pops.map(p=>[r2(p.x),r2(p.y),p.txt,r2(p.t)]):0,
     fo:G.state==='faceoff'&&G.fo2?[G.fo2.phase==='drop'?1:0,G.fo2.fx,G.fo2.fy]:0,
@@ -3011,13 +3056,13 @@ function netApply(a,b,al){
   const L=(x,y)=>x+(y-x)*al,LA=(x,y)=>x+(((y-x)%TAU+TAU*1.5)%TAU-Math.PI)*al;
   G.state=b.st;G.period=b.p;G.clock=b.c;G.ot=!!b.ot;G.soWin=b.sw;G.shake=b.sh;
   G.msg=b.m?{big:b.m[0],small:b.m[1],col:b.m[2]||null}:null;G.msgT=b.mt;
-  b.T.forEach((v,i)=>{const t=G.T[i];[t.score,t.sog,t.hits,t.fw,t.fow,t.mom,t.ctl]=v});
+  b.T.forEach((v,i)=>{const t=G.T[i];[t.score,t.sog,t.hits,t.fw,t.fow,t.mom,t.ctl]=v;t.gc=!!v[7]});
   const A=a.sk,B=b.sk;
   for(let i=0;i<G.sk.length;i++){const s=G.sk[i],o=i*11,j=hyp(B[o]-A[o],B[o+1]-A[o+1])>12;
     s.x=j?B[o]:L(A[o],B[o]);s.y=j?B[o+1]:L(A[o+1],B[o+1]);s.face=j?B[o+2]:LA(A[o+2],B[o+2]);
     s.charge=B[o+3];s.pch=B[o+4];s.oneT=B[o+5];s.stun=B[o+6];s.checkCd=B[o+7];s.out=!!B[o+8];s.pen=B[o+9];s.penKind=['','minor','major'][B[o+10]]||''}
-  for(let i=0;i<G.gk.length;i++){const g=G.gk[i],o=i*3,ga=a.gk,gb=b.gk,j=hyp(gb[o]-ga[o],gb[o+1]-ga[o+1])>12;
-    g.x=j?gb[o]:L(ga[o],gb[o]);g.y=j?gb[o+1]:L(ga[o+1],gb[o+1]);g.face=j?gb[o+2]:LA(ga[o+2],gb[o+2])}
+  for(let i=0;i<G.gk.length;i++){const g=G.gk[i],o=i*4,ga=a.gk,gb=b.gk,j=hyp(gb[o]-ga[o],gb[o+1]-ga[o+1])>12;
+    g.x=j?gb[o]:L(ga[o],gb[o]);g.y=j?gb[o+1]:L(ga[o+1],gb[o+1]);g.face=j?gb[o+2]:LA(ga[o+2],gb[o+2]);g.half=gb[o+3]||GKHALF}
   const P=G.puck,pa=a.pk,pb=b.pk,j=hyp(pb[0]-pa[0],pb[1]-pa[1])>12;
   P.x=j?pb[0]:L(pa[0],pb[0]);P.y=j?pb[1]:L(pa[1],pb[1]);P.h=j?pb[2]:L(pa[2],pb[2]);
   P.owner=pb[3]<0?null:pb[3]>=4?G.gk[pb[3]-4]:G.sk[pb[3]];P.pass=pb[4];P.passT=pb[5];P.trail=b.tr.slice();
