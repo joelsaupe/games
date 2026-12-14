@@ -18,7 +18,7 @@ _template/        starter files for a new game (copy it, don't edit it in place)
 rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
                   manifest.webmanifest and icons/
 bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
-detour/           Detour (tower defense where your towers are the maze)
+detour/           Detour (tower defense where your towers are the maze; Meadow and Crossroads maps)
 .nojekyll         serve files as-is (keep it)
 CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep it)
 ```
@@ -120,24 +120,36 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
 
 ## Detour notes
 
-- Open-field tower defense: there is no road. Critters cross a 20×12 grid from the entry gate
-  (left) to the sock fort (right) and path-find around towers, so the player's towers form the maze.
-  On a tall screen the whole board is drawn turned a quarter (critters run top to bottom); the game
-  logic never changes, only `setWorld()`, `w2s()` and `s2w()`.
-- Routing is one distance field from the exit (`flow()`, Dijkstra, 8 directions, no corner cutting)
-  recomputed when a tower is built or sold. Distances must stay `Float64Array`: with 32-bit floats
-  diagonal distances round down and Dijkstra skips nodes. `check()` refuses any tower that would
-  close the route, sits on a gate cell, or lands on or traps a critter.
-- Walls are cheap blockers that convert into any tower (paying the difference). Selling refunds in full
-  until the next wave is sent (`t.fresh`), 70% after. Flutters fly straight across and ignore the maze;
-  Cannon can't hit them.
-- Numbers live at the top of the script (`T`, `E`, `DIFF`, `hpMult`, `waveSpec`). They were tuned with
-  a scripted bot playing all 30 waves through the `window.DT` hooks (`DT.start`, `DT.place`, `DT.conv`,
-  `DT.up`, `DT.send`, `DT.run(sec)`, which simulates without drawing). Target: Easy is won without
-  leaks by a sloppy maze; Normal is won by a decent maze with a tense wave 30 (two bosses); Hard needs
-  a strong maze. Re-check with a bot after changing numbers.
-- The run is saved to `detour-run` at the start of every wave (build phase only); settings and best
-  waves are in `detour`. Caches are `detour-v*`.
+- Open-field tower defense: there is no road. Aliens path-find around towers, so the player's towers
+  form the maze. The grid is 20×12. Levels (`LEVELS`) pick which lanes (`LANES`) are active: Meadow
+  has lane a (left portal to the sock fort on the right); Crossroads adds lane b (top to bottom,
+  crossing a). On a tall screen the whole board is drawn turned a quarter; the game logic never
+  changes, only `setWorld()`, `w2s()` and `s2w()`.
+- Routing is one distance field per lane from that lane's exit (`flow()`, Dijkstra, 8 directions, no
+  corner cutting), recomputed when a tower is built or sold. Distances must stay `Float64Array`: with
+  32-bit floats diagonal distances round down and Dijkstra skips nodes. `check()` refuses any tower
+  that would close any lane's route, sits on a gate cell, or lands on or traps an alien.
+- Towers (`T`): Wall blocks only and converts into any tower (paying the difference). `hits` says
+  ground, air or both (Cannon ground only, Flak air only). Each tower has three upgrade paths
+  (`PATHS`: Range, Speed, Power), up to 3 tiers each and `UPCAP` = 6 in total, so two paths can max
+  but never all three. `stat()` turns a tower's tiers into numbers. Power 3 unlocks `perk`, which for
+  Dart, Frost and Zap beats the alien immune to them (Tank, Frosty, Sparky; see `E[].immune` and
+  `canHit()`). Selling refunds in full until the next wave is sent (`t.fresh`), 70% after.
+- Aliens (`E`), never "critters": Blob, Zipper, Tank, Saucer (flies straight across, ignores the
+  maze), Sparky, Frosty and the Overlord boss. Wave makeup is `waveSpec()`; on Crossroads spawns
+  alternate between the two portals.
+- UI: the info card (`renderCard()`) shows the picked tower type, or the tapped tower with its
+  upgrade paths; it is placed away from the tower. Tapping the wave number opens wave info
+  (`openWave()`), tapping an alien shows a toast, and the end screens show `statsHTML()`
+  (per-tower damage and kills are tracked in `hit()`).
+- Numbers live at the top of the script. They were tuned with a scripted bot playing all 30 waves
+  through the `window.DT` hooks (`DT.start(diff, level)`, `DT.place`, `DT.conv`, `DT.up(x, y, path)`,
+  `DT.send`, `DT.run(sec)`, which simulates without drawing). Targets: on Meadow, Easy is won without
+  leaks even by a sloppy maze, Normal by a decent maze, and Hard needs a strong one. Crossroads is the
+  tougher map (more gold, weaker aliens per stream, but two routes to cover). Re-check with a bot after
+  changing numbers.
+- The run is saved to `detour-run` (`v: 2`, includes the level) at the start of every wave; settings
+  and best waves per level and difficulty are in `detour`. Caches are `detour-v*`.
 
 ## Adding a new game
 
