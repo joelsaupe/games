@@ -258,7 +258,7 @@ div.kitb{cursor:default}
       <div><h3>Custom teams</h3><p>In the team list, tap New team to make your own: city, name, colors, conference and an emblem. Name your two skaters and your goalie, then spread the skill points: every skill starts at 70, and you can raise one as high as 90 or lower one to 60 to free points for another. Your teams are saved on this device and work in every mode, including Career, where your team joins the league and its players start from the skills you set.</p></div>
       <div><h3>One device</h3><p>Lay the device flat with one player at each end. Player 1 sits at the bottom, or at the right end when the device is sideways.</p></div>
       <div><h3>Home ice and jerseys</h3><p>Before a game, each team card shows who is home and who is away. Tap Switch home ice to change it; the home team shoots second in a shootout. On a tablet, teams change ends every period like the NHL (you can turn that off in Settings). On a phone your team always skates up the screen. Pick a dark or white jersey for your team with the jersey buttons. One team always wears dark and the other white, so picking yours switches the other team's.</p></div>
-      <div><h3>Players</h3><p>Every NHL team brings its two best-known skaters and its No. 1 goalie for 2026-27, each with his own style: snipers, playmakers, speedsters, power forwards and defensemen. The player you control shows his name and number on the ice, and so does whoever has the puck. Custom teams bring the players you make.</p></div>
+      <div><h3>Players and line changes</h3><p>Every team dresses five players for 2026-27: its two best-known skaters, two subs and its No. 1 goalie, each with his own style (snipers, playmakers, speedsters, power forwards and defensemen). Subs are real players too, a little behind the starters. Two skaters are on the ice at a time. The one you aren't controlling changes with a sub every so often: when his shift is up and the puck is away from your end, he skates to the bench door by the boards near center and the sub jumps on; at a stoppage the change happens right away. The computer changes both of its skaters, one at a time. The player you control never changes on his own, so switch to whoever you like. Shootout shooters take turns through all four skaters. You can turn line changes off in Settings. The player you control shows his name and number on the ice, and so does whoever has the puck.</p></div>
       <div><h3>Multiplayer</h3><p>Two players can share one device, with one player at each end, or each use their own phone or tablet on the same Wi-Fi. For Wi-Fi, one player taps Host a game and the other taps Join a game and scans the host's code with their camera; then the host scans the code that appears on the other screen. Once you're connected, each player picks their own team, the host sets the rules, and the host drops the puck. The host chooses which team gets home ice, and each player picks their own jersey. If a camera won't scan, open "Can't scan?" and swap text codes instead.</p></div>
       <div><h3>Keyboard</h3><p>Player 1: arrow keys, K to shoot, L to pass. Player 2: W A S D, F to shoot, G to pass. Esc pauses.</p></div>
     </div>
@@ -470,20 +470,37 @@ const ROS={
  TOR:'34 Auston Matthews|88 William Nylander|Sergei Bobrovsky',UTA:'9 Clayton Keller|11 Dylan Guenther|Karel Vejmelka',
  VAN:'40 Elias Pettersson|6 Brock Boeser|Thatcher Demko',VGK:'9 Jack Eichel|93 Mitch Marner|Carter Hart',
  WSH:'8 Alex Ovechkin|43 Tom Wilson|Logan Thompson',WPG:'81 Kyle Connor|55 Mark Scheifele|Stuart Skinner'};
+// Each team's two subs, real players on that team in 2026-27 (jersey number, first name, last name).
+const SUBS={ANA:'64 Mikael Granlund|2 Jackson LaCombe',BOS:'28 Elias Lindholm|39 Morgan Geekie',BUF:'22 Jack Quinn|25 Owen Power',
+ CGY:'86 Joel Farabee|71 Simon Nemec',CAR:'53 Jackson Blake|22 Logan Stankoven',CHI:'88 Patrick Kane|80 Roman Kantserov',
+ COL:'88 Martin Nečas|91 Nazem Kadri',CBJ:'91 Kent Johnson|89 Matthew Knies',DAL:'53 Wyatt Johnston|4 Miro Heiskanen',
+ DET:'93 Alex DeBrincat|53 Moritz Seider',EDM:'2 Evan Bouchard|92 Vasily Podkolzin',FLA:'13 Sam Reinhart|23 Carter Verhaeghe',
+ LAK:'14 Alex Laferriere|92 Brandt Clarke',MIN:'12 Matt Boldy|14 Joel Eriksson Ek',MTL:'48 Lane Hutson|20 Juraj Slafkovský',
+ NSH:'59 Roman Josi|90 Ryan O\'Reilly',NJD:'63 Jesper Bratt|28 Timo Meier',NYI:'14 Bo Horvat|92 Simon Holmström',
+ NYR:'13 Alexis Lafrenière|10 J.T. Miller',OTT:'19 Drake Batherson|12 Shane Pinto',PHI:'39 Matvei Michkov|6 Travis Sanheim',
+ PIT:'65 Erik Karlsson|67 Rickard Rakell',SJS:'73 Tyler Toffoli|9 Dmitry Orlov',SEA:'62 Brandon Montour|29 Vince Dunn',
+ STL:'21 Jimmy Snuggerud|89 Pavel Buchnevich',TBL:'59 Jake Guentzel|38 Brandon Hagel',TOR:'91 John Tavares|44 Morgan Rielly',
+ UTA:'8 Nick Schmaltz|98 Mikhail Sergachev',VAN:'74 Jake DeBrusk|17 Filip Hronek',VGK:'61 Mark Stone|48 Tomas Hertl',
+ WSH:'17 Dylan Strome|21 Aliaksei Protas',WPG:'91 Cole Perfetti|13 Gabriel Vilardi'};
 // Made-up names for custom teams. The same team always gets the same players.
 const FN=['Alex','Ben','Brody','Cal','Carter','Cole','Dane','Drew','Eli','Evan','Finn','Gage','Grant','Hayden','Hunter','Jace','Jonas','Kai','Kyle','Lars','Liam','Logan','Luca','Mason','Max','Miles','Nate','Nico','Noah','Owen','Reid','Rhys','Ryan','Sam','Seth','Tate','Theo','Ty','Wes','Zane'];
 const LN=['Abernathy','Ashworth','Barlow','Beaudry','Brannigan','Callahan','Corrigan','Dalby','Delorme','Duquette','Ellery','Fortier','Gallant','Garneau','Halloran','Hartigan','Holmquist','Iverson','Jarvik','Kearney','Kowalski','Lachance','Lindahl','Lundgren','Mahoney','Marchetti','McCrae','Nyberg','Ostrander','Pelletier','Pruitt','Quigley','Radek','Renaud','Rourke','Sandquist','Sorensen','Strand','Tannahill','Thibodeau','Tolliver','Ulrich','Vance','Wakefield','Whitlock','Wyndham','Yost','Zelenko'];
+// A team's five players: four skaters (two starters, then two subs) and a goalie.
 function rosterOf(t){
   if(t.custom&&t.pl)return {sk:t.pl.sk.map(p=>({num:p.num,first:p.first,last:p.last})),g:{first:t.pl.g.first,last:t.pl.g.last}};
   const r=!t.custom&&ROS[t.ab];
   if(r){const [a,b,g]=r.split('|'),sk=x=>{const m=x.match(/^(\d+) (\S+) (.+)$/);return {num:+m[1],first:m[2],last:m[3]}},gm=g.match(/^(\S+) (.+)$/);
-    return {sk:[sk(a),sk(b)],g:{first:gm[1],last:gm[2]}}}
+    return {sk:[sk(a),sk(b),...SUBS[t.ab].split('|').map(sk)],g:{first:gm[1],last:gm[2]}}}
+  return madeUp(t);
+}
+function madeUp(t){
   let h=2166136261;for(const ch of t.ab+'|'+(t.city||'')+'|'+(t.nick||''))h=Math.imul(h^ch.charCodeAt(0),16777619);
   const rn=()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return ((h^=h>>>16)>>>0)/4294967296};
   const pick=a=>a[Math.floor(rn()*a.length)],used=new Set(),num=()=>{let n;do n=2+Math.floor(rn()*97);while(used.has(n));used.add(n);return n};
-  const a={num:num(),first:pick(FN),last:pick(LN)};let b;do b={num:num(),first:pick(FN),last:pick(LN)};while(b.last===a.last);
-  let gl;do gl=pick(LN);while(gl===a.last||gl===b.last);
-  return {sk:[a,b],g:{first:pick(FN),last:gl}};
+  const sk=[],last=new Set();
+  for(let i=0;i<4;i++){let p;do p={num:num(),first:pick(FN),last:pick(LN)};while(last.has(p.last));last.add(p.last);sk.push(p)}
+  let gl;do gl=pick(LN);while(last.has(gl));
+  return {sk,g:{first:pick(FN),last:gl}};
 }
 const fullName=p=>(p.first+' '+p.last).trim();
 
@@ -523,19 +540,32 @@ const PRO={'Leo Carlsson':'P1','Cutter Gauthier':'S1','David Pastrňák':'S3','C
  'Sidney Crosby':'T3','Evgeni Malkin':'P1','Macklin Celebrini':'T3','Will Smith':'P1','Matty Beniers':'T1','Jordan Eberle':'S0',
  'Robert Thomas':'P2','Dylan Holloway':'F1','Nikita Kucherov':'P4','Brayden Point':'S2','Auston Matthews':'S4','William Nylander':'F2',
  'Clayton Keller':'P2','Dylan Guenther':'S2','Elias Pettersson':'P1','Brock Boeser':'S1','Jack Eichel':'T3','Mitch Marner':'P3',
- 'Alex Ovechkin':'S2','Tom Wilson':'W2','Kyle Connor':'S3','Mark Scheifele':'P2'};
+ 'Alex Ovechkin':'S2','Tom Wilson':'W2','Kyle Connor':'S3','Mark Scheifele':'P2',
+ 'Mikael Granlund':'P1','Jackson LaCombe':'D1','Elias Lindholm':'T1','Morgan Geekie':'S1','Jack Quinn':'S1','Owen Power':'D1',
+ 'Joel Farabee':'W0','Simon Nemec':'D0','Jackson Blake':'S1','Logan Stankoven':'F1','Patrick Kane':'P2','Roman Kantserov':'S0',
+ 'Martin Nečas':'F3','Nazem Kadri':'W1','Kent Johnson':'P1','Matthew Knies':'W1','Wyatt Johnston':'T3','Miro Heiskanen':'D3',
+ 'Alex DeBrincat':'S2','Moritz Seider':'D2','Evan Bouchard':'D3','Vasily Podkolzin':'W0','Sam Reinhart':'S3','Carter Verhaeghe':'S1',
+ 'Alex Laferriere':'S0','Brandt Clarke':'D1','Matt Boldy':'S3','Joel Eriksson Ek':'T2','Lane Hutson':'D3','Juraj Slafkovský':'W1',
+ 'Roman Josi':'D3','Ryan O\'Reilly':'T1','Jesper Bratt':'P3','Timo Meier':'W1','Bo Horvat':'T1','Simon Holmström':'F0',
+ 'Alexis Lafrenière':'S2','J.T. Miller':'P2','Drake Batherson':'S1','Shane Pinto':'T1','Matvei Michkov':'S2','Travis Sanheim':'D1',
+ 'Erik Karlsson':'D2','Rickard Rakell':'S1','Tyler Toffoli':'S1','Dmitry Orlov':'D0','Brandon Montour':'D1','Vince Dunn':'D1',
+ 'Jimmy Snuggerud':'S1','Pavel Buchnevich':'P1','Jake Guentzel':'S3','Brandon Hagel':'W2','John Tavares':'T2','Morgan Rielly':'D1',
+ 'Nick Schmaltz':'P1','Mikhail Sergachev':'D2','Jake DeBrusk':'S1','Filip Hronek':'D1','Mark Stone':'T2','Tomas Hertl':'T1',
+ 'Dylan Strome':'P1','Aliaksei Protas':'W1','Cole Perfetti':'P1','Gabriel Vilardi':'T1'};
 const GKB={'Igor Shesterkin':4,'Connor Hellebuyck':4,'Andrei Vasilevskiy':4,'Ilya Sorokin':3,'Jake Oettinger':2,'Juuse Saros':2,'Logan Thompson':2,
  'Dustin Wolf':2,'Jeremy Swayman':1,'Thatcher Demko':1,'Sergei Bobrovsky':1,'Darcy Kuemper':1,'Mackenzie Blackwood':1,'Yaroslav Askarov':1};
 const hashStr=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);return (h^h>>>13)>>>0};
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const skOvr=p=>Math.round(mean(SKK.map(k=>p[k]))),gkOvr=g=>Math.round(mean(GKK.map(k=>g[k])));
-const sqOvrF=q=>.325*mean(SKK.map(k=>q.sk[0][k]))+.325*mean(SKK.map(k=>q.sk[1][k]))+.35*mean(GKK.map(k=>q.g[k]));
+// Team rating: the two starters count most, the subs a little, the goalie a lot.
+const SQW=[.25,.25,.1,.1],SUBK=4;
+const sqOvrF=q=>q.sk.reduce((n,p,i)=>n+(SQW[i]||0)*mean(SKK.map(k=>p[k])),0)+.3*mean(GKK.map(k=>q.g[k]));
 const sqOvr=q=>Math.round(sqOvrF(q));
 const teamBase=t=>t.custom?80:TR[t.ab]||80;
 // A team's players and skills: a custom team's own players, or built from the team's rating.
 function genSquad(t,base){
   const R=rosterOf(t);
-  const sk=R.sk.map(p=>{const key=p.first+' '+p.last,pr=PRO[key]||'',A=ARCH[pr[0]]||ARCH['SPFT'[hashStr(key)%4]],bon=+(pr[1]||0),o={};
+  const sk=R.sk.map((p,i)=>{const key=p.first+' '+p.last,pr=PRO[key]||'',A=ARCH[pr[0]]||ARCH['SPFT'[hashStr(key)%4]],bon=+(pr[1]||0)-(i>1?SUBK:0),o={};
     for(const k of SKK)o[k]=base+A[k]+bon+hashStr(key+k)%5-2;return o});
   const gn=R.g.first+' '+R.g.last,g={};for(const k of GKK)g[k]=base+(GKB[gn]||0)+hashStr(gn+k)%5-2;
   const q={sk,g},d=base-sqOvrF(q),fix=v=>clamp(Math.round(v+d),45,99);
@@ -571,7 +601,7 @@ const label=p=>p>4?'OT'+(p-3):p>3?'OT':['','1st','2nd','3rd'][p];
 const fmt=s=>{const c=Math.ceil(s);return (c/60|0)+':'+String(c%60).padStart(2,'0')};
 
 /* ---------- settings ---------- */
-const S={mode:'2',ends:true,diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,rat:true,gc:false,r_off:false,r_ice:false,r_pen:false};
+const S={mode:'2',ends:true,diff:'normal',t0:'UTA',t1:'COL',len:'2',snd:true,rep:true,fight:true,rat:true,gc:false,lc:true,r_off:false,r_ice:false,r_pen:false};
 let firstRun=false;try{firstRun=localStorage.getItem('rinkduel')===null}catch(e){}
 try{const o=JSON.parse(localStorage.getItem('rinkduel')||'{}');
   if(o.opp&&!o.t0){if(o.side==='1'){o.t0=o.opp;o.t1='UTA'}else{o.t0='UTA';o.t1=o.opp}}
@@ -580,15 +610,18 @@ const save=()=>{try{localStorage.setItem('rinkduel',JSON.stringify(S))}catch(e){
 const homeSide=()=>S.home===1||S.home==='1'?1:0;
 const kitsNow=()=>{const h=homeSide(),k0=S.kit0||(h===0?'dark':'white');return [k0,k0==='dark'?'white':'dark']};
 // Custom players: names, numbers and skills (checked, since they come from storage or another device).
-const PBASE=70,PMIN=60,PMAX=90,POOL=110;
-function mkPl(o){
-  if(!o||!Array.isArray(o.sk)||o.sk.length!==2||!o.g)return null;
-  const nm=(v,d)=>String(v||'').trim().slice(0,14)||d,sv=v=>clamp(Math.round(+v)||PBASE,40,99);
-  const sk=o.sk.map((p,i)=>{const q={num:clamp(Math.round(+p.num)||(i?17:9),1,98),first:nm(p.first,''),last:nm(p.last,i?'Two':'One')};for(const k of SKK)q[k]=sv(p[k]);return q});
+const PBASE=70,PMIN=60,PMAX=90,POOL=190,OLDSUB=76;
+function mkPl(o,t){
+  if(!o||!Array.isArray(o.sk)||(o.sk.length!==2&&o.sk.length!==4)||!o.g)return null;
+  const nm=(v,d)=>String(v||'').trim().slice(0,14)||d,sv=v=>clamp(Math.round(+v)||PBASE,40,99),src=o.sk.slice();
+  // A team made before subs existed gets two made-up subs, a bit weaker than its starters.
+  if(src.length===2){const M=madeUp(t||{ab:'SUB',city:'',nick:''}).sk.filter(p=>!src.some(q=>q.last===p.last||q.num===p.num));
+    for(const p of M.slice(0,2)){const q={...p};for(const k of SKK)q[k]=OLDSUB;src.push(q)}}
+  const sk=src.map((p,i)=>{const q={num:clamp(Math.round(+p.num)||[9,17,21,44][i],1,98),first:nm(p.first,''),last:nm(p.last,['One','Two','Three','Four'][i])};for(const k of SKK)q[k]=sv(p[k]);return q});
   const g={first:nm(o.g.first,''),last:nm(o.g.last,'Keeper')};for(const k of GKK)g[k]=sv(o.g[k]);
   return {sk,g};
 }
-const mkTeam=o=>({ab:o.ab,city:o.city||'',nick:o.nick||'',c1:HEX.test(o.c1)?o.c1:'#0038A8',c2:HEX.test(o.c2)?o.c2:'#FFFFFF',emb:EMB[o.emb]?o.emb:'',conf:o.conf==='East'?'East':'West',custom:true,name:[o.city,o.nick].filter(Boolean).join(' ')||o.ab,pl:mkPl(o.pl)});
+const mkTeam=o=>({ab:o.ab,city:o.city||'',nick:o.nick||'',c1:HEX.test(o.c1)?o.c1:'#0038A8',c2:HEX.test(o.c2)?o.c2:'#FFFFFF',emb:EMB[o.emb]?o.emb:'',conf:o.conf==='East'?'East':'West',custom:true,name:[o.city,o.nick].filter(Boolean).join(' ')||o.ab,pl:mkPl(o.pl,o)});
 const customs=()=>(S.custom||[]).map(mkTeam);
 const teamOf=ab=>TEAMS.find(t=>t.ab===ab)||customs().find(t=>t.ab===ab)||(C&&C.customTeam&&C.customTeam.ab===ab?mkTeam(C.customTeam):null)||MAM;
 const pickTeams=()=>{const a=teamOf(S.t0);let b=teamOf(S.t1);if(b===a)b=a===MAM?TEAMS[7]:MAM;return [a,b]};
@@ -685,7 +718,7 @@ function cfg(mode){
   const teams=pickTeams();
   const solo=mode==='1p'||mode==='2p';
   return {mode,teams,cpu:mode==='demo'?[true,true]:mode==='1p'?[false,true]:[false,false],diff:S.diff,len:+S.len,home:solo?homeSide():0,kits:solo?kitsNow():null,
-    rules:mode==='demo'?{}:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen,gc:!!S.gc},squads:mode==='1p'&&S.rat!==false?teams.map(t=>squadOf(t)):null};
+    rules:mode==='demo'?{}:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen,gc:!!S.gc,lc:S.lc!==false},squads:mode==='1p'&&S.rat!==false?teams.map(t=>squadOf(t)):null};
 }
 function newGame(c){
   const hi=c.home||0;
@@ -699,24 +732,33 @@ function newGame(c){
   const nums=[...Array(97)].map((_,i)=>i+2).sort(()=>Math.random()-.5);
   for(let T=0;T<2;T++){
     const D=diffP(T);
-    for(let i=0;i<2;i++)G.sk.push({type:'S',team:T,idx:i,num:nums.pop(),x:0,y:0,vx:0,vy:0,r:SR,face:0,stun:0,check:0,checkCd:0,charge:-1,pch:-1,pickCd:0,oneT:0,out:false,pen:0,penKind:'',spd:D?D.spd:1,
-      mSpd:1,mAcc:1,mShP:1,mShE:1,chg:1,mPaP:1,mProt:1,mStl:1,mChk:1,reach:1,burst:false,dish:false,enf:false});
+    for(let i=0;i<2;i++)G.sk.push({type:'S',team:T,idx:i,num:nums.pop(),x:0,y:0,vx:0,vy:0,r:SR,face:0,stun:0,check:0,checkCd:0,charge:-1,pch:-1,pickCd:0,oneT:0,out:false,pen:0,penKind:'',spd0:D?D.spd:1,spd:D?D.spd:1,pid:i,...NEUTRAL});
     G.gk.push({type:'G',team:T,x:0,y:0,face:0,hold:0,pickCd:0,rx:0,ry:0,px:0,err:0,react:0,half:GKHALF,rad:GKRAD,mRea:1,mGs:1,mTrk:1,mErr:1,rebT:1,grab:.8,rbs:.5,pads:false,cool:false});
   }
-  for(let T=0;T<2;T++){const R=rosterOf(c.teams[T]);for(let i=0;i<2;i++)Object.assign(G.sk[T*2+i],R.sk[i]);Object.assign(G.gk[T],R.g)}
-  G.sq=c.squads||[null,null];for(let T=0;T<2;T++)if(G.sq[T])applySquad(T,G.sq[T]);
+  G.sq=c.squads||[null,null];
+  for(let T=0;T<2;T++){
+    // Four skaters per team: two on the ice (slots 0 and 1) and two on the bench, with shift clocks for line changes.
+    const R=rosterOf(c.teams[T]),t=G.T[T];
+    t.ros=R.sk.map(p=>({num:p.num,first:p.first,last:p.last,m:{...NEUTRAL}}));t.on=[0,1];t.bench=[2,3];t.chg=[0,0];
+    t.shift=[shiftLen()*rnd(.8,1.1),shiftLen()*rnd(1.25,1.6)];
+    Object.assign(G.gk[T],R.g);
+    if(G.sq[T])applySquad(T,G.sq[T]);else for(let i=0;i<2;i++)wear(sk(T,i),i);
+  }
   faceoff();
 }
 // Skills turn into multipliers that are 1 at a skill of 80. Off (2 players, Wi-Fi, the menu demo) everyone stays at 1.
 const AT=v=>(v-80)/20;
+const NEUTRAL={mSpd:1,mAcc:1,mShP:1,mShE:1,chg:1,mPaP:1,mProt:1,mStl:1,mChk:1,reach:1,burst:false,dish:false,enf:false};
+function skMods(p){
+  const on=k=>abilOn(p,k),a1=AT(p.ska),a2=AT(p.sht),a3=AT(p.pas),a4=AT(p.def);
+  return {mSpd:1+.07*a1,mAcc:(1+.15*a1)*(on('jet')?1.3:1),burst:on('burst'),mShP:1+.1*a2,mShE:(1-.3*a2)*(on('snipe')?.5:1),chg:on('quick')?1.35:1,
+    mPaP:1+.08*a3,mProt:(1-.3*a3)*(on('silk')?.5:1),dish:on('dish'),mStl:1+.35*a4,mChk:1+.2*a4,enf:on('enf'),reach:on('poke')?1.35:1};
+}
+// Put a player from the team's roster into one of its two on-ice skaters: name, number and skills.
+function wear(s,pid){const p=G.T[s.team].ros[pid];if(!p)return;s.pid=pid;s.num=p.num;s.first=p.first;s.last=p.last;Object.assign(s,p.m);s.spd=s.spd0*s.mSpd;G.T[s.team].on[s.idx]=pid}
 function applySquad(T,q){
-  for(let i=0;i<2;i++){
-    const s=sk(T,i),p=q.sk[i],on=k=>abilOn(p,k),a1=AT(p.ska),a2=AT(p.sht),a3=AT(p.pas),a4=AT(p.def);
-    s.mSpd=1+.07*a1;s.spd*=s.mSpd;s.mAcc=(1+.15*a1)*(on('jet')?1.3:1);s.burst=on('burst');
-    s.mShP=1+.1*a2;s.mShE=(1-.3*a2)*(on('snipe')?.5:1);s.chg=on('quick')?1.35:1;
-    s.mPaP=1+.08*a3;s.mProt=(1-.3*a3)*(on('silk')?.5:1);s.dish=on('dish');
-    s.mStl=1+.35*a4;s.mChk=1+.2*a4;s.enf=on('enf');s.reach=on('poke')?1.35:1;
-  }
+  const t=G.T[T];q.sk.forEach((p,i)=>{if(t.ros[i])t.ros[i].m=skMods(p)});
+  for(let i=0;i<2;i++)wear(sk(T,i),t.on[i]);
   const g=G.gk[T],p=q.g,r=AT(p.ref),o=AT(p.pos),b=AT(p.reb);
   g.mRea=1-.35*r;g.mGs=1+.1*r;g.mTrk=1+.12*o;g.mErr=1-.3*o;g.rebT=1+.25*b;g.rbs=.5*(1-.2*b);
   g.grab=abilOn(p,'glove')?.97:clamp(.8+.15*b,.55,.93);g.pads=abilOn(p,'pads');g.cool=abilOn(p,'cool');
@@ -724,8 +766,36 @@ function applySquad(T,q){
   if(G.cpu[T]&&G.mode!=='demo'){const D=diffP(T)||DIFF.normal,a=AT(sqOvrF(q));G.dov=G.dov||[null,null];
     G.dov[T]=Object.assign({},D,{react:D.react*(1-.25*a),pass:clamp(D.pass*(1+.25*a),.1,.9),range:D.range*(1+.08*a),check:D.check*(1+.3*a)})}
 }
+/* ---------- line changes ----------
+   The skater you aren't controlling changes with a sub every shift (both of the computer's skaters do, one at a
+   time). When his shift is up and the puck is safely away from his end, he skates to the bench door by the boards
+   near center and the sub jumps on there; at a stoppage the change happens on the spot. */
+const shiftLen=()=>Math.max(25,(G?G.len:2)*60*.45);
+const benchXY=T=>[-HX+3,-ATK[T]*9];
+const canChange=(T,slot)=>{const t=G.T[T],s=sk(T,slot);return !!t.ros&&G.R.lc!==false&&!s.out&&!(!G.cpu[T]&&slot===t.ctl&&!t.gc)};
+function doChange(T,slot,show){
+  const t=G.T[T],s=sk(T,slot);if(!t.bench.length)return;
+  const out=t.on[slot],inn=t.bench.shift();t.bench.push(out);wear(s,inn);
+  t.shift[slot]=shiftLen()*rnd(.85,1.15);t.chg[slot]=0;s.charge=-1;s.pch=-1;s.oneT=0;
+  if(show){pop(s.x+3,s.y,`${s.last.toUpperCase()} ON`);sfx('stick',.25)}
+}
+function lineChanges(dt){
+  const P=G.puck;
+  for(const T of [0,1]){const t=G.T[T];if(!t.ros)continue;
+    for(const slot of [0,1]){const s=sk(T,slot);
+      if(!canChange(T,slot)){t.chg[slot]=0;continue}
+      if(t.shift[slot]>0){t.shift[slot]-=dt;continue}
+      const danger=P.y*ATK[T]<-BL+4||P.owner===s||(P.owner&&P.owner.team!==T&&P.y*ATK[T]<0);
+      if(!t.chg[slot]){if(!danger&&!t.chg[1-slot])t.chg[slot]=1;continue}
+      if(danger){t.chg[slot]=0;continue}
+      const [bx,by]=benchXY(T);if(hyp(s.x-bx,s.y-by)<4.5)doChange(T,slot,true);
+    }
+  }
+}
+function toBench(s){const [bx,by]=benchXY(s.team);let ix=(bx-s.x)/6,iy=(by-s.y)/6;const m=hyp(ix,iy);if(m>1){ix/=m;iy/=m}return [ix,iy]}
 function faceoff(fx=0,fy=0){
-  const P=G.puck;Object.assign(P,{x:fx,y:fy,vx:0,vy:0,owner:null,shot:-1,pass:-1,last:-1,ice:-1,by:null,cap:130,dish:false});P.trail.length=0;G.delayed=null;
+  const P=G.puck;
+  if(!G.so)for(const T of [0,1])for(const slot of [0,1])if(canChange(T,slot)&&(G.T[T].shift[slot]<=0||G.T[T].chg[slot]))doChange(T,slot,false);Object.assign(P,{x:fx,y:fy,vx:0,vy:0,owner:null,shot:-1,pass:-1,last:-1,ice:-1,by:null,cap:130,dish:false});P.trail.length=0;G.delayed=null;
   for(const s of G.sk){
     const sg=-ATK[s.team],solo=s.idx===1&&sk(s.team,0).pen>0;
     if(s.idx===0||solo){s.x=fx;s.y=fy+sg*6.5}else{s.x=clamp(fx+(fx>5?-19:fx<-5?19:(s.team?1:-1)*19),-42,42);s.y=clamp(fy+sg*20,-70,70)}
@@ -1287,6 +1357,7 @@ function step(dt){
     const t=G.T[s.team];let ix=0,iy=0;
     if(s.idx===t.ctl&&!t.gc){if(play||!G.cpu[s.team]){ix=t.inp.mx;iy=t.inp.my}}
     else if(play)[ix,iy]=mateAI(s);
+    if(play&&t.chg&&t.chg[s.idx])[ix,iy]=toBench(s);
     if(play&&(G.cpu[s.team]||s.idx!==t.ctl||t.gc)){
       if(hyp(ix,iy)>.5&&hyp(s.vx,s.vy)<2.5)s.stk=(s.stk||0)+dt;else s.stk=Math.max(0,(s.stk||0)-dt*2);
       if(s.stk>.5){s.stk=0;s.unst=.45;s.usd=Math.random()<.5?1:-1}
@@ -1296,6 +1367,7 @@ function step(dt){
   }
   goalies(dt);collide();puckStep(dt,play&&G.state==='play');
   for(const T of [0,1])if(G.T[T].gc&&G.puck.y*ATK[T]>-BL+3)endGC(T);
+  if(play&&G.state==='play')lineChanges(dt);
   if(play&&G.state==='play'&&(G.R.off||G.R.ice||G.R.pen))rulesCheck();
   for(const s of G.sk){if(s.oneT>0)s.oneT-=dt;if(s.stun>0)s.stun-=dt;if(s.check>0)s.check-=dt;if(s.checkCd>0)s.checkCd-=dt;if(s.pickCd>0)s.pickCd-=dt}
   for(const g of G.gk)if(g.pickCd>0)g.pickCd-=dt;
@@ -1535,6 +1607,7 @@ function soSetup(){
   const so=G.so,T=so.turn,P=G.puck;
   faceoff();G.state='so';
   for(const s of G.sk){if(s.team===T&&s.idx===0){s.out=false;s.x=0;s.y=-ATK[T]*2;s.face=Math.atan2(ATK[T],0)}else{s.out=true;s.x=s.idx?40:-40;s.y=s.team?300:-300}}
+  if(G.T[T].ros)wear(sk(T,0),so.taken[T]%G.T[T].ros.length);
   G.T[T].ctl=0;const sh=sk(T,0);P.owner=sh;P.h=0;P.x=sh.x;P.y=sh.y+ATK[T]*4.7;
   for(const t of G.T){t.inp.pS=t.inp.shoot;t.inp.pP=t.inp.pass}
   so.phase='ready';so.t=1.4;so.shot=false;so.shotT=0;
@@ -1840,6 +1913,7 @@ function drawPanels(){
       if(G.state==='faceoff'&&!G.cpu[p.pl])bits.push(p.kind==='full'?'Faceoff: tap Draw as the puck lands':'Tap Draw as it lands');
       if(G.delayed)bits.push(G.delayed.s.team===p.pl?'Delayed penalty on you':'Delayed penalty');
       if(G.T[p.pl].mom>0)bits.push('Speed burst');
+      if(t.chg&&(t.chg[0]||t.chg[1]))bits.push('Line change');
       if(gc)bits.push(p.kind!=='full'?'In net':gHas?'In net · Pass to clear':'In net · Switch to skate');
       if(bits.length){ctx.font=`600 ${fs}px ${FONT}`;ctx.fillStyle='#ffc629';ctx.textAlign='center';
         ctx.textBaseline='middle';if(p.kind==='full')ctx.fillText(bits.join('  ·  '),0,p.bitsY);else bits.forEach((b,i)=>ctx.fillText(b,0,p.bitsY+i*fs*1.05))}
@@ -1994,7 +2068,7 @@ const confOf=ab=>DIVS.Central.includes(ab)||DIVS.Pacific.includes(ab)?'West':DIV
 const RNAME=['First round','Second round','Conference final','Stanley Cup Final'];
 const RLOSS=['Lost in the first round','Lost in the second round','Lost in the conference final','Lost in the Stanley Cup Final'];
 var C=null;
-try{C=JSON.parse(localStorage.getItem('rinkduel-career')||'null');if(C&&C.v!==1&&C.v!==2)C=null}catch(e){}
+try{C=JSON.parse(localStorage.getItem('rinkduel-career')||'null');if(C&&![1,2,3].includes(C.v))C=null}catch(e){}
 const csave=()=>{try{localStorage.setItem('rinkduel-career',JSON.stringify(C))}catch(e){}};
 const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
 const pts=ab=>{const q=C.st[ab];return q?q.w*2+q.otl:0};
@@ -2017,7 +2091,10 @@ const ACH=[
  {k:'cup',n:'Dynasty',d:'Win the Stanley Cup',u:['Cup','Cups'],t:[[1,100],[2,100],[3,125],[5,150],[7,175],[10,200]]},
  {k:'szn',n:'Veteran',d:'Finish seasons',u:['season','seasons'],t:[[1,20],[2,20],[3,25],[5,30],[7,35],[10,40],[15,50],[20,60]]}];
 const SAW={po:['Make the playoffs',30],top:['Finish first in your conference',25],win:['Winning season',15],rnd:['Win a playoff round',20],cup:['Win the Stanley Cup',80]};
-const START_CR=40;
+// Five players to develop instead of three: every reward is scaled up so a team still takes about as long to max out.
+const CRK=1.8,crs=c=>Math.round(c*CRK/5)*5;
+for(const a of ACH)a.t=a.t.map(([n,c])=>[n,crs(c)]);for(const k in SAW)SAW[k][1]=crs(SAW[k][1]);
+const START_CR=crs(40);
 const achDone=()=>ACH.reduce((n,a)=>n+(C.ach[a.k]||0),0),achAll=ACH.reduce((n,a)=>n+a.t.length,0);
 let EARN=null;
 function earn(t,c){C.cr+=c;C.crT+=c;const it={t,c};C.news.push(it);if(C.news.length>40)C.news.shift();if(EARN)EARN.push(it)}
@@ -2032,16 +2109,16 @@ const costOf=L=>Math.max(2,Math.round(12*1.08**(L-80)));
 const myRating=()=>sqOvr(C.dev);
 function newCareer(team,games,series){
   const tm=teamOf(team),ratings={};for(const t of TEAMS)ratings[t.ab]=clamp(TR[t.ab]+Math.round(rnd(-2,2)),70,94);
-  C={v:2,team,games,series,season:1,ratings,hist:[],cups:0,
+  C={v:3,team,games,series,season:1,ratings,hist:[],cups:0,
     customTeam:tm.custom?{ab:tm.ab,city:tm.city,nick:tm.nick,c1:tm.c1,c2:tm.c2,emb:tm.emb,conf:tm.conf,pl:tm.pl}:null,
-    dev:squadOf(tm),cr:0,crT:0,cnt:{},ach:{},sa:{},ps:{g:[0,0],so:0},news:[]};
+    dev:squadOf(tm),cr:0,crT:0,cnt:{},ach:{},sa:{},ps:{g:[0,0,0,0],so:0},news:[]};
   ratings[team]=myRating();earn('Signing bonus',START_CR);newSeason();csave();
 }
 // Careers saved before player development keep everything, get players at their old team rating,
 // and collect credits for the wins, series, Cups and seasons they already have.
 function upgradeCareer(){
   const t=teamOf(C.team),done=C.phase==='done',q=C.st&&C.st[C.team];
-  Object.assign(C,{v:2,dev:squadOf(t,C.ratings[C.team]||82),cr:0,crT:0,cnt:{},ach:{},sa:{},ps:{g:[0,0],so:0},news:[]});
+  Object.assign(C,{v:3,dev:squadOf(t,C.ratings[C.team]||82),cr:0,crT:0,cnt:{},ach:{},sa:{},ps:{g:[0,0,0,0],so:0},news:[]});
   C.ratings[C.team]=myRating();earn('Signing bonus',START_CR);
   const RW={'Won the Stanley Cup':4,'Lost in the Stanley Cup Final':3,'Lost in the conference final':2,'Lost in the second round':1};
   let ser=C.hist.reduce((n,h)=>n+(RW[h.finish]||0),0);
@@ -2167,10 +2244,20 @@ function simRest(){
 function startCareerGame(){
   const ng=nextGame();if(!ng)return;audioInit();
   begin({mode:'1p',teams:[teamOf(C.team),teamOf(ng.opp)],cpu:[false,true],diff:S.diff,len:+S.len,
-    rules:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen,gc:!!S.gc},home:ng.home?0:1,squads:[C.dev,squadOf(teamOf(ng.opp),C.ratings[ng.opp])],
+    rules:{off:!!S.r_off,ice:!!S.r_ice,pen:!!S.r_pen,gc:!!S.gc,lc:S.lc!==false},home:ng.home?0:1,squads:[C.dev,squadOf(teamOf(ng.opp),C.ratings[ng.opp])],
     career:{label:ng.label,playoff:!!ng.playoff,done:false}});
 }
 if(C&&C.v===1)upgradeCareer();
+// Careers from before subs keep their two developed skaters and goalie and get the team's two subs, built from the
+// team's current rating, plus a credit boost so the bigger roster doesn't fall behind.
+if(C&&C.v===2){
+  const t=teamOf(C.team),subs=genSquad(t,C.ratings[C.team]||80).sk.slice(2);
+  if(C.dev.sk.length===2)C.dev.sk.push(...subs);
+  C.ps.g=[...(C.ps.g||[]),0,0,0,0].slice(0,4);C.v=3;
+  if(C.customTeam&&C.customTeam.pl)C.customTeam.pl=mkPl(C.customTeam.pl,C.customTeam);
+  const bonus=Math.round(C.crT*(CRK-1)/5)*5;if(bonus>0)earn('Bigger roster bonus',bonus);
+  C.ratings[C.team]=myRating();csave();
+}
 function rankOf(ab){return table(confOf(ab)).indexOf(ab)+1}
 const ord=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 const rec=ab=>{const q=C.st[ab];return `${q.w}–${q.l}–${q.otl}`};
@@ -2282,14 +2369,15 @@ function renderDev(){
   const t=teamOf(C.team),R=rosterOf(t),ovr=myRating(),sum=el('div','devsum'),sx=el('div');
   sx.append(el('small','','Team rating'),el('b','',String(ovr)),barEl(pct(ovr),ovr>=90),el('small','',ovr>=99?'Maxed out. A 99 team.':'Every skill at 99 makes a 99 team.'));
   sum.append(badge(t),sx);w.append(sum);
-  w.append(pcard(R.sk[0],C.dev.sk[0],false,0),pcard(R.sk[1],C.dev.sk[1],false,1),pcard(R.g,C.dev.g,true,2));
+  C.dev.sk.forEach((p,i)=>{if(i===2)w.append(el('div','grp','Subs'));w.append(pcard(R.sk[i],p,false,i))});
+  w.append(el('div','grp','Goalie'),pcard(R.g,C.dev.g,true,4));
   w.append(el('p','note','Each point costs a little more than the last. Abilities switch on by themselves when a skill reaches its mark, for every player in the league. Your team rating also decides how simmed games go.'));
   const more=el('button','linkb','How to earn more credits');more.dataset.go='ach';w.append(more);
 }
 function pcard(nm,p,gk,i){
   const c=el('div','pcard'),hd=el('div','phd'),nx=el('div');
   hd.append(el('span','pnum',gk?'G':String(nm.num)));
-  const g=C.ps.g[i]||0;nx.append(el('b','',fullName(nm)),el('small','',gk?`Goalie · ${C.ps.so} shutout${C.ps.so===1?'':'s'}`:`Skater · ${g} goal${g===1?'':'s'}`));
+  const g=C.ps.g[i]||0;nx.append(el('b','',fullName(nm)),el('small','',gk?`Goalie · ${C.ps.so} shutout${C.ps.so===1?'':'s'}`:`${i>1?'Sub':'Starter'} · ${g} goal${g===1?'':'s'}`));
   const ov=el('span','povr',String(gk?gkOvr(p):skOvr(p)));ov.setAttribute('aria-label',`Overall ${ov.textContent}`);hd.append(nx,ov);c.append(hd);
   const keys=gk?GKS:SKS;
   for(const [k,lab,desc] of keys){
@@ -2300,10 +2388,11 @@ function pcard(nm,p,gk,i){
     else{b.append(el('b','','+1'),el('small','',`${cost} cr`));b.disabled=C.cr<cost;b.setAttribute('aria-label',`Raise ${lab} to ${v+1} for ${cost} credits`);b.onclick=()=>buy(p,k,gk)}
     r.append(lt,b);c.append(r);
   }
-  const ab=el('div','abils');
-  for(const a of ABIL.filter(a=>a.g===(gk?1:0))){const on=p[a.at]>=a.lv,ch=el('div','abil'+(on?' on':''));
-    ch.append(el('b','',a.n),el('small','',on?a.d:`At ${keys.find(x=>x[0]===a.at)[1]} ${a.lv}`));ab.append(ch)}
-  c.append(el('div','lbl','Abilities'),ab);
+  // Abilities he has, then the next one within reach (five players' worth of every chip was too much to scroll).
+  const ab=el('div','abils'),mine=ABIL.filter(a=>a.g===(gk?1:0)),has=mine.filter(a=>p[a.at]>=a.lv),next=mine.filter(a=>p[a.at]<a.lv).sort((a,b)=>(a.lv-p[a.at])-(b.lv-p[b.at]))[0];
+  for(const a of has){const ch=el('div','abil on');ch.append(el('b','',a.n),el('small','',a.d));ab.append(ch)}
+  if(next){const ch=el('div','abil');ch.append(el('b','',next.n),el('small','',`Next: at ${keys.find(x=>x[0]===next.at)[1]} ${next.lv}. ${next.d}`));ab.append(ch)}
+  c.append(el('div','lbl',has.length?'Abilities':'Next ability'),ab);
   if(devFlash&&devFlash.p===p){const f=el('p','flash',`New ability: ${devFlash.n}`);c.insertBefore(f,c.children[1])}
   return c;
 }
@@ -2426,7 +2515,7 @@ function renderScr(scr){
     const tg=(box,rows)=>{box.innerHTML='';for(const [k,name,desc] of rows){const b=el('button','tgr');b.setAttribute('role','switch');b.setAttribute('aria-checked',String(!!S[k]));
       const tx=el('span');tx.append(el('b','',name),el('small','',desc));b.append(tx,el('i','sw'));b.onclick=()=>{S[k]=!S[k];save();audioInit();renderScr('settings')};box.append(b)}};
     tg($('#tgRules'),[['r_off','Offside','A teammate can\'t enter the attacking zone ahead of the puck.'],['r_ice','Icing','Shooting the length of the ice brings the faceoff back to your end.'],['r_pen','Penalties','Dirty hits and steals from behind give the other team a power play.']]);
-    tg($('#tgGame'),[['rat','Team ratings','Against the computer, stronger teams skate, shoot and defend better. Off makes every team equal. Career always uses ratings.'],['gc','Goalie control','Double-tap Switch while the puck is in your end to take over your goalie. The stick moves him, Shoot dives, Switch goes back to a skater.'],['fight','Fights','A big hit can turn into a fight.'],['ends','Switch ends each period','On tablets, teams change ends every period like the NHL. Phones always keep your team skating up the screen.'],['rep','Goal replays','Slow-motion replay after every goal. Tap to skip.'],['snd','Sound','Crowd, horn, whistles and hits.']]);
+    tg($('#tgGame'),[['rat','Team ratings','Against the computer, stronger teams skate, shoot and defend better. Off makes every team equal. Career always uses ratings.'],['lc','Line changes','Each team has two subs. The skater you aren\'t controlling changes with a sub every so often.'],['gc','Goalie control','Double-tap Switch while the puck is in your end to take over your goalie. The stick moves him, Shoot dives, Switch goes back to a skater.'],['fight','Fights','A big hit can turn into a fight.'],['ends','Switch ends each period','On tablets, teams change ends every period like the NHL. Phones always keep your team skating up the screen.'],['rep','Goal replays','Slow-motion replay after every goal. Tap to skip.'],['snd','Sound','Crowd, horn, whistles and hits.']]);
   }else if(scr==='career')renderCareer();
   else if(scr==='dev')renderDev();
   else if(scr==='ach')renderAch();
@@ -2457,7 +2546,7 @@ let ED=null,edDel=false,edPool=false;
 // or, for a new team, at 70 with the whole pool of skill points to spend.
 function edPlayers(q){
   if(q&&q.pl)return JSON.parse(JSON.stringify(q.pl));
-  const R=rosterOf(q||{ab:'NEW',city:'',nick:'',custom:true}),v=q?80:PBASE,sk=R.sk.map(p=>{const o={num:p.num,first:p.first,last:p.last};for(const k of SKK)o[k]=v;return o});
+  const R=rosterOf(q||{ab:'NEW',city:'',nick:'',custom:true}),sk=R.sk.map((p,i)=>{const o={num:p.num,first:p.first,last:p.last},v=!q?PBASE:i>1?OLDSUB:80;for(const k of SKK)o[k]=v;return o}),v=q?80:PBASE;
   const g={first:R.g.first,last:R.g.last};for(const k of GKK)g[k]=v;return {sk,g};
 }
 const plSpent=pl=>pl.sk.reduce((n,p)=>n+SKK.reduce((m,k)=>m+p[k]-PBASE,0),0)+GKK.reduce((m,k)=>m+pl.g[k]-PBASE,0);
@@ -2474,12 +2563,12 @@ function playersEditor(onChange){
   const upd=()=>{const l=POOL-plSpent(ED.pl);left.textContent=l>0?`${l} skill point${l===1?'':'s'} left to spend`:l===0?'All skill points spent':`${-l} points over`;left.classList.toggle('done',l<=0);
     for(const r of refs){const v=r.p[r.k];r.val.textContent=v;r.dn.disabled=v<=PMIN;r.up.disabled=v>=PMAX||l<=0;r.bar.firstChild.style.width=pct(v)+'%'}
     for(const o of ovs)o.el.textContent=String(o.g?gkOvr(ED.pl.g):skOvr(ED.pl.sk[o.i]));onChange()};
-  info.textContent=`Every skill starts at ${PBASE}. Spend ${POOL} points across your three players, up to ${PMAX} in any skill, or drop a skill to ${PMIN} to free points for another.`;
+  info.textContent=`Two starters, two subs and a goalie. Every skill starts at ${PBASE}. Spend ${POOL} points across your five players, up to ${PMAX} in any skill, or drop a skill to ${PMIN} to free points for another.`;
   const ovs=[];
   const inp=(val,ph,max,cb,cls)=>{const f=el('label','fld'+(cls?' '+cls:''));f.append(el('span','lbl',ph));const i=el('input');i.type='text';i.value=val;i.placeholder=ph;i.maxLength=max;i.autocomplete='off';i.spellcheck=false;
     if(cls==='num'){i.inputMode='numeric';i.pattern='[0-9]*'}i.addEventListener('input',()=>cb(i));f.append(i);return f};
   const card=(p,g,i)=>{
-    const c=el('div','pcard'),h=el('div','phd'),ov=el('span','povr'),num=el('span','pnum',g?'G':String(p.num||'#')),tt=el('div');tt.append(el('b','',g?'Goalie':`Skater ${i+1}`));
+    const c=el('div','pcard'),h=el('div','phd'),ov=el('span','povr'),num=el('span','pnum',g?'G':String(p.num||'#')),tt=el('div');tt.append(el('b','',g?'Goalie':i>1?`Sub ${i-1}`:`Skater ${i+1}`));
     h.append(num,tt,ov);c.append(h);ovs.push({el:ov,g,i});
     const names=el('div','prow'+(g?' g':''));
     names.append(inp(p.first,'First name',14,x=>{p.first=x.value.trimStart()}),inp(p.last,'Last name',14,x=>{p.last=x.value.trimStart()}));
@@ -2492,7 +2581,7 @@ function playersEditor(onChange){
       r.append(lt,dn,up);c.append(r);refs.push({p,k,val,dn,up,bar});
     }
     return c};
-  box.append(card(ED.pl.sk[0],false,0),card(ED.pl.sk[1],false,1),card(ED.pl.g,true,2));
+  ED.pl.sk.forEach((p,i)=>box.append(card(p,false,i)));box.append(card(ED.pl.g,true,4));
   ev.onclick=()=>{const all=[];for(const p of ED.pl.sk)for(const k of SKK)all.push([p,k]);for(const k of GKK)all.push([ED.pl.g,k]);
     let l=POOL-plSpent(ED.pl);while(l>0){const open=all.filter(([p,k])=>p[k]<PMAX);if(!open.length)break;open.sort((a,b)=>a[0][a[1]]-b[0][b[1]]);const [p,k]=open[0];p[k]++;l--}edPool=false;upd()};
   rs.onclick=()=>{for(const p of ED.pl.sk)for(const k of SKK)p[k]=PBASE;for(const k of GKK)ED.pl.g[k]=PBASE;edPool=false;upd()};
@@ -2538,13 +2627,13 @@ function renderEditor(){
     const ab=(ED.ab||'').toUpperCase(),taken=TEAMS.some(t=>t.ab===ab)||customs().some(t=>t.ab===ab&&(ED.isNew||t.ab!==ED.ab));
     const P=ED.pl,sk=P.sk,left=POOL-plSpent(P);
     let msg='';if(!(ED.city.trim()||ED.nick.trim()))msg='Give your team a city or a name.';else if(ab.length<2)msg='The short name needs 2 or 3 letters.';else if(ED.isNew&&taken)msg=`${ab} is already used by another team.`;
-    else if(!sk[0].last.trim()||!sk[1].last.trim()||!P.g.last.trim())msg='Every player needs a last name.';
-    else if(sk[0].last.trim().toLowerCase()===sk[1].last.trim().toLowerCase())msg='Give your two skaters different last names.';
-    else if(!(sk[0].num>=1&&sk[0].num<=98&&sk[1].num>=1&&sk[1].num<=98))msg='Skater numbers go from 1 to 98.';
-    else if(sk[0].num===sk[1].num)msg='Your two skaters need different numbers.';
+    else if(sk.some(p=>!p.last.trim())||!P.g.last.trim())msg='Every player needs a last name.';
+    else if(new Set(sk.map(p=>p.last.trim().toLowerCase())).size<sk.length)msg='Give your skaters different last names.';
+    else if(sk.some(p=>!(p.num>=1&&p.num<=98)))msg='Skater numbers go from 1 to 98.';
+    else if(new Set(sk.map(p=>p.num)).size<sk.length)msg='Your skaters need different numbers.';
     else if(left>0&&!edPool){edPool=true;msg=`You still have ${left} skill point${left===1?'':'s'} to spend. Spend them, or tap ${ED.isNew?'Create':'Save'} again to keep them.`}
     if(msg){er.textContent=msg;er.hidden=false;er.scrollIntoView({block:'center',behavior:'smooth'});return}
-    const rec={ab,city:ED.city.trim(),nick:ED.nick.trim(),c1:ED.c1,c2:ED.c2,emb:ED.emb,conf:ED.conf,pl:mkPl(P)};
+    const rec={ab,city:ED.city.trim(),nick:ED.nick.trim(),c1:ED.c1,c2:ED.c2,emb:ED.emb,conf:ED.conf,pl:mkPl(P,ED)};
     const list=(S.custom||[]).filter(t=>t.ab!==ab);list.push(rec);S.custom=list;
     if(C&&C.customTeam&&C.customTeam.ab===ab){C.customTeam={...rec};csave()}
     const wasNew=ED.isNew;ED=null;S.edMode=false;save();
@@ -2562,6 +2651,12 @@ function renderEditor(){
    Newest first. When you ship something players would notice, add an entry at the top with the next v,
    in plain words. Players see every entry newer than S.seen the next time they open the game. */
 const NEWS=[
+ {v:4,date:'December 14, 2026',t:'Subs and line changes',items:[
+   'Every team now has five players: two starters, two subs and a goalie. NHL subs are real players on that team this season.',
+   'The skater you aren\'t controlling changes with a sub every so often, at the bench door or at a stoppage. The computer changes both of its skaters.',
+   'Shootout shooters take turns through all four skaters.',
+   'In Career you develop all five players, and credit rewards went up to match. Older careers get their two subs and a bonus.',
+   'Custom teams get two subs and a bigger pool of skill points. Line changes can be turned off in Settings.']},
  {v:3,date:'December 14, 2026',t:'Take control of your goalie',items:[
    'Turn on Goalie control in Settings, then double-tap Switch while the puck is in your end to play goalie.',
    'The stick slides him around the crease, Shoot dives, and Switch goes back to a skater.',
@@ -2854,7 +2949,7 @@ const QR=(()=>{
    One device hosts and runs the game; the other sends its stick and buttons and draws what the host sends.
    The devices find each other by scanning QR codes once (WebRTC, no server, no internet). */
 var NET=null;
-const PROTO=5;
+const PROTO=6;
 const b64u={enc:b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),
   dec:s=>{s=String(s).replace(/[^A-Za-z0-9_+/-]/g,'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const t=atob(s);return Uint8Array.from(t,c=>c.charCodeAt(0))}};
 // Squeeze a data-channel SDP into ~80 bytes so it fits a small, easy-to-scan QR code.
@@ -3076,7 +3171,7 @@ function netGuestBegin(N,m){
 const r2=v=>Math.round(v*100)/100;
 function netSnap(){
   const P=G.puck,F=G.fight,sk=[],gk=[];
-  for(const s of G.sk)sk.push(r2(s.x),r2(s.y),r2(s.face),r2(s.charge),r2(s.pch),r2(s.oneT),r2(s.stun),r2(s.checkCd),s.out?1:0,r2(s.pen),s.penKind==='minor'?1:s.penKind==='major'?2:0);
+  for(const s of G.sk)sk.push(r2(s.x),r2(s.y),r2(s.face),r2(s.charge),r2(s.pch),r2(s.oneT),r2(s.stun),r2(s.checkCd),s.out?1:0,r2(s.pen),s.penKind==='minor'?1:s.penKind==='major'?2:0,s.pid|0);
   for(const g of G.gk)gk.push(r2(g.x),r2(g.y),r2(g.face),r2(g.half||GKHALF));
   const own=P.owner?(P.owner.type==='G'?4+G.gk.indexOf(P.owner):G.sk.indexOf(P.owner)):-1;
   return {k:'s',t:Math.round(G.ht*1000)/1000,st:G.state,p:G.period,c:r2(G.clock),ot:G.ot?1:0,sw:G.soWin,sh:r2(G.shake),
@@ -3100,9 +3195,9 @@ function netApply(a,b,al){
   G.msg=b.m?{big:b.m[0],small:b.m[1],col:b.m[2]||null}:null;G.msgT=b.mt;
   b.T.forEach((v,i)=>{const t=G.T[i];[t.score,t.sog,t.hits,t.fw,t.fow,t.mom,t.ctl]=v;t.gc=!!v[7]});
   const A=a.sk,B=b.sk;
-  for(let i=0;i<G.sk.length;i++){const s=G.sk[i],o=i*11,j=hyp(B[o]-A[o],B[o+1]-A[o+1])>12;
+  for(let i=0;i<G.sk.length;i++){const s=G.sk[i],o=i*12,j=hyp(B[o]-A[o],B[o+1]-A[o+1])>12;
     s.x=j?B[o]:L(A[o],B[o]);s.y=j?B[o+1]:L(A[o+1],B[o+1]);s.face=j?B[o+2]:LA(A[o+2],B[o+2]);
-    s.charge=B[o+3];s.pch=B[o+4];s.oneT=B[o+5];s.stun=B[o+6];s.checkCd=B[o+7];s.out=!!B[o+8];s.pen=B[o+9];s.penKind=['','minor','major'][B[o+10]]||''}
+    s.charge=B[o+3];s.pch=B[o+4];s.oneT=B[o+5];s.stun=B[o+6];s.checkCd=B[o+7];s.out=!!B[o+8];s.pen=B[o+9];s.penKind=['','minor','major'][B[o+10]]||'';if(s.pid!==B[o+11])wear(s,B[o+11])}
   for(let i=0;i<G.gk.length;i++){const g=G.gk[i],o=i*4,ga=a.gk,gb=b.gk,j=hyp(gb[o]-ga[o],gb[o+1]-ga[o+1])>12;
     g.x=j?gb[o]:L(ga[o],gb[o]);g.y=j?gb[o+1]:L(ga[o+1],gb[o+1]);g.face=j?gb[o+2]:LA(ga[o+2],gb[o+2]);g.half=gb[o+3]||GKHALF}
   const P=G.puck,pa=a.pk,pb=b.pk,j=hyp(pb[0]-pa[0],pb[1]-pa[1])>12;

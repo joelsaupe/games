@@ -81,23 +81,36 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
 - If you change any network message or snapshot field, bump `PROTO` in `rink-duel/index.html`
   so mismatched versions refuse to connect instead of misbehaving.
 - Real player names live in the `ROS` table in `rink-duel/index.html` (two skaters and the No. 1
-  goalie per team, 2026-27). Update it when rosters change; custom teams get made-up names.
+  goalie per team, 2026-27) and `SUBS` (two subs per team, picked from players on that team in December 2026
+  with their current numbers). Update them when rosters change; custom teams get made-up names. No two skaters
+  on a team may share a last name: goals are credited by last name.
+- Five players per team: `rosterOf()` returns four skaters (two starters, then two subs) and a goalie. In a game
+  `G.T[T].ros` holds the four, `on` says who wears on-ice slots 0 and 1, `bench` is the queue, `shift` and `chg`
+  run line changes (`lineChanges()`, `doChange()`, `wear()` copies name, number and skill multipliers onto
+  the on-ice skater object). The skater a human controls never changes on his own; the other one (and both of
+  the computer's, one at a time) changes when his shift is up and the puck is away from his end, at the bench door
+  (`benchXY()`), or on the spot at a faceoff. Shift length is `shiftLen()`; Settings `lc` turns changes off.
+  Shootout shooters rotate through the four. The snapshot carries each skater's `pid` (`PROTO` 6).
 - `window.RD` exposes test hooks (game state, network, QR, ratings, career credits) for Playwright tests.
 - Ratings and skills: `TR` holds each NHL team's rating. `genSquad()` builds a team's players from a rating
   (styles and star bonuses in `PRO`, goalie bonuses in `GKB`, recentered so the team averages its rating);
   `squadOf()` returns a custom team's own players instead. Skaters have `ska sht pas def`, goalies
-  `ref pos reb`; team rating is `sqOvr()`. `applySquad()` turns skills into per-player multipliers that are
+  `ref pos reb`; team rating is `sqOvr()` (weights `SQW`: starters .25 each, subs .1 each, goalie .3; subs are
+  built `SUBK` points weaker before recentering). `applySquad()` turns skills into per-player multipliers that are
   exactly 1 at 80, so an 80 team plays like the game did before ratings. Abilities (`ABIL`) switch on at a
   skill mark for everyone. Ratings apply in Play the computer (Settings `rat`, on by default) and always in
   Career; two players on one device, Wi-Fi and the menu demo stay neutral.
-- Custom teams can carry players (`pl`: names, numbers and skills, checked by `mkPl()`); the editor gives
-  every skill 70 and a 110-point pool (`PBASE`, `POOL`, 60 to 90 per skill). Older custom teams without
-  `pl` play as an even 80. `pl` travels over Wi-Fi in `teamWire`.
-- Career saves are `v: 2`: `dev` (your players' skills), `cr` and `crT` (credits to spend and earned), `cnt`
+- Custom teams can carry players (`pl`: four skaters and a goalie with names, numbers and skills, checked by
+  `mkPl()`); the editor gives every skill 70 and a 190-point pool (`PBASE`, `POOL`, 60 to 90 per skill).
+  `mkPl()` gives a two-skater `pl` from before subs two made-up subs at `OLDSUB`. Older custom teams without
+  `pl` play as an even 80 with subs at 76. `pl` travels over Wi-Fi in `teamWire`.
+- Career saves are `v: 3`: `dev` (your five players' skills), `cr` and `crT` (credits to spend and earned), `cnt`
   and `ach` (milestone counts and tiers paid, see `ACH`), `sa` (season awards, `SAW`), `ps` (goals per
-  skater, shutouts) and `news`. `upgradeCareer()` converts a `v: 1` save and pays credits for its history.
-  Credits buy skill points at `costOf()` (8% more per point). Pacing was checked with a scripted career:
-  about 14 seasons of 16 games to take Utah to 99, roughly 9 with 32-game seasons and 20 with 8.
+  skater, shutouts) and `news`. `upgradeCareer()` converts a `v: 1` save and pays credits for its history; a
+  `v: 2` save gets its team's two subs (built from its rating) and a credit bonus on load.
+  Credits buy skill points at `costOf()` (8% more per point). All rewards are scaled by `CRK` (1.8) so five
+  players take about as long as three did. Pacing was checked with a scripted career: a perfect run takes Utah
+  to 99 in about 9 to 10 seasons of 16 games; a strong but imperfect one about 14.
   Re-check with a script after changing costs or rewards.
 - Goalies react to any loose puck headed on net (`coming` in `goalies()`), not only to shots, and the computer's
   passes always go to its teammate (only a human's stick aims a pass into open ice).
@@ -106,7 +119,7 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   moves him in the crease, Shoot dives (`g.dive`, a longer `g.half`, then `g.rec`), Switch goes back
   (`endGC()`); holding the puck, Pass clears to a teammate and Shoot fires it up ice. Control returns to a
   skater when the puck leaves your end, a teammate takes it, the goalie clears it, or at any faceoff. The
-  snapshot carries `t.gc` and the goalie's `half`, which is why `PROTO` is 5.
+  snapshot carries `t.gc` and the goalie's `half`.
 - What's new: `NEWS` in `rink-duel/index.html` is the player-facing changelog, newest first. **When you ship
   something players would notice, add an entry at the top with the next `v`** (date, a short title, a few
   plain bullets). On load, players see every entry newer than `S.seen`; "Got it" sets it to the newest.
