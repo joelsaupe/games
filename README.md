@@ -33,7 +33,7 @@ The full checklist is in `CLAUDE.md`. In short:
 3. Use storage keys unique to the game (Rink Duel uses `rinkduel` and `rinkduel-career`).
 4. Add an entry to the `GAMES` list in the landing page's `index.html` and a screenshot in `assets/`.
    Give it a `category` (Toddlers, Sports, ...); the landing page builds its filter buttons from these.
-   The first entry is the featured game at the top.
+   The first entry shows first. Give it `players` (like `[1,2]`) for the Two players filter.
 
 ## Updating a game
 

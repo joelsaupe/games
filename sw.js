@@ -2,7 +2,7 @@
 // folder, so this one ignores every request outside the landing page and assets/.
 // Network first: a newly pushed landing page shows up the next time it's opened, and the saved
 // copy is used when there's no connection.
-const V = 'site-v5';
+const V = 'site-v6';
 const MINE = /^site-v\d+$/;
 
 self.addEventListener('install', e => {

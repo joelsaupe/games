@@ -71,6 +71,16 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   keeps the art in the middle 80%). Redraw the PNGs if the SVG changes.
 - Opened from a Home Screen, the page reloads itself after being away more than five minutes,
   because iOS resumes Home Screen apps as they were.
+- Look: the inside of the sock fort at night. A plum blanket ceiling with faint polka dots, a string of lights
+  across the top (`drawLights()`, bulbs light up one by one on load and blink during Surprise me), and each game
+  taped up as a photo (`.snap`, tape in the game's `accent`). Font: Baloo 2. Everything is centered, and every
+  game should fit on the first screen of a phone (390×844 portrait, 844×390 and 667×375 landscape) and an
+  upright tablet (two by two); check those sizes after adding a game. The board's width follows how many
+  photos are showing (`--n`, `--tw`), so they stay centered.
+- Controls: category chips (from `category`; `#toddlers` etc. in the address opens filtered), Two players
+  (games whose `players` includes 2), Surprise me (a spotlight hops across the photos and offers the one it
+  lands on), and Get the app (the browser's install prompt where there is one, otherwise the how-to sheet).
+  The photo of the game last opened from here says "Played last" (`sockfort-home` in localStorage).
 
 ## Rink Duel notes
 
@@ -219,10 +229,10 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
    `icon-maskable-512.png` (keep artwork inside the middle 80%) and `apple-touch-icon.png`
    (180×180, no transparency).
 4. Save a gameplay screenshot as `assets/<slug>.jpg`, about 1200px wide and landscape-ish.
-5. Add an entry to `GAMES` in the root `index.html`. The first entry is the big featured
-   game at the top, so put a new game first with `isNew:true` and remove `isNew` from the
-   game it replaces. Fields: `slug, title, sport, category, isNew, accent, art, alt, lede,
-   blurb, facts` (three short facts). `category` sets which filter button on the landing page
+5. Add an entry to `GAMES` in the root `index.html`. The first entry shows first, with a New
+   tag when `isNew` is set, so put a new game first with `isNew:true` and remove `isNew` from the
+   game it replaces. Fields: `slug, title, sport, category, isNew, accent, art, alt, players, lede,
+   blurb, facts` (`players` lists the player counts it supports, like `[1,2]`; three short facts). `category` sets which filter button on the landing page
    shows the game (Toddlers, Sports so far). Reuse one that fits; a new name adds a new button.
 6. Test (below), then commit and push.
 
