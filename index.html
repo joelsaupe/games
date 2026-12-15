@@ -46,6 +46,8 @@ body{display:flex;flex-direction:column}
 .lights .wire{fill:none;stroke:#0d0a1c;stroke-width:2.2}
 .lights .b{color:var(--c);opacity:.28;transition:opacity .35s,filter .35s}
 .lights .b.on{opacity:1;filter:drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 14px var(--c))}
+.lights.tw .b.on{animation:twinkle var(--t,4s) ease-in-out var(--d,0s) infinite}
+@keyframes twinkle{0%,55%,100%{opacity:1}68%{opacity:.25}80%{opacity:1}}
 .lights.spin .b.on{animation:blink .32s steps(2,jump-none) infinite}
 .lights.spin .b:nth-child(odd){animation-delay:.16s}
 @keyframes blink{50%{opacity:.25;filter:none}}
@@ -236,7 +238,7 @@ function drawLights(){
   const len=wire.getTotalLength(),n=Math.max(7,Math.round(W/64)),g=document.createElementNS(NS,'g');svg.append(g);
   for(let i=0;i<n;i++){
     const p=wire.getPointAtLength(len*(i+.5)/n),b=document.createElementNS(NS,'g');
-    b.setAttribute('class','b'+(lit?' on':''));b.style.setProperty('--c',BULBS[i%BULBS.length]);b.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    b.setAttribute('class','b'+(lit?' on':''));b.style.setProperty('--c',BULBS[i%BULBS.length]);b.style.setProperty('--t',(2.6+Math.random()*3).toFixed(2)+'s');b.style.setProperty('--d',(Math.random()*3).toFixed(2)+'s');b.setAttribute('transform',`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
     b.innerHTML='<rect x="-3.5" y="-1" width="7" height="7" rx="1.5" fill="#0d0a1c"/><ellipse cx="0" cy="13" rx="6.5" ry="9" fill="currentColor"/><ellipse cx="-2" cy="10" rx="1.8" ry="3" fill="#fff" opacity=".55"/>';
     g.append(b);
   }
@@ -245,6 +247,7 @@ function lightUp(){
   const bs=[...document.querySelectorAll('#lights .b')];lit=true;
   if(reduce){bs.forEach(b=>b.classList.add('on'));return}
   bs.forEach((b,i)=>setTimeout(()=>b.classList.add('on'),120+i*75));
+  setTimeout(()=>$('#lights').classList.add('tw'),120+bs.length*75+400); // then each bulb twinkles on its own rhythm
 }
 drawLights();
 let rt=0;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawLights,120)});

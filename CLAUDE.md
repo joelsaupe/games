@@ -72,7 +72,8 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
 - Opened from a Home Screen, the page reloads itself after being away more than five minutes,
   because iOS resumes Home Screen apps as they were.
 - Look: the inside of the sock fort at night. A plum blanket ceiling with faint polka dots, a string of lights
-  across the top (`drawLights()`, bulbs light up one by one on load and blink during Surprise me), and each game
+  across the top (`drawLights()`, bulbs light up one by one on load, then twinkle on their own
+  rhythm (`.tw`, `--t` and `--d` per bulb), and blink fast during Surprise me), and each game
   taped up as a photo (`.snap`, tape in the game's `accent`). Font: Baloo 2. Everything is centered, and every
   game should fit on the first screen of a phone (390×844 portrait, 844×390 and 667×375 landscape) and an
   upright tablet (two by two); check those sizes after adding a game. The board's width follows how many
