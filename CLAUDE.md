@@ -19,6 +19,7 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
                   manifest.webmanifest and icons/
 bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
 detour/           Detour (tower defense where your towers are the maze; Meadow and Crossroads maps)
+neck-and-neck/    Neck & Neck (giraffe math runner: pick topics, grab the right answer)
 .nojekyll         serve files as-is (keep it)
 CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep it)
 ```
@@ -217,6 +218,30 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   the start of every wave (`saveRun()`, `loadRun(level, diff)`); an old single `detour-run` save is
   moved over on load. Settings, the last map and difficulty played, and best waves per level and
   difficulty are in `detour`. Caches are `detour-v*`.
+
+## Neck & Neck notes
+
+- Subway Surfers-style math runner. The camera sits high behind the giraffe and looks down (`CAMY`, `PITCH`); every
+  shape goes through `P(x, y, z)`, which returns screen x, y and pixels per unit at that point, so tall things are
+  drawn corner by corner (`quad`, `bar`). The giraffe's body never leaves the middle lane: only the neck moves
+  (`G.lane`, `G.hx`). Things meet it at different depths (`hitZ()`): vines, trees, leaves, number fruit and round
+  arches at the head (`ZH`), branches at the neck (`ZN`), logs at the legs.
+- The menu picks topics (`S.topics`, at least one): Times tables, Division, Multiples, Factors & primes, Adding &
+  subtracting, Fractions (`TOPICS`, each a list of rounds, easiest first; past the end the harder half repeats,
+  `topicRound()`). Rounds of 10 (`PER`) take turns between the picked topics. A round is a rule (`rule()`: "Multiples
+  of 7", pick the number that fits; `rowNums()` picks tricky wrong ones near a fitting number, or odd ones for primes)
+  or questions (`ask()`: "7 × 8", wrong answers from likely mistakes). Every row has three number fruit and exactly
+  one is right. The pill at the top (`ruleUI()`) shows the round's rule or the next row's question, with progress.
+- Right: +10. All 10 right: +50 (`BONUS`). Leaves in the gaps between rows: +1. Wrong or missed: the right fruit turns
+  green, the answer shows at the bottom of the screen (kept low so it never covers the next row), and it counts as a
+  bump. A bump brings the lion close for 7 s (`G.lionNear`); a second one while it's close ends the run. Obstacles
+  start in round 2. Best points are kept per topic mix (`S.bests`).
+- Sound: Web Audio effects plus an original four-bar marimba loop at 112 bpm (`playStep()` in `sfx`; busier while the
+  lion is close). Music (`S.music`) and sound effects (`S.sfx`) have their own switches; the HUD speaker flips both.
+- Storage key `neck-and-neck`, caches `neck-and-neck-v*`. `window.NN` exposes test hooks (`start`, `act`, `update`,
+  `step`, `ob`, `hitZ`, `TOPICS`, `topicRound`, `rowNums`). Checks used: every topic and level generates rows with
+  exactly one right answer; a bot that always answers right gets the bonus every round; random guessing is caught
+  within seconds. Rerun those after changing topics or numbers.
 
 ## Adding a new game
 
