@@ -34,6 +34,7 @@ canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:
 #hud[hidden]{display:none}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(14,40,20,.72);border-radius:999px;padding:6px 14px;font:22px/1.2 'Lilita One',Nunito,sans-serif}
 .pill svg{width:20px;height:20px}
+#hLife{gap:3px;padding:7px 12px}#hLife svg{width:22px;height:22px}.ht path{fill:#ff5d6c;transition:fill .2s}.ht.lost path{fill:rgba(255,255,255,.22)}
 .sp{flex:1}
 button,.chip{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:0;border-radius:999px;text-decoration:none}
 .ib{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;background:rgba(14,40,20,.72);padding:0}
@@ -42,7 +43,7 @@ button,.chip{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation
 button:focus-visible,.chip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 </style>
 <div id="hud" hidden>
-  <div class="pill" id="hDist">0 m</div>
+  <div class="pill" id="hLife" role="img" aria-label="3 hearts left"><svg class="ht" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><svg class="ht" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg><svg class="ht" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg></div>
   <div class="pill" id="hLvP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffc93c"/></svg><span id="hLv">0</span></div>
   <span class="sp"></span>
   <button class="ib" id="bSnd" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff8e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff8e6"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
@@ -196,7 +197,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const G = {state: 'title', time: 0, el: 0, speed: 6, dist: 0, scroll: 0, pts: 0,
   plan: [], ri: 0, topics: ['times'], cur: null, perfect: 0,
   lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0, shake: 0,
-  lionNear: 0, lionZ: ZG - 2.2, hop: 0, ct: 0, ph: 0, objs: [], since: 0, gap: 24, sceneAcc: 0};
+  lionNear: 0, strikes: 0, heal: 0, lionZ: ZG - 2.2, hop: 0, ct: 0, ph: 0, objs: [], since: 0, gap: 24, sceneAcc: 0};
 
 // ── Sound: Web Audio synth effects and an original jungle music loop, no audio files. Music and sound effects have
 // their own switches (S.music, S.sfx) and share one compressor.
@@ -239,7 +240,7 @@ const sfx = (() => {
     [77, 0, 76, 0, 74, 0, 72, 0, 74, 0, 76, 0, 72, 0, 69, 0], [71, 0, 74, 0, 79, 0, 77, 0, 76, 0, 74, 0, 71, 0, 0, 0]];
   const playStep = (i, t) => {
     if (!S.music) return;
-    const bar = i >> 4, s = i & 15, hot = G.lionNear > 0, m = MEL[bar][s];
+    const bar = i >> 4, s = i & 15, hot = G.strikes > 0, m = MEL[bar][s];
     if (m) { tone(NOTE(m), NOTE(m), .28, 'triangle', .16, 0, mus, t); tone(NOTE(m + 12), NOTE(m + 12), .12, 'sine', .05, 0, mus, t); }
     if (s === 0 || s === 3 || s === 8 || s === 11) { const r = NOTE(ROOT[bar] + (s % 8 === 3 ? 12 : 0)); tone(r, r, .3, 'triangle', .22, 0, mus, t); }
     if (s % 8 === 0 || (hot && s % 4 === 0)) tone(130, 45, .14, 'sine', .35, 0, mus, t);
@@ -422,7 +423,7 @@ function answerRow(row){
     stumble({type: 'answer'});                                    // a wrong answer is a bump: the lion closes in
   }
   if (rd.answered === PER) {
-    if (rd.right === PER) { G.pts += BONUS; G.perfect++; sfx.perfect(); toast(`Perfect round! +${BONUS} bonus`, 'ok'); burst(0, 7, ZH, '#ffd23f', 16); }
+    if (rd.right === PER) { G.pts += BONUS; G.perfect++; sfx.perfect(); if (G.strikes) { G.strikes--; G.heal = HEAL; } toast(`Perfect round! +${BONUS} bonus`, 'ok'); burst(0, 7, ZH, '#ffd23f', 16); }
     else toast(`${rd.right} of ${PER} right`, rd.right >= 7 ? 'ok' : 'info');
   }
 }
@@ -449,7 +450,7 @@ function start(){
   sfx.wake();
   G.objs = G.objs.filter(o => !(o.k in RUN_OBJS));
   Object.assign(G, {state: 'run', el: 0, dist: 0, pts: 0, lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0,
-    lionNear: 2.2, ct: 0, hop: 0, since: 0, gap: 24, speed: 9, plan: [], ri: 0, cur: null, perfect: 0,
+    lionNear: 2.2, strikes: 0, heal: 0, ct: 0, hop: 0, since: 0, gap: 24, speed: 9, plan: [], ri: 0, cur: null, perfect: 0,
     topics: TOPICS.map(t => t.id).filter(id => S.topics.includes(id))});
   let z = ZH + 20; rowMath(z);
   while (z + G.gap < ZFAR) { z += G.gap; rowMath(z); }
@@ -469,12 +470,14 @@ function hits(o, hy){
   if (o.type === 'branch') return hy + .3 > 3.7;
   return G.jy < .8;                                                          // log
 }
+const LIVES = 3, HEAL = 12;                                                // a heart comes back after HEAL s without a bump
 function stumble(o){
   if (G.inv > 0) return;
   o.hit = true; G.inv = 1.1; G.shake = reduce ? 0 : .35; if (o.type !== 'answer') sfx.bonk();
   burst(o.type === 'log' ? 0 : G.hx, o.type === 'log' ? .4 : G.hy + G.jy, hitZ(o), '#c8a46a', 8);
-  if (G.lionNear > 0) { G.state = 'caught'; G.ct = 0; sfx.roar(); }       // second slip while the lion is close
-  else { G.lionNear = 7; sfx.growl(); }                                     // first slip: the lion catches up for 7 s
+  G.strikes++; G.heal = HEAL;                                               // each bump costs a heart and brings the lion a step closer
+  if (G.strikes >= LIVES) { G.state = 'caught'; G.ct = 0; sfx.roar(); }    // the third one and it catches you
+  else sfx.growl();
 }
 const HITS = {ob: 1, leaf: 1, num: 1, banner: 1};
 function collide(){
@@ -495,7 +498,7 @@ function over(){
   const m = Math.floor(G.dist), key = G.topics.join('+'), nb = G.pts > (S.bests[key] || 0);
   if (nb) { S.bests[key] = G.pts; save(); }
   $('#oDist').textContent = m; $('#oLv').textContent = G.pts;
-  $('#oBest').textContent = nb ? 'New best!' : `Best: ${S.bests[key]} points`;
+  $('#oBest').textContent = nb ? 'New best!' : `Best: ${S.bests[key] || 0} points`;
   show('#over');
 }
 function pause(){ if (G.state === 'run') { G.state = 'paused'; sfx.musicOff(); show('#pause'); } }
@@ -541,8 +544,9 @@ function update(dt){
   if (G.inv > 0) G.inv -= dt;
   if (G.shake > 0) G.shake -= dt;
 
-  if (G.state === 'run' && G.lionNear > 0) G.lionNear -= dt;
-  const lt = G.state === 'title' ? ZG - 2.2 : G.state === 'run' ? (G.lionNear > 0 ? ZG - 1.8 : .3) : ZG - .7;
+  if (G.state === 'run' && G.lionNear > 0) G.lionNear -= dt;                // the start-of-run chase
+  if (G.state === 'run' && G.strikes > 0 && (G.heal -= dt) <= 0) { G.strikes--; G.heal = HEAL; }
+  const lt = G.state === 'title' ? ZG - 2.2 : G.state !== 'run' ? ZG - .7 : G.strikes >= 2 ? ZG - 1.8 : G.strikes === 1 ? ZG - 2.6 : G.lionNear > 0 ? ZG - 1.8 : .3;
   G.lionZ += (lt - G.lionZ) * Math.min(1, dt * (G.state === 'caught' ? 6 : 2.2));
   if (G.state === 'caught') { G.ct += dt; G.hop = Math.sin(Math.min(1, G.ct / .5) * Math.PI) * 1.2; if (G.ct > 1.1) over(); }
   if (G.state === 'run') collide();
@@ -780,7 +784,7 @@ function txt(o){
 }
 function fore(){
   const k = Math.min(W, H);
-  if (G.state === 'run' && G.lionNear > 0) {
+  if (G.state === 'run' && G.strikes >= 2) {
     const g = ctx.createLinearGradient(0, H * .7, 0, H);
     g.addColorStop(0, 'rgba(220,50,20,0)'); g.addColorStop(1, `rgba(220,50,20,${.18 + .1 * Math.sin(G.time * 8)})`);
     ctx.fillStyle = g; ctx.fillRect(0, H * .7, W, H * .3);
@@ -802,8 +806,9 @@ function draw(){
 
 let hd = -1, hl = -1;
 function hud(){
-  const d = Math.floor(G.dist), n = G.pts;
-  if (d !== hd) { hd = d; $('#hDist').textContent = d + ' m'; }
+  const n = G.pts;
+  const left = LIVES - Math.min(LIVES, G.strikes);
+  if (left !== hd) { hd = left; document.querySelectorAll('#hLife .ht').forEach((h, i) => h.classList.toggle('lost', i >= left)); $('#hLife').setAttribute('aria-label', `${left} heart${left === 1 ? '' : 's'} left`); }
   if (n !== hl) { hl = n; $('#hLv').textContent = n; }
   ruleUI();
 }

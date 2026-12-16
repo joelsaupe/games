@@ -2,7 +2,7 @@
 // Bump the version on every change you ship, or installed copies keep the old files.
 // It only deletes this game's own caches, so the other games on the site keep theirs.
 const SLUG = 'neck-and-neck';
-const V = SLUG + '-v1';
+const V = SLUG + '-v2';
 const MINE = new RegExp('^' + SLUG + '-v\\d+$');
 const CORE = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];

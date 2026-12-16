@@ -234,10 +234,12 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   one is right. The pill at the top (`ruleUI()`) shows the round's rule or the next row's question, with progress.
 - Right: +10. All 10 right: +50 (`BONUS`). Leaves in the gaps between rows: +1. Wrong or missed: the right fruit turns
   green, the answer shows at the bottom of the screen (kept low so it never covers the next row), and it counts as a
-  bump. A bump brings the lion close for 7 s (`G.lionNear`); a second one while it's close ends the run. Obstacles
-  start in round 2. Best points are kept per topic mix (`S.bests`).
-- Sound: Web Audio effects plus an original four-bar marimba loop at 112 bpm (`playStep()` in `sfx`; busier while the
-  lion is close). Music (`S.music`) and sound effects (`S.sfx`) have their own switches; the HUD speaker flips both.
+  bump. Three hearts (`LIVES`, shown in the HUD): every bump, from a wrong answer or an obstacle, costs one
+  (`G.strikes`) and the lion steps closer; the third one ends the run. A heart comes back after `HEAL` (12) seconds
+  without a bump, and a perfect round gives one back too. Obstacles start in round 2. Best points are kept per topic
+  mix (`S.bests`).
+- Sound: Web Audio effects plus an original four-bar marimba loop at 112 bpm (`playStep()` in `sfx`; busier while a
+  heart is missing). Music (`S.music`) and sound effects (`S.sfx`) have their own switches; the HUD speaker flips both.
 - Storage key `neck-and-neck`, caches `neck-and-neck-v*`. `window.NN` exposes test hooks (`start`, `act`, `update`,
   `step`, `ob`, `hitZ`, `TOPICS`, `topicRound`, `rowNums`). Checks used: every topic and level generates rows with
   exactly one right answer; a bot that always answers right gets the bonus every round; random guessing is caught
