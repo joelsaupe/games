@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Neck &amp; Neck</title>
-<meta name="claude:search" content="Neck and Neck is an endless runner game like Subway Surfers, seen from high behind. A cartoon giraffe flees a lion down a jungle path; its body stays in the middle lane while you swipe to swing its long neck between three lanes, duck under branches and jump over logs. Classic mode collects leaves; Math mode runs rounds of ten with a rule like multiples of 3 or prime numbers, and you steer the neck to the number fruit that fits, a kids number sense and times tables game.">
+<meta name="claude:search" content="Neck and Neck is an endless runner game like Subway Surfers, seen from high behind. A cartoon giraffe flees a lion down a jungle path; its body stays in the middle lane while you swipe to swing its long neck between three lanes, duck under branches and jump over logs. You pick what to practice (times tables, division, multiples, factors and primes, adding and subtracting, fractions) and the giraffe's head grabs the number fruit with the right answer, in rounds of ten with a bonus for a perfect round. A kids math practice game with jungle music.">
 <meta name="theme-color" content="#1f4d2b">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -43,7 +43,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 <div id="hud" hidden>
   <div class="pill" id="hDist">0 m</div>
-  <div class="pill" id="hLvP"><svg class="ileaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 11 10 4 20 4c0 10-7 16-16 16z" fill="#7ed957"/><path d="M5 19L15 9" stroke="#2f6b22" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="istar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffc93c"/></svg><span id="hLv">0</span></div>
+  <div class="pill" id="hLvP"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffc93c"/></svg><span id="hLv">0</span></div>
   <span class="sp"></span>
   <button class="ib" id="bSnd" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff8e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff8e6"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
   <button class="ib" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff8e6"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
@@ -85,47 +85,59 @@ h2{font-size:32px}
 }
 </style>
 <style>
-.pill .istar,.pill.pts .ileaf{display:none}.pill.pts .istar{display:inline}
 #rule{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 56px);display:flex;align-items:baseline;gap:10px;
   padding:6px 16px;border-radius:16px;background:rgba(14,40,20,.86);pointer-events:none;white-space:nowrap}
 #rule[hidden]{display:none}
 #rT{font:24px/1.1 'Lilita One',Nunito,sans-serif;font-weight:400;color:var(--sun)}
 #rN{font:18px/1 'Lilita One',Nunito,sans-serif;opacity:.9}#rN.perfect{color:#b6ff8a;opacity:1}
 @media (min-aspect-ratio:1/1){#rule{top:max(14px,env(safe-area-inset-top));padding:5px 12px}#rT{font-size:20px}#rN{font-size:16px}}
-#toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:min(86vw,420px);padding:10px 18px;border-radius:16px;
-  font:20px/1.2 'Lilita One',Nunito,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3);color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 6%);transform:translateX(-50%);width:max-content;max-width:min(86vw,420px);
+  padding:9px 16px;border-radius:16px;font:19px/1.2 'Lilita One',Nunito,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3);color:#fff}
 #toast.ok{background:#2f8f3a}#toast.no{background:#c8412f}#toast.info{background:#1f4d6b}
 #toast[hidden]{display:none}
-.seg{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px;margin:0 auto 8px;width:max-content}
-.seg button{min-height:40px;padding:6px 20px;font:18px/1 'Lilita One',Nunito,sans-serif;background:transparent}
-.seg button[aria-checked=true]{background:var(--sun);color:#3a220f}
-.mdesc{font-size:14px;margin:0 0 12px;opacity:.9;min-height:2.8em}
-@media (max-height:520px) and (min-width:560px){.lede,.kb{display:none!important}.mdesc{min-height:0;margin-bottom:8px}
-  .card h1{font-size:36px}.how li{padding:5px 8px}.seg{margin-bottom:6px}.seg button{min-height:36px;padding:4px 16px}.go{min-height:46px;padding:10px 34px}}
+.how{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:12px}
+.how li{flex-direction:column;align-items:center;gap:0;padding:6px 4px;text-align:center;font-size:14px}
+.how b{width:auto;font-size:20px}
+.pl{font-size:14px;font-weight:800;margin:0 0 8px;opacity:.9}
+.pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.pk button{min-height:44px;border-radius:12px;padding:6px 8px;background:rgba(255,255,255,.1);font:16px/1.15 'Lilita One',Nunito,sans-serif;color:var(--ink)}
+.pk button[aria-pressed=true]{background:var(--sun);color:#3a220f}
+.pk button[aria-pressed=true]::before{content:'✓ '}
+@media (max-height:520px) and (min-width:560px){
+  .card{width:min(100%,680px)}.lede,.kb,.pl{display:none!important}.card h1{font-size:36px}
+  .how{display:flex;justify-content:center;gap:16px;margin-bottom:8px}.how li{flex-direction:row;gap:6px;background:none;padding:0}.how b{font-size:16px}
+  .pk{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.go{min-height:46px;padding:10px 34px}}
 </style>
 <div id="rule" hidden><b id="rT"></b><span id="rN"></span></div>
 <div id="toast" hidden></div>
 <div class="ov" id="menu">
   <div class="card">
     <h1>Neck &amp; Neck</h1>
-    <p class="lede">A lion is on your tail! Your legs stay on the path, so your long neck does the dodging.</p>
+    <p class="lede">A lion is on your tail! Swing your long neck to the right answer, and dodge the jungle.</p>
     <ul class="how">
-      <li><b>Swipe ← →</b><span>swing your neck</span></li>
-      <li><b>Swipe ↓</b><span>duck under branches</span></li>
-      <li><b>Swipe ↑</b><span>jump over logs</span></li>
+      <li><b>← →</b><span>swing your neck</span></li>
+      <li><b>↓</b><span>duck</span></li>
+      <li><b>↑</b><span>jump</span></li>
     </ul>
-    <div class="seg" role="radiogroup" aria-label="Mode"><button role="radio" id="mClassic" aria-checked="true">Classic</button><button role="radio" id="mMath" aria-checked="false">Math</button></div>
-    <p class="mdesc" id="mDesc"></p>
+    <p class="pl">What do you want to practice?</p>
+    <div class="pk" id="pick" role="group" aria-label="What to practice">
+      <button data-t="times" aria-pressed="true">Times tables</button>
+      <button data-t="divide" aria-pressed="false">Division</button>
+      <button data-t="multiples" aria-pressed="false">Multiples</button>
+      <button data-t="factors" aria-pressed="false">Factors &amp; primes</button>
+      <button data-t="plus" aria-pressed="false">Adding &amp; subtracting</button>
+      <button data-t="fractions" aria-pressed="false">Fractions</button>
+    </div>
     <button class="go" id="bPlay">Run!</button>
     <p class="small" id="tBest"></p>
     <p class="kb">On a keyboard: arrow keys or WASD, P to pause</p>
-    <div class="row"><button class="chip" id="bSnd2">Sound: on</button><a class="chip more" href="../" hidden>More games</a></div>
+    <div class="row"><button class="chip" id="bMus">Music: on</button><button class="chip" id="bSnd2">Sounds: on</button><a class="chip more" href="../" hidden>More games</a></div>
   </div>
 </div>
 <div class="ov" id="over" hidden>
   <div class="card">
     <h2>The lion caught you!</h2>
-    <div class="stats"><div><b id="oDist">0</b><span>meters</span></div><div><b id="oLv">0</b><span id="oLvL">leaves</span></div></div>
+    <div class="stats"><div><b id="oDist">0</b><span>meters</span></div><div><b id="oLv">0</b><span id="oLvL">points</span></div></div>
     <p class="best" id="oBest"></p>
     <button class="go" id="bAgain">Run again</button>
     <div class="row"><button class="chip" id="bHome">Menu</button><a class="chip more" href="../" hidden>More games</a></div>
@@ -176,42 +188,82 @@ const hitZ = o => o.k !== 'ob' ? ZH : o.type === 'log' ? ZG + .55 : o.type === '
 
 // Storage: prefixed with the slug, because every game shares one website.
 const KEY = 'neck-and-neck';
-const S = {best: 0, bestM: 0, mute: false, mode: 'classic'};
+const S = {music: true, sfx: true, topics: ['times'], bests: {}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+if (S.mute) { S.music = S.sfx = false; } delete S.mute; delete S.mode; delete S.best; delete S.bestM;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-const G = {state: 'title', mode: 'classic', time: 0, el: 0, speed: 6, dist: 0, scroll: 0, leaves: 0, pts: 0,
-  plan: [], ri: 0, rd: null, perfect: 0,
+const G = {state: 'title', time: 0, el: 0, speed: 6, dist: 0, scroll: 0, pts: 0,
+  plan: [], ri: 0, topics: ['times'], cur: null, perfect: 0,
   lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0, shake: 0,
   lionNear: 0, lionZ: ZG - 2.2, hop: 0, ct: 0, ph: 0, objs: [], since: 0, gap: 24, sceneAcc: 0};
 
-// ── Sound: small Web Audio synth effects, no files.
+// ── Sound: Web Audio synth effects and an original jungle music loop, no audio files. Music and sound effects have
+// their own switches (S.music, S.sfx) and share one compressor.
 const sfx = (() => {
-  let ac = null, out = null;
+  let ac = null, mus = null, fx = null, noise = null, timer = 0, step = 0, nextT = 0, playing = false;
   const wake = () => {
     try {
-      if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = .9; out.connect(ac.destination); }
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        const comp = ac.createDynamicsCompressor(); comp.connect(ac.destination);
+        mus = ac.createGain(); mus.gain.value = S.music ? .5 : 0; mus.connect(comp);
+        fx = ac.createGain(); fx.gain.value = S.sfx ? .9 : 0; fx.connect(comp);
+        noise = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate);
+        const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
+      }
       if (ac.state !== 'running') ac.resume();
     } catch (e) { ac = null; }
   };
-  const tone = (f0, f1, dur, type, vol, delay = 0) => {
-    if (!ac || S.mute) return;
-    const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  const levels = () => { if (!ac) return; mus.gain.setTargetAtTime(S.music ? .5 : 0, ac.currentTime, .05); fx.gain.setTargetAtTime(S.sfx ? .9 : 0, ac.currentTime, .02); };
+  const tone = (f0, f1, dur, type, vol, delay = 0, out = fx, at = null) => {
+    if (!ac) return;
+    const t = at !== null ? at : ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
     let node = o;
     if (type === 'sawtooth') { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; o.connect(lp); node = lp; }
     node.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05);
   };
-  return {wake,
-    munch: () => { tone(520, 780, .08, 'triangle', .12); tone(780, 1100, .09, 'triangle', .1, .07); },
-    bonk: () => tone(200, 60, .25, 'square', .1),
-    hop: () => tone(260, 620, .16, 'sine', .1),
-    duck: () => tone(500, 220, .12, 'sine', .07),
-    growl: () => tone(130, 80, .5, 'sawtooth', .22),
-    roar: () => { tone(170, 70, .8, 'sawtooth', .3); tone(110, 55, .9, 'sawtooth', .22, .05); },
-    gate: () => { tone(523, 523, .12, 'triangle', .12); tone(659, 659, .12, 'triangle', .12, .1); tone(784, 1046, .3, 'triangle', .12, .2); },
-    fizz: () => tone(220, 140, .2, 'square', .06)};
+  const hiss = (dur, freq, vol, t, out = fx) => {
+    if (!ac) return;
+    const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.2;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(bp); bp.connect(g); g.connect(out); s.start(t, R() * .3); s.stop(t + dur + .02);
+  };
+  // Music: 112 bpm, four bars (C, Am, F, G) of marimba over bass, kick, shaker and bongos. It gets busier while the
+  // lion is close.
+  const NOTE = m => 440 * Math.pow(2, (m - 69) / 12), SPB = 60 / 112 / 4, ROOT = [48, 45, 41, 43];
+  const MEL = [[72, 0, 76, 0, 79, 0, 76, 0, 81, 0, 79, 0, 76, 0, 74, 0], [72, 0, 0, 76, 0, 74, 72, 0, 69, 0, 72, 0, 74, 0, 0, 0],
+    [77, 0, 76, 0, 74, 0, 72, 0, 74, 0, 76, 0, 72, 0, 69, 0], [71, 0, 74, 0, 79, 0, 77, 0, 76, 0, 74, 0, 71, 0, 0, 0]];
+  const playStep = (i, t) => {
+    if (!S.music) return;
+    const bar = i >> 4, s = i & 15, hot = G.lionNear > 0, m = MEL[bar][s];
+    if (m) { tone(NOTE(m), NOTE(m), .28, 'triangle', .16, 0, mus, t); tone(NOTE(m + 12), NOTE(m + 12), .12, 'sine', .05, 0, mus, t); }
+    if (s === 0 || s === 3 || s === 8 || s === 11) { const r = NOTE(ROOT[bar] + (s % 8 === 3 ? 12 : 0)); tone(r, r, .3, 'triangle', .22, 0, mus, t); }
+    if (s % 8 === 0 || (hot && s % 4 === 0)) tone(130, 45, .14, 'sine', .35, 0, mus, t);
+    if (s % 4 === 2 || (hot && s % 2 === 1)) hiss(.05, 7000, .06, t, mus);
+    if (s === 6 || s === 14) tone(330, 260, .09, 'sine', .14, 0, mus, t);
+    if (s === 7 || (hot && s === 15)) tone(440, 360, .08, 'sine', .12, 0, mus, t);
+  };
+  const sched = () => { if (!ac || !playing) return; while (nextT < ac.currentTime + .15) { playStep(step, nextT); step = (step + 1) % 64; nextT += SPB; } };
+  const musicOn = () => { wake(); if (!ac || playing) return; playing = true; step = 0; nextT = ac.currentTime + .1; sched(); timer = setInterval(sched, 30); };
+  const musicOff = () => { playing = false; clearInterval(timer); };
+  const fxOnly = fn => (...a) => { if (ac && S.sfx) fn(...a); };
+  return {wake, levels, musicOn, musicOff,
+    right: fxOnly(() => { tone(660, 660, .09, 'triangle', .16); tone(880, 880, .09, 'triangle', .14, .07); tone(1320, 1320, .16, 'triangle', .1, .14); }),
+    wrong: fxOnly(() => { tone(330, 300, .14, 'triangle', .14); tone(262, 200, .26, 'triangle', .14, .12); }),
+    leaf: fxOnly(() => tone(900, 1300, .07, 'sine', .08)),
+    swing: fxOnly(() => hiss(.12, 1800, .07, ac.currentTime)),
+    bonk: fxOnly(() => tone(200, 60, .25, 'square', .1)),
+    hop: fxOnly(() => tone(260, 620, .16, 'sine', .1)),
+    duck: fxOnly(() => tone(500, 220, .12, 'sine', .07)),
+    growl: fxOnly(() => tone(130, 80, .5, 'sawtooth', .22)),
+    roar: fxOnly(() => { tone(170, 70, .8, 'sawtooth', .3); tone(110, 55, .9, 'sawtooth', .22, .05); }),
+    round: fxOnly(() => { tone(523, 523, .12, 'triangle', .12); tone(784, 784, .2, 'triangle', .12, .1); }),
+    perfect: fxOnly(() => [523, 659, 784, 1046].forEach((f, i) => tone(f, f, i === 3 ? .4 : .13, 'triangle', .14, i * .1))),
+    lose: fxOnly(() => [392, 349, 311, 262].forEach((f, i) => tone(f, i === 3 ? f * .9 : f, i === 3 ? .5 : .18, 'triangle', .13, .5 + i * .16)))};
 })();
 
 // ── Jungle scenery on both sides of the path (kept clear of the neck lanes).
@@ -238,123 +290,156 @@ function ob(type, z, lane){
   if (type === 'trunk') o.blobs = [[0, 0, 1.6], [-1, .4, 1.1], [1, .3, 1.2], [0, 1, 1.2]].map(b => [...b, pick(GREENS)]);
   G.objs.push(o); return o;
 }
-function row(z){
-  const d = Math.min(1, G.el / 120);
-  const opts = [['v1', 3], ['t1', 2.5], ['log', 2], ['br', 1.6], ['v2', d > .1 ? 2 : 0], ['t2', d > .2 ? 1.2 : 0],
-    ['tv', d > .3 ? 1.5 : 0], ['lv', d > .45 ? 1.2 : 0], ['bt', d > .55 ? 1 : 0]];
-  let r = R() * opts.reduce((a, o) => a + o[1], 0), type = 'v1';
-  for (const [k, w] of opts) if ((r -= w) < 0) { type = k; break; }
-  const side = () => R() < .5 ? 0 : 2;
-  if (type === 'v1') ob('vines', z, R() * 3 | 0);
-  else if (type === 'v2') { const open = R() * 3 | 0; for (let l = 0; l < 3; l++) if (l !== open) ob('vines', z, l); }
-  else if (type === 't1') ob('trunk', z, side());
-  else if (type === 't2') { ob('trunk', z, 0); ob('trunk', z, 2); }
-  else if (type === 'tv') { ob('trunk', z, side()); ob('vines', z, 1); }
-  else if (type === 'log') ob('log', z, 1);
-  else if (type === 'lv') { ob('log', z, 1); ob('vines', z, 1); }
-  else if (type === 'br') ob('branch', z, 1);
-  else { ob('branch', z, 1); ob('trunk', z, side()); }
-  G.gap = lerp(24, 18, d) + R() * 5;
-  if (R() < .8) {
-    const l = R() * 3 | 0, n = 4 + (R() * 3 | 0);
-    for (let i = 0; i < n; i++) { const lz = z + 5 + i * 2.2; if (lz < z + G.gap - 4) G.objs.push({k: 'leaf', z: lz, lane: l, chk: false}); }
-  }
-}
 function burst(x, y, z, c, n){
   for (let i = 0; i < n; i++) G.objs.push({k: 'pt', x, y, z, vx: (R() - .5) * 3, vy: 1 + R() * 3, life: .6, max: .6, c, r: .07 + R() * .06});
 }
 
-// ── Math mode: rounds of 10. Each round has one rule ("Multiples of 3"), shown on an arch over the path and at the top
-// of the screen. Every row has three number fruit and exactly one fits; swing the neck to it for 10 points. All 10 right
-// earns a perfect-round bonus. Rounds get harder as you go (ROUNDS). Wrong answers cost points and the bonus, never the
-// run: only the jungle obstacles bring the lion.
+// ── What to practice. The run is cut into rounds of 10 (PER). Rounds take turns between the picked topics (S.topics)
+// and each topic's rounds get harder as the run goes on (TOPICS, easiest first). A round is a rule ("Multiples of 7":
+// pick the number that fits) or questions ("7 × 8": pick the answer). Every row has three number fruit and exactly one
+// is right: +10, and all 10 right in a round adds a BONUS. A wrong or missed answer counts as a bump, so the lion
+// closes in. Leaves in the gaps between rows are +1 each.
+const PER = 10, BONUS = 50;
+const ri = (a, b) => a + (R() * (b - a + 1) | 0);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const prime = v => { if (v < 2) return false; for (let i = 2; i * i <= v; i++) if (v % i === 0) return false; return true; };
 const square = v => Number.isInteger(Math.sqrt(v));
-const mult = n => ({title: `Multiples of ${n}`, one: `a multiple of ${n}`, test: v => v % n === 0});
-const divi = n => ({title: `Divisible by ${n}`, one: `divisible by ${n}`, test: v => v % n === 0});
-const fact = n => ({title: `Factors of ${n}`, one: `a factor of ${n}`, test: v => n % v === 0});
-const ROUNDS = [
-  {title: 'Even numbers', one: 'even', test: v => v % 2 === 0, lo: 2, hi: 30},
-  {...mult(5), lo: 5, hi: 60}, {...mult(3), lo: 3, hi: 45}, {...mult(4), lo: 4, hi: 60}, {...mult(6), lo: 6, hi: 72},
-  {title: 'Prime numbers', one: 'prime', test: prime, lo: 2, hi: 50},
-  {...mult(7), lo: 7, hi: 84}, {...mult(8), lo: 8, hi: 96},
-  {...mult(9), lo: 9, hi: 108}, {title: 'Square numbers', one: 'a square number', test: square, lo: 1, hi: 144},
-  {...divi(12), lo: 12, hi: 144}, {...fact(36), lo: 1, hi: 36}, {...divi(11), lo: 11, hi: 132}, {...fact(48), lo: 1, hi: 48},
-  {title: 'Prime numbers', one: 'prime', test: prime, lo: 50, hi: 100}, {...divi(15), lo: 15, hi: 180}];
-const PER = 10, BONUS = 50;
-function roundDef(i){                                     // past the list, its harder half repeats with bigger numbers
-  if (i < ROUNDS.length) return ROUNDS[i];
-  const k = Math.floor((i - ROUNDS.length) / 8) + 1, r = ROUNDS[8 + (i - ROUNDS.length) % 8];
-  return /^Factors/.test(r.title) ? r : {...r, hi: Math.round(r.hi * (1 + .5 * k))};
+function wrongTwo(good, cands){                                   // two different wrong answers from likely mistakes
+  const c = [...new Set(cands)].filter(v => v !== good && (typeof v !== 'number' || v > 0));
+  for (let k = 3; c.length < 2; k++) if (!c.includes(good + k)) c.push(good + k);
+  return shuffle(c).slice(0, 2);
 }
-function rowNums(r, used){                                // one number that fits, two tricky ones that don't
+function rowNums(test, lo, hi, used){                             // one number that fits the rule, two tricky ones that don't
   const fits = [], misses = [];
-  for (let v = r.lo; v <= r.hi; v++) (r.test(v) ? fits : misses).push(v);
+  for (let v = lo; v <= hi; v++) (test(v) ? fits : misses).push(v);
   const fresh = fits.filter(v => !used.has(v)), good = pick(fresh.length ? fresh : fits);
-  const near = misses.filter(v => r.test === prime ? v % 2 === 1 : fits.some(f => Math.abs(f - v) <= 2));
-  const pool = near.length >= 4 ? near : misses;
-  const w1 = pick(pool); let w2 = pick(pool);
-  for (let t = 0; w2 === w1 && t < 30; t++) w2 = pick(pool);
-  const vals = [good, w1, w2];
-  for (let i = 2; i > 0; i--) { const j = R() * (i + 1) | 0; [vals[i], vals[j]] = [vals[j], vals[i]]; }
+  const near = misses.filter(v => test === prime ? v % 2 === 1 : fits.some(f => Math.abs(f - v) <= 2));
   used.add(good);
-  return vals;
+  return shuffle([good, ...wrongTwo(good, near.length >= 4 ? near : misses)]);
+}
+const rule = (title, one, test, lo, hi) => ({title, make(used){
+  const vals = rowNums(test, lo, hi, used), good = vals.find(test);
+  return {prompt: title, q: false, vals, good, why: `${good} is ${one}`};
+}});
+const ask = (title, gen) => ({title, make(used){
+  let x = gen(); for (let t = 0; t < 15 && used.has(x.prompt); t++) x = gen();
+  used.add(x.prompt);
+  return {prompt: x.prompt, q: true, vals: shuffle([x.good, ...wrongTwo(x.good, x.near)]), good: x.good, why: `${x.prompt} = ${x.good}`};
+}});
+const times = n => () => { const a = n || ri(2, 12), b = ri(n ? 1 : 2, 12), p = a * b;
+  return {prompt: R() < .5 ? `${a} × ${b}` : `${b} × ${a}`, good: p, near: [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, p + 1, p - 1, p + 10, p - 10]}; };
+const share = n => () => { const a = n || ri(2, 12), b = ri(1, 12);
+  return {prompt: `${a * b} ÷ ${a}`, good: b, near: [b + 1, b - 1, b + 2, b - 2, a !== b ? a : b + 3]}; };
+const plus = (lo, hi, carry) => () => {
+  let a = lo, b = lo;
+  for (let t = 0; t < 80; t++) { a = ri(lo, hi); b = ri(lo, hi); if ((a % 10 + b % 10 >= 10) === carry) break; }
+  const s = a + b;
+  return {prompt: `${a} + ${b}`, good: s, near: lo >= 100 ? [s + 100, s - 100, s + 10, s - 10, s + 1, s - 1] : [s + 10, s - 10, s + 1, s - 1, s + 2]};
+};
+const minus = (lo, hi, borrow) => () => {
+  let a = hi, b = lo;
+  for (let t = 0; t < 80; t++) { a = ri(lo + 10, hi); b = ri(lo, a - 1); if ((a % 10 < b % 10) === borrow) break; }
+  const d = a - b;
+  return {prompt: `${a} − ${b}`, good: d, near: lo >= 100 ? [d + 100, d - 100, d + 10, d - 10, d + 1, d - 1] : [d + 10, d - 10, d + 1, d - 1, d + 2]};
+};
+const FR = {'1/2': '½', '1/3': '⅓', '1/4': '¼', '2/3': '⅔', '3/4': '¾'};
+const partOf = (n, d) => () => { const k = ri(2, 12), whole = d * k, ans = n * k;
+  return {prompt: `${FR[n + '/' + d]} of ${whole}`, good: ans, near: [ans + 1, ans - 1, ans + 2, n > 1 ? k : ans * 2, whole - ans]}; };
+const fracEq = (n, d) => { const sym = FR[n + '/' + d]; return {title: `Same as ${sym}`, make(used){
+  let k = ri(2, 6); for (let t = 0; t < 10 && used.has(k); t++) k = ri(2, 6);
+  used.add(k);
+  const gn = n * k, gd = d * k, good = `${gn}/${gd}`;
+  const cands = [[gn + 1, gd], [gn - 1, gd], [gn, gd + 1], [gn, gd - 1], [gn + 1, gd + 1], [gn + 2, gd], [gn, gd + 2]]
+    .filter(([a, b]) => a > 0 && b > a && a * d !== n * b).map(([a, b]) => `${a}/${b}`);
+  return {prompt: `Same as ${sym}`, q: false, vals: shuffle([good, ...wrongTwo(good, cands)]), good, why: `${good} is the same as ${sym}`};
+}}; };
+const fracBig = {title: 'Bigger than ½', make(used){
+  let d = 5, n = 3, good = '3/5';
+  for (let t = 0; t < 15; t++) { d = ri(3, 12); n = ri(Math.floor(d / 2) + 1, d - 1); good = `${n}/${d}`; if (!used.has(good)) break; }
+  used.add(good);
+  const small = [];
+  for (let e = 3; e <= 12; e++) for (let m = Math.max(1, Math.floor(e / 2) - 1); m <= Math.floor(e / 2); m++) small.push(`${m}/${e}`);
+  return {prompt: 'Bigger than ½', q: false, vals: shuffle([good, ...wrongTwo(good, small)]), good, why: `${good} is bigger than ½`};
+}};
+const factorsOf = n => rule(`Factors of ${n}`, `a factor of ${n}`, v => n % v === 0, 1, n);
+const primes = (lo, hi) => rule('Prime numbers', 'prime', prime, lo, hi);
+const squares = hi => rule('Square numbers', 'a square number', square, 1, hi);
+const TABLES = [2, 5, 10, 3, 4, 6, 7, 8, 9, 11, 12];
+const TOPICS = [
+  {id: 'times', name: 'Times tables', rounds: [...TABLES.map(n => ask(`${n} times table`, times(n))), ask('Mixed times tables', times(0))]},
+  {id: 'divide', name: 'Division', rounds: [...TABLES.map(n => ask(`Dividing by ${n}`, share(n))), ask('Mixed division', share(0))]},
+  {id: 'multiples', name: 'Multiples', rounds: [rule('Even numbers', 'even', v => v % 2 === 0, 2, 30),
+    ...[5, 3, 4, 6, 7, 8, 9].map(n => rule(`Multiples of ${n}`, `a multiple of ${n}`, v => v % n === 0, n, n * 12)),
+    ...[11, 12, 15].map(n => rule(`Divisible by ${n}`, `divisible by ${n}`, v => v % n === 0, n, n * 12))]},
+  {id: 'factors', name: 'Factors & primes', rounds: [factorsOf(12), factorsOf(18), factorsOf(24), primes(2, 30), squares(100),
+    factorsOf(36), primes(2, 50), factorsOf(48), squares(144), factorsOf(60), primes(50, 100)]},
+  {id: 'plus', name: 'Adding & subtracting', rounds: [ask('Adding', plus(10, 49, false)), ask('Adding with carrying', plus(12, 69, true)),
+    ask('Subtracting', minus(10, 99, false)), ask('Subtracting with borrowing', minus(10, 99, true)),
+    ask('Adding big numbers', plus(100, 499, true)), ask('Subtracting big numbers', minus(100, 999, true))]},
+  {id: 'fractions', name: 'Fractions', rounds: [ask('Half of a number', partOf(1, 2)), fracEq(1, 2), ask('A quarter of a number', partOf(1, 4)),
+    fracBig, ask('A third of a number', partOf(1, 3)), fracEq(1, 3), fracEq(3, 4), ask('Two thirds of a number', partOf(2, 3)),
+    ask('Three quarters of a number', partOf(3, 4))]}];
+function topicRound(id, lvl){
+  const L = (TOPICS.find(t => t.id === id) || TOPICS[0]).rounds;
+  if (lvl < L.length) return L[lvl];
+  const h = Math.ceil(L.length / 2);
+  return L[L.length - h + (lvl - L.length) % h];                // past the end: the harder half again
 }
 function planRound(){
-  const i = G.ri++, rd = {i, r: roundDef(i), answered: 0, right: 0, used: new Set()};
+  const i = G.ri++, sel = G.topics, rd = {i, def: topicRound(sel[i % sel.length], Math.floor(i / sel.length)), answered: 0, right: 0, used: new Set()};
   G.plan.push({kind: 'banner', rd});
   for (let q = 0; q < PER; q++) { G.plan.push({kind: 'q', rd}); if (i > 0 && q < PER - 1 && R() < .35) G.plan.push({kind: 'obs'}); }
 }
 function rowMath(z){
   if (!G.plan.length) planRound();
   const it = G.plan.shift();
+  if (!G.plan.length) planRound();
+  const nx = G.plan[0].kind;
+  G.gap = nx === 'banner' ? 30 : it.kind === 'obs' || nx === 'obs' ? 13 : it.kind === 'banner' ? 18 : 20;
   if (it.kind === 'banner') G.objs.push({k: 'banner', z, rd: it.rd, chk: false});
   else if (it.kind === 'q') {
-    const row = {rd: it.rd, done: false, fruits: []};
-    rowNums(it.rd.r, it.rd.used).forEach((v, l) => { const o = {k: 'num', z, lane: l, v, fit: it.rd.r.test(v), row, chk: false}; row.fruits.push(o); G.objs.push(o); });
+    const x = it.rd.def.make(it.rd.used), row = {rd: it.rd, done: false, fruits: [], prompt: x.prompt, q: x.q, why: x.why};
+    x.vals.forEach((v, l) => { const o = {k: 'num', z, lane: l, v, fit: v === x.good, row, chk: false}; row.fruits.push(o); G.objs.push(o); });
+    if (G.gap >= 20 && R() < .7) { const l = R() * 3 | 0; for (let j = 0; j < 4; j++) G.objs.push({k: 'leaf', z: z + 4.5 + j * 2.2, lane: l, chk: false}); }
   } else {
     const t = pick(['v', 'v', 't', 'log', 'br']);
     if (t === 'v') ob('vines', z, R() * 3 | 0); else if (t === 't') ob('trunk', z, R() < .5 ? 0 : 2); else ob(t === 'log' ? 'log' : 'branch', z, 1);
   }
-  if (!G.plan.length) planRound();
-  const nx = G.plan[0].kind;
-  G.gap = nx === 'banner' ? 30 : it.kind === 'obs' || nx === 'obs' ? 13 : it.kind === 'banner' ? 18 : 20;
 }
 function floatText(x, text, c){ G.objs.push({k: 'txt', x, y: HEAD_UP + .7, z: ZH, text, c, life: .9, max: .9}); }
 let toastT = 0;
-function toast(msg, cls){ const t = $('#toast'); t.textContent = msg; t.className = cls; t.hidden = false; toastT = 2.2; }
+function toast(msg, cls){ const t = $('#toast'); t.textContent = msg; t.className = cls; t.hidden = false; toastT = 2; }
 function answerRow(row){
   const hy = G.hy + G.jy, rd = row.rd, good = row.fruits.find(f => f.fit), gx = (good.lane - 1) * LANE;
   let got = null;
   row.done = true;
   for (const f of row.fruits) { f.chk = true; if (Math.abs(G.hx - (f.lane - 1) * LANE) < .6 && Math.abs(hy - HEAD_UP) < .9) got = f; }
   rd.answered++;
-  if (got && got.fit) { rd.right++; G.pts += 10; got.gone = true; sfx.munch(); burst(gx, HEAD_UP, ZH + .3, '#7ed957', 8); floatText(gx, '+10', '#c8ff9e'); }
+  if (got && got.fit) { rd.right++; G.pts += 10; got.gone = true; sfx.right(); burst(gx, HEAD_UP, ZH + .3, '#7ed957', 8); floatText(gx, '+10', '#c8ff9e'); }
   else {
-    good.glow = true; sfx.fizz(); toast(`${good.v} is ${rd.r.one}`, 'no');
+    good.glow = true; sfx.wrong(); toast(row.why, 'no');
     if (got) { got.bad = true; floatText((got.lane - 1) * LANE, '✗', '#ffb3a8'); }
+    stumble({type: 'answer'});                                    // a wrong answer is a bump: the lion closes in
   }
   if (rd.answered === PER) {
-    if (rd.right === PER) { G.pts += BONUS; G.perfect++; sfx.gate(); toast(`Perfect round! +${BONUS} bonus`, 'ok'); burst(0, 7, ZH, '#ffd23f', 16); }
+    if (rd.right === PER) { G.pts += BONUS; G.perfect++; sfx.perfect(); toast(`Perfect round! +${BONUS} bonus`, 'ok'); burst(0, 7, ZH, '#ffd23f', 16); }
     else toast(`${rd.right} of ${PER} right`, rd.right >= 7 ? 'ok' : 'info');
   }
 }
-function curRound(){
-  let best = null;
-  for (const o of G.objs) if ((o.k === 'num' || o.k === 'banner') && !o.chk && (!best || o.z < best.z)) best = o;
-  return best ? best.rd || best.row.rd : null;
-}
 let ruleKey = '';
-function ruleUI(){
-  const on = G.mode === 'math' && (G.state === 'run' || G.state === 'paused' || G.state === 'caught');
+function ruleUI(){                                                // the pill at the top: this round's rule, or this row's question
+  const on = G.state === 'run' || G.state === 'paused' || G.state === 'caught';
   $('#rule').hidden = !on;
   if (!on) return;
-  const c = curRound(); if (c) G.rd = c;
-  const rd = G.rd; if (!rd) return;
-  const key = rd.i + '|' + rd.answered + '|' + rd.right;
+  let best = null;
+  for (const o of G.objs) if ((o.k === 'num' || o.k === 'banner') && !o.chk && (!best || o.z < best.z)) best = o;
+  if (best) G.cur = best;
+  const c = G.cur; if (!c) return;
+  const rd = c.k === 'num' ? c.row.rd : c.rd, text = c.k === 'num' && c.row.q ? `${c.row.prompt} = ?` : rd.def.title;
+  const key = text + '|' + rd.answered + '|' + rd.right;
   if (key === ruleKey) return;
   ruleKey = key;
-  $('#rT').textContent = rd.r.title; $('#rN').textContent = `${rd.answered}/${PER}`;
+  $('#rT').textContent = text; $('#rN').textContent = `${rd.answered}/${PER}`;
   $('#rN').classList.toggle('perfect', rd.answered > 0 && rd.right === rd.answered);
 }
 
@@ -363,23 +448,17 @@ const RUN_OBJS = {ob: 1, leaf: 1, pt: 1, num: 1, banner: 1, txt: 1};
 function start(){
   sfx.wake();
   G.objs = G.objs.filter(o => !(o.k in RUN_OBJS));
-  Object.assign(G, {state: 'run', mode: S.mode, el: 0, dist: 0, leaves: 0, pts: 0, lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0,
-    lionNear: 2.2, ct: 0, hop: 0, since: 0, gap: 24, speed: S.mode === 'math' ? 9 : 13});
-  if (G.mode === 'math') {
-    Object.assign(G, {plan: [], ri: 0, rd: null, perfect: 0});
-    let z = ZH + 20; rowMath(z);
-    while (z + G.gap < ZFAR) { z += G.gap; rowMath(z); }
-    G.since = ZFAR - z;
-  } else {
-    ob('vines', 40, 1);                                                     // first hurdle: move the neck
-    for (let i = 0; i < 6; i++) G.objs.push({k: 'leaf', z: 16 + i * 2.2, lane: 0, chk: false});
-  }
-  ruleKey = ''; $('#toast').hidden = true; show(null); sfx.roar();
+  Object.assign(G, {state: 'run', el: 0, dist: 0, pts: 0, lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0,
+    lionNear: 2.2, ct: 0, hop: 0, since: 0, gap: 24, speed: 9, plan: [], ri: 0, cur: null, perfect: 0,
+    topics: TOPICS.map(t => t.id).filter(id => S.topics.includes(id))});
+  let z = ZH + 20; rowMath(z);
+  while (z + G.gap < ZFAR) { z += G.gap; rowMath(z); }
+  G.since = ZFAR - z;
+  ruleKey = ''; $('#toast').hidden = true; show(null); sfx.roar(); sfx.musicOn();
 }
 function act(a){
   if (G.state !== 'run') return;
-  if (a === 'L') G.lane = Math.max(0, G.lane - 1);
-  else if (a === 'R') G.lane = Math.min(2, G.lane + 1);
+  if (a === 'L' || a === 'R') { const l = clamp(G.lane + (a === 'L' ? -1 : 1), 0, 2); if (l !== G.lane) { G.lane = l; sfx.swing(); } }
   else if (a === 'U') { if (G.jy === 0 && G.vy === 0) { G.vy = JUMP_V; G.duck = 0; sfx.hop(); } }
   else if (a === 'D') { G.duck = .75; if (G.jy > 0) G.vy = -16; sfx.duck(); }
 }
@@ -392,7 +471,7 @@ function hits(o, hy){
 }
 function stumble(o){
   if (G.inv > 0) return;
-  o.hit = true; G.inv = 1.1; G.shake = reduce ? 0 : .35; sfx.bonk();
+  o.hit = true; G.inv = 1.1; G.shake = reduce ? 0 : .35; if (o.type !== 'answer') sfx.bonk();
   burst(o.type === 'log' ? 0 : G.hx, o.type === 'log' ? .4 : G.hy + G.jy, hitZ(o), '#c8a46a', 8);
   if (G.lionNear > 0) { G.state = 'caught'; G.ct = 0; sfx.roar(); }       // second slip while the lion is close
   else { G.lionNear = 7; sfx.growl(); }                                     // first slip: the lion catches up for 7 s
@@ -405,40 +484,41 @@ function collide(){
     o.chk = true;
     if (o.k === 'ob') { if (hits(o, hy)) stumble(o); }
     else if (o.k === 'num') { if (!o.row.done) answerRow(o.row); }
-    else if (o.k === 'banner') toast(`Round ${o.rd.i + 1}: ${o.rd.r.title}`, 'info');
+    else if (o.k === 'banner') { toast(`Round ${o.rd.i + 1}: ${o.rd.def.title}`, 'info'); sfx.round(); }
     else if (Math.abs(G.hx - (o.lane - 1) * LANE) < .6 && Math.abs(hy - HEAD_UP) < .9) {
-      o.gone = true; G.leaves++; sfx.munch(); burst((o.lane - 1) * LANE, HEAD_UP, ZH + .3, '#7ed957', 7);
+      o.gone = true; G.pts++; sfx.leaf(); burst((o.lane - 1) * LANE, HEAD_UP, ZH + .3, '#7ed957', 7);
     }
   }
 }
 function over(){
-  G.state = 'over';
-  const m = Math.floor(G.dist), math = G.mode === 'math', score = math ? G.pts : m, key = math ? 'bestM' : 'best', nb = score > S[key];
-  if (nb) { S[key] = score; save(); }
-  $('#oDist').textContent = m; $('#oLv').textContent = math ? G.pts : G.leaves; $('#oLvL').textContent = math ? 'points' : 'leaves';
-  $('#oBest').textContent = nb ? 'New best!' : `Best: ${S[key]} ${math ? 'points' : 'm'}`;
+  G.state = 'over'; sfx.musicOff(); sfx.lose();
+  const m = Math.floor(G.dist), key = G.topics.join('+'), nb = G.pts > (S.bests[key] || 0);
+  if (nb) { S.bests[key] = G.pts; save(); }
+  $('#oDist').textContent = m; $('#oLv').textContent = G.pts;
+  $('#oBest').textContent = nb ? 'New best!' : `Best: ${S.bests[key]} points`;
   show('#over');
 }
-function pause(){ if (G.state === 'run') { G.state = 'paused'; show('#pause'); } }
-function resume(){ if (G.state === 'paused') { G.state = 'run'; show(null); } }
-function toMenu(){ G.objs = G.objs.filter(o => !(o.k in RUN_OBJS)); G.state = 'title'; G.dist = 0; $('#toast').hidden = true; show('#menu'); }
+function pause(){ if (G.state === 'run') { G.state = 'paused'; sfx.musicOff(); show('#pause'); } }
+function resume(){ if (G.state === 'paused') { G.state = 'run'; sfx.musicOn(); show(null); } }
+function toMenu(){ G.objs = G.objs.filter(o => !(o.k in RUN_OBJS)); G.state = 'title'; G.dist = 0; sfx.musicOff(); $('#toast').hidden = true; show('#menu'); }
 function show(id){
   for (const s of ['#menu', '#over', '#pause']) $(s).hidden = s !== id;
   $('#hud').hidden = G.state === 'title';
-  modeUI();
+  menuUI();
 }
-function modeUI(){
-  $('#mClassic').setAttribute('aria-checked', S.mode === 'classic'); $('#mMath').setAttribute('aria-checked', S.mode === 'math');
-  $('#mDesc').textContent = S.mode === 'math' ? 'Each round has a rule, like multiples of 3. Swing your neck to the number that fits. Get all 10 right for a bonus!' : 'Dodge the jungle and munch leaves along the way.';
-  const b = S.mode === 'math' ? S.bestM : S.best;
-  $('#tBest').textContent = b ? `Best: ${b} ${S.mode === 'math' ? 'points' : 'm'}` : '';
+function menuUI(){
+  for (const b of document.querySelectorAll('#pick button')) b.setAttribute('aria-pressed', S.topics.includes(b.dataset.t));
+  const b = S.bests[TOPICS.map(t => t.id).filter(id => S.topics.includes(id)).join('+')];
+  $('#tBest').textContent = b ? `Best for this pick: ${b} points` : '';
+  $('#bMus').textContent = 'Music: ' + (S.music ? 'on' : 'off'); $('#bSnd2').textContent = 'Sounds: ' + (S.sfx ? 'on' : 'off');
+  const on = S.music || S.sfx; $('#bSnd').classList.toggle('off', !on); $('#bSnd').setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
 }
 
 function update(dt){
   G.time += dt;
   if (G.state === 'paused') return;
   if (G.state === 'title') G.speed = 6;
-  else if (G.state === 'run') { G.el += dt; G.speed = G.mode === 'math' ? 9 + 3 * Math.min(1, G.el / 240) : 13 + 14 * Math.min(1, G.el / 120) + Math.max(0, G.el - 120) * .03; }
+  else if (G.state === 'run') { G.el += dt; G.speed = 9 + 3 * Math.min(1, G.el / 240); }
   else G.speed = Math.max(0, G.speed - 40 * dt);
   const mv = G.speed * dt;
   G.scroll += mv; if (G.state === 'run') G.dist += mv;
@@ -451,7 +531,7 @@ function update(dt){
   G.objs = G.objs.filter(o => o.z > NEAR && !o.gone && !((o.k === 'pt' || o.k === 'txt') && o.life <= 0));
   G.sceneAcc += mv;
   while (G.sceneAcc >= 1.5) { G.sceneAcc -= 1.5; G.objs.push(scenery(ZFAR - G.sceneAcc)); }
-  if (G.state === 'run') { G.since += mv; while (G.since >= G.gap) { G.since -= G.gap; (G.mode === 'math' ? rowMath : row)(ZFAR - G.since); } }
+  if (G.state === 'run') { G.since += mv; while (G.since >= G.gap) { G.since -= G.gap; rowMath(ZFAR - G.since); } }
   if (toastT > 0 && (toastT -= dt) <= 0) $('#toast').hidden = true;
 
   G.hx += ((G.lane - 1) * LANE - G.hx) * Math.min(1, dt * 16);
@@ -690,7 +770,7 @@ function banner(o){                                        // an arch over the p
   ctx.fillStyle = '#ffd36b'; rr(a[0], a[1], w, h, h * .16); ctx.fill();
   const fs = Math.max(4, h * .45);
   ctx.fillStyle = '#3a220f'; ctx.font = `${fs}px 'Lilita One',Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(o.rd.r.title, a[0] + w / 2, a[1] + h / 2 + fs * .06, w * .92);
+  ctx.fillText(o.rd.def.title, a[0] + w / 2, a[1] + h / 2 + fs * .06, w * .92);
 }
 function txt(o){
   const [x, y, s] = P(o.x, o.y, o.z);
@@ -720,12 +800,11 @@ function draw(){
   ctx.globalAlpha = 1; fore(); ctx.restore();
 }
 
-let hd = -1, hl = -1, hm = '';
+let hd = -1, hl = -1;
 function hud(){
-  const d = Math.floor(G.dist), n = G.mode === 'math' ? G.pts : G.leaves;
+  const d = Math.floor(G.dist), n = G.pts;
   if (d !== hd) { hd = d; $('#hDist').textContent = d + ' m'; }
   if (n !== hl) { hl = n; $('#hLv').textContent = n; }
-  if (G.mode !== hm) { hm = G.mode; $('#hLvP').classList.toggle('pts', hm === 'math'); }
   ruleUI();
 }
 
@@ -748,15 +827,17 @@ addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
-function sndUI(){
-  $('#bSnd').classList.toggle('off', S.mute); $('#bSnd').setAttribute('aria-label', S.mute ? 'Sound off' : 'Sound on');
-  $('#bSnd2').textContent = 'Sound: ' + (S.mute ? 'off' : 'on');
-}
-const toggleSnd = () => { S.mute = !S.mute; save(); sndUI(); sfx.wake(); };
+const setSound = (music, fx) => { S.music = music; S.sfx = fx; save(); sfx.wake(); sfx.levels(); menuUI(); };
+$('#bMus').onclick = () => setSound(!S.music, S.sfx);
+$('#bSnd2').onclick = () => setSound(S.music, !S.sfx);
+$('#bSnd').onclick = () => { const on = !(S.music || S.sfx); setSound(on, on); };
+for (const b of document.querySelectorAll('#pick button')) b.onclick = () => {
+  const t = b.dataset.t, i = S.topics.indexOf(t);
+  if (i < 0) S.topics.push(t); else if (S.topics.length > 1) S.topics.splice(i, 1);      // at least one stays picked
+  save(); menuUI();
+};
 $('#bPlay').onclick = start; $('#bAgain').onclick = start; $('#bResume').onclick = resume; $('#bPause').onclick = pause;
-$('#mClassic').onclick = () => { S.mode = 'classic'; save(); modeUI(); };
-$('#mMath').onclick = () => { S.mode = 'math'; save(); modeUI(); };
-$('#bSnd').onclick = toggleSnd; $('#bSnd2').onclick = toggleSnd; $('#bHome').onclick = toMenu; $('#bQuit').onclick = toMenu;
+$('#bHome').onclick = toMenu; $('#bQuit').onclick = toMenu;
 
 // Fixed-timestep loop: same game speed on 60 Hz and 120 Hz screens.
 const STEP = 1 / 120;
@@ -769,16 +850,18 @@ function frame(now){
 }
 
 // Test hooks for scripted checks.
-window.NN = {G, S, ZG, ZH, LANE, hitZ, ROUNDS, roundDef, rowNums, start, act, ob, update, draw, toMenu,
+window.NN = {G, S, ZG, ZH, LANE, hitZ, TOPICS, topicRound, rowNums, sfx, start, act, ob, update, draw, toMenu,
   step: sec => { for (let t = 0; t < sec; t += STEP) update(STEP); }};
 
 function boot(d){
-  if (d && +d.best > S.best) S.best = +d.best;
+  if (d && d.bests) for (const k in d.bests) S.bests[k] = Math.max(S.bests[k] || 0, +d.bests[k] || 0);
+  S.topics = (Array.isArray(S.topics) ? S.topics : []).filter(id => TOPICS.some(t => t.id === id));
+  if (!S.topics.length) S.topics = ['times'];
   for (let z = 3; z < ZFAR; z += 1.5) G.objs.push(scenery(z));
-  sndUI(); show('#menu'); requestAnimationFrame(frame);
+  show('#menu'); requestAnimationFrame(frame);
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({best: S.best}));
+if (hot && hot.snapshot) hot.snapshot(() => ({bests: S.bests}));
 if (hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
 
 // "More games" link back to the landing page, shown only on the live site.
