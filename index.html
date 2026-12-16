@@ -202,7 +202,12 @@ dialog::backdrop{background:rgba(10,6,24,.7)}
 // player counts the game supports; a game with 2 shows up under Two players.
 const SITE={name:'Sock Fort Games'};
 const GAMES=[
-  {slug:'detour',title:'Detour',sport:'Tower defense',category:'Strategy',isNew:true,accent:'#7fd6a0',art:'assets/detour.jpg',players:[1],
+  {slug:'neck-and-neck',title:'Neck & Neck',sport:'Runner',category:'Action',isNew:true,accent:'#f4b740',art:'assets/neck-and-neck.jpg',players:[1],
+   alt:'Neck & Neck: a giraffe running down a jungle path with its long neck swung to one side to dodge hanging vines, a lion close behind',
+   lede:'An endless runner where only the neck dodges. A lion chases a giraffe down a jungle path, and its legs never leave the middle, so you swing its long neck between lanes around vines and trees, duck under branches and jump over logs.',
+   blurb:'Swing the neck, dodge the jungle, outrun the lion. Grab leaves along the way and beat your best distance.',
+   facts:['1 player','Swipe to play','Works offline']},
+  {slug:'detour',title:'Detour',sport:'Tower defense',category:'Strategy',accent:'#7fd6a0',art:'assets/detour.jpg',players:[1],
    alt:'Detour: little green aliens and flying saucers winding through a maze of stone walls and towers on a grassy board',
    lede:'Tower defense with no road. Aliens cross the board toward your sock fort and walk around whatever you build, so your towers become the maze. On Crossroads, two streams cut across each other and one maze has to slow both.',
    blurb:'Build the maze, not just the towers. Six towers with three upgrade paths, aliens that shrug off certain towers, and two maps.',
@@ -287,7 +292,8 @@ function apply(save){
   for(const c of cards)c.li.hidden=(!!cat&&c.g.category!==cat)||(two&&!(c.g.players||[1]).includes(2));
   for(const b of catBox.children)b.setAttribute('aria-pressed',String(b.dataset.c===cat));
   $('#two').setAttribute('aria-pressed',String(two));
-  const n=shown().length;soon.hidden=!!(cat||two);empty.hidden=n>0;
+  // The placeholder only fills a gap: with four or more games it would push a row off the first screen.
+  const n=shown().length;soon.hidden=!!(cat||two)||n>=4;empty.hidden=n>0;
   board.style.setProperty('--n',String(Math.max(1,Math.min(cols(),n+(soon.hidden?0:1)))));
   if(!n){empty.replaceChildren(el('b','',two?'No two-player games here yet':'Nothing here yet'));const all=el('button','chip','Show every game');all.type='button';all.onclick=()=>{cat='';two=false;apply(true)};empty.append(all)}
   $('#spin').disabled=n<2;
