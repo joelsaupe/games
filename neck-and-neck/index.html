@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Neck &amp; Neck</title>
-<meta name="claude:search" content="Neck and Neck is a K to 6th grade math runner game like Subway Surfers, seen from high behind. A cartoon giraffe flees a lion down a jungle path; its body stays in the middle lane while you swipe to swing its long neck between three lanes, duck under branches and jump over logs. You pick a grade from K to 6 and what to practice (counting, adding and subtracting, times tables, division, multiples, factors and primes, fractions) and the giraffe's head grabs the number fruit with the right answer, in rounds of ten with a bonus for a perfect round. A kids math practice game with jungle music.">
+<meta name="claude:search" content="Neck and Neck is an endless runner game like Subway Surfers, seen from high behind. A cartoon giraffe flees a lion down a jungle path; its body stays in the middle lane while you swipe to swing its long neck between three lanes, duck under branches and jump over logs. You pick what to practice (times tables, division, multiples, factors and primes, adding and subtracting, fractions) and the giraffe's head grabs the number fruit with the right answer, in rounds of ten with a bonus for a perfect round. A kids math practice game with jungle music.">
 <meta name="theme-color" content="#1f4d2b">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -104,44 +104,30 @@ h2{font-size:32px}
 .pk button{min-height:44px;border-radius:12px;padding:6px 8px;background:rgba(255,255,255,.1);font:16px/1.15 'Lilita One',Nunito,sans-serif;color:var(--ink)}
 .pk button[aria-pressed=true]{background:var(--sun);color:#3a220f}
 .pk button[aria-pressed=true]::before{content:'✓ '}
-.gr{display:flex;gap:3px;margin:0 0 12px;background:rgba(255,255,255,.08);border-radius:14px;padding:3px}
-.gr button{flex:1;min-width:0;min-height:42px;border-radius:11px;background:transparent;font:19px/1 'Lilita One',Nunito,sans-serif;color:var(--ink)}
-.gr button[aria-checked=true]{background:var(--sun);color:#3a220f}
-.pk button[hidden]{display:none}
-#menu .card{padding-left:16px;padding-right:16px}
 @media (max-height:520px) and (min-width:560px){
-  #menu .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:16px;align-items:start;width:min(100%,780px);
-    grid-template-areas:"h pk" "how pk" "gl pk" "gr pk" "go pk" "best pk" "row pk"}
-  #menu h1{grid-area:h;font-size:34px}#menu .how{grid-area:how}#menu .gl{grid-area:gl}#menu .gr{grid-area:gr;margin-bottom:10px}
-  #menu .go{grid-area:go;justify-self:center;min-height:46px;padding:10px 34px}#menu .small{grid-area:best}#menu .row{grid-area:row}
-  #menu .pkw{grid-area:pk}.lede,.kb{display:none!important}.gl{margin-bottom:4px}
-  .how{display:flex;justify-content:center;gap:14px;margin-bottom:8px}.how li{flex-direction:row;gap:6px;background:none;padding:0}.how b{font-size:16px}
-  .pk{margin-bottom:0}.pk button{min-height:42px}}
+  .card{width:min(100%,680px)}.lede,.kb,.pl{display:none!important}.card h1{font-size:36px}
+  .how{display:flex;justify-content:center;gap:16px;margin-bottom:8px}.how li{flex-direction:row;gap:6px;background:none;padding:0}.how b{font-size:16px}
+  .pk{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}.go{min-height:46px;padding:10px 34px}}
 </style>
 <div id="rule" hidden><b id="rT"></b><span id="rN"></span></div>
 <div id="toast" hidden></div>
 <div class="ov" id="menu">
   <div class="card">
     <h1>Neck &amp; Neck</h1>
-    <p class="lede">A lion is on your tail! Swing your long neck to the right answer and dodge the jungle.</p>
+    <p class="lede">A lion is on your tail! Swing your long neck to the right answer, and dodge the jungle.</p>
     <ul class="how">
       <li><b>← →</b><span>swing your neck</span></li>
       <li><b>↓</b><span>duck</span></li>
       <li><b>↑</b><span>jump</span></li>
     </ul>
-    <p class="pl gl">Grade</p>
-    <div class="gr" id="grade" role="radiogroup" aria-label="Grade"><button role="radio" data-g="0" aria-checked="false">K</button><button role="radio" data-g="1" aria-checked="false">1</button><button role="radio" data-g="2" aria-checked="false">2</button><button role="radio" data-g="3" aria-checked="false">3</button><button role="radio" data-g="4" aria-checked="false">4</button><button role="radio" data-g="5" aria-checked="false">5</button><button role="radio" data-g="6" aria-checked="false">6</button></div>
-    <div class="pkw">
-      <p class="pl">What do you want to practice?</p>
-      <div class="pk" id="pick" role="group" aria-label="What to practice">
-        <button data-t="count" aria-pressed="false">Counting &amp; numbers</button>
-        <button data-t="plus" aria-pressed="false">Adding &amp; subtracting</button>
-        <button data-t="times" aria-pressed="true">Times tables</button>
-        <button data-t="divide" aria-pressed="false">Division</button>
-        <button data-t="multiples" aria-pressed="false">Even, odd &amp; multiples</button>
-        <button data-t="factors" aria-pressed="false">Factors &amp; primes</button>
-        <button data-t="fractions" aria-pressed="false">Fractions</button>
-      </div>
+    <p class="pl">What do you want to practice?</p>
+    <div class="pk" id="pick" role="group" aria-label="What to practice">
+      <button data-t="times" aria-pressed="true">Times tables</button>
+      <button data-t="divide" aria-pressed="false">Division</button>
+      <button data-t="multiples" aria-pressed="false">Multiples</button>
+      <button data-t="factors" aria-pressed="false">Factors &amp; primes</button>
+      <button data-t="plus" aria-pressed="false">Adding &amp; subtracting</button>
+      <button data-t="fractions" aria-pressed="false">Fractions</button>
     </div>
     <button class="go" id="bPlay">Run!</button>
     <p class="small" id="tBest"></p>
@@ -203,13 +189,13 @@ const hitZ = o => o.k !== 'ob' ? ZH : o.type === 'log' ? ZG + .55 : o.type === '
 
 // Storage: prefixed with the slug, because every game shares one website.
 const KEY = 'neck-and-neck';
-const S = {music: true, sfx: true, grade: 3, topics: ['times'], bests: {}};
+const S = {music: true, sfx: true, topics: ['times'], bests: {}};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 if (S.mute) { S.music = S.sfx = false; } delete S.mute; delete S.mode; delete S.best; delete S.bestM;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const G = {state: 'title', time: 0, el: 0, speed: 6, dist: 0, scroll: 0, pts: 0,
-  plan: [], ri: 0, grade: 3, topics: ['times'], cur: null, perfect: 0,
+  plan: [], ri: 0, topics: ['times'], cur: null, perfect: 0,
   lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0, shake: 0,
   lionNear: 0, strikes: 0, heal: 0, lionZ: ZG - 2.2, hop: 0, ct: 0, ph: 0, objs: [], since: 0, gap: 24, sceneAcc: 0};
 
@@ -309,82 +295,57 @@ function burst(x, y, z, c, n){
   for (let i = 0; i < n; i++) G.objs.push({k: 'pt', x, y, z, vx: (R() - .5) * 3, vy: 1 + R() * 3, life: .6, max: .6, c, r: .07 + R() * .06});
 }
 
-// ── What to practice. The menu picks a grade (S.grade, 0 = K) and one or more topics (S.topics). Each topic is a list
-// of rounds tagged with the grade they fit (TOPICS, easiest first); a run starts each topic at the picked grade
-// (startAt()) and keeps climbing from there, so a kid who is ahead keeps getting challenged. Rounds of 10 (PER) take
-// turns between the picked topics. A round is a rule ("Multiples of 7": pick the number that fits) or questions
-// ("7 × 8": pick the answer). Every row has three number fruit and exactly one is right: +10, and all 10 right in a
-// round adds a BONUS. A wrong or missed answer counts as a bump (it costs a heart). Leaves between rows are +1.
-const PER = 10, BONUS = 50, GRADES = ['K', '1', '2', '3', '4', '5', '6'];
+// ── What to practice. The run is cut into rounds of 10 (PER). Rounds take turns between the picked topics (S.topics)
+// and each topic's rounds get harder as the run goes on (TOPICS, easiest first). A round is a rule ("Multiples of 7":
+// pick the number that fits) or questions ("7 × 8": pick the answer). Every row has three number fruit and exactly one
+// is right: +10, and all 10 right in a round adds a BONUS. A wrong or missed answer counts as a bump, so the lion
+// closes in. Leaves in the gaps between rows are +1 each.
+const PER = 10, BONUS = 50;
 const ri = (a, b) => a + (R() * (b - a + 1) | 0);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const numTxt = v => typeof v === 'number' && v < 0 ? '−' + (-v) : '' + v;
 const prime = v => { if (v < 2) return false; for (let i = 2; i * i <= v; i++) if (v % i === 0) return false; return true; };
 const square = v => Number.isInteger(Math.sqrt(v));
-function wrongTwo(good, cands, neg){                              // two different wrong answers from likely mistakes
-  const c = [...new Set(cands)].filter(v => v !== good && (typeof v !== 'number' || v > 0 || (neg && v !== 0)));
-  for (let k = 3; c.length < 2 && k < 40; k++) if (typeof good === 'number' && !c.includes(good + k)) c.push(good + k);
+function wrongTwo(good, cands){                                   // two different wrong answers from likely mistakes
+  const c = [...new Set(cands)].filter(v => v !== good && (typeof v !== 'number' || v > 0));
+  for (let k = 3; c.length < 2; k++) if (!c.includes(good + k)) c.push(good + k);
   return shuffle(c).slice(0, 2);
 }
-function rowNums(test, lo, hi, used, nearTest){                   // one number that fits the rule, two tricky ones that don't
+function rowNums(test, lo, hi, used){                             // one number that fits the rule, two tricky ones that don't
   const fits = [], misses = [];
   for (let v = lo; v <= hi; v++) (test(v) ? fits : misses).push(v);
   const fresh = fits.filter(v => !used.has(v)), good = pick(fresh.length ? fresh : fits);
-  const near = misses.filter(nearTest || (test === prime ? v => v % 2 === 1 : v => fits.some(f => Math.abs(f - v) <= 2)));
+  const near = misses.filter(v => test === prime ? v % 2 === 1 : fits.some(f => Math.abs(f - v) <= 2));
   used.add(good);
   return shuffle([good, ...wrongTwo(good, near.length >= 4 ? near : misses)]);
 }
-const rule = (title, one, test, lo, hi, nearTest) => ({title, make(used){
-  const vals = rowNums(test, lo, hi, used, nearTest), good = vals.find(test);
+const rule = (title, one, test, lo, hi) => ({title, make(used){
+  const vals = rowNums(test, lo, hi, used), good = vals.find(test);
   return {prompt: title, q: false, vals, good, why: `${good} is ${one}`};
 }});
-const ask = (title, gen, neg) => ({title, make(used){
+const ask = (title, gen) => ({title, make(used){
   let x = gen(); for (let t = 0; t < 15 && used.has(x.prompt); t++) x = gen();
   used.add(x.prompt);
-  return {prompt: x.prompt, q: true, vals: shuffle([x.good, ...wrongTwo(x.good, x.near, neg)]), good: x.good, why: `${x.prompt} = ${numTxt(x.good)}`};
+  return {prompt: x.prompt, q: true, vals: shuffle([x.good, ...wrongTwo(x.good, x.near)]), good: x.good, why: `${x.prompt} = ${x.good}`};
 }});
-const pickOne = (title, lo, hi, small) => ({title, make(used){   // "Biggest number": three different numbers, one is the answer
-  const base = ri(lo, hi), cands = [base, base + 1, base - 1, base + 10, base - 10, +String(base).split('').reverse().join('')].filter(v => v >= lo && v <= hi);
-  const vals = shuffle([...new Set(cands)]).slice(0, 3);
-  while (vals.length < 3) { const v = ri(lo, hi); if (!vals.includes(v)) vals.push(v); }
-  const good = small ? Math.min(...vals) : Math.max(...vals);
-  return {prompt: title, q: false, vals: shuffle(vals), good, why: `${good} is the ${small ? 'smallest' : 'biggest'}`};
-}});
-// Question makers: each returns the prompt, the right answer and likely mistakes.
-const dots = () => { const n = ri(1, 10); return {prompt: '●'.repeat(n), good: n, near: [n + 1, n - 1, n + 2, n - 2]}; };
-const more = (step, lo, hi, less) => () => { const a = ri(lo, hi), g = less ? a - step : a + step;
-  return {prompt: `${step} ${less ? 'less' : 'more'} than ${a}`, good: g, near: step === 1 ? [g + 1, g - 1, a, g + 2, g - 2] : [g + 1, g - 1, less ? a + step : a - step, a, g + 10, g - 10]}; };
-const add = (lo, hi, max, carry) => () => {
-  let a = lo, b = lo;
-  for (let t = 0; t < 80; t++) { a = ri(lo, hi); b = ri(lo, hi); if (a + b <= max && (carry === undefined || (a % 10 + b % 10 >= 10) === carry)) break; }
-  const s = a + b, big = s >= 1000 ? [s + 1000, s - 1000, s + 100, s - 100] : s >= 100 ? [s + 100, s - 100, s + 10, s - 10] : [];
-  return {prompt: `${a} + ${b}`, good: s, near: [...big, s + 10, s - 10, s + 1, s - 1, s + 2, s - 2]};
-};
-const sub = (lo, hi, borrow) => () => {
-  let a = hi, b = lo;
-  for (let t = 0; t < 80; t++) { a = ri(lo + 1, hi); b = ri(lo, a - 1); if (borrow === undefined || (a % 10 < b % 10) === borrow) break; }
-  const d = a - b, big = a >= 1000 ? [d + 1000, d - 1000, d + 100, d - 100] : a >= 100 ? [d + 100, d - 100, d + 10, d - 10] : [];
-  return {prompt: `${a} − ${b}`, good: d, near: [...big, d + 10, d - 10, d + 1, d - 1, d + 2, a, b]};
-};
-const dec = tenths => (tenths / 10).toFixed(1);
-const addDec = minus => () => { let a = ri(11, 89), b = ri(11, 49); if (minus && b >= a) [a, b] = [b + 10, a]; const g = minus ? a - b : a + b;
-  return {prompt: `${dec(a)} ${minus ? '−' : '+'} ${dec(b)}`, good: dec(g), near: [g + 1, g - 1, g + 10, g - 10, g + 2].filter(v => v > 0).map(dec)}; };
-const negAdd = () => { let a = ri(-9, 9), b = ri(-9, 9); if (a >= 0 && b >= 0) a = -ri(1, 9); const s = a + b;
-  return {prompt: `${numTxt(a)} + ${b < 0 ? '(' + numTxt(b) + ')' : b}`, good: s, near: [-s, s + 1, s - 1, s + 2, a - b, b - a]}; };
-const times = (n, hiB = 12) => () => { const a = n || ri(2, 12), b = ri(n ? 1 : 2, hiB), p = a * b;
+const times = n => () => { const a = n || ri(2, 12), b = ri(n ? 1 : 2, 12), p = a * b;
   return {prompt: R() < .5 ? `${a} × ${b}` : `${b} × ${a}`, good: p, near: [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, p + 1, p - 1, p + 10, p - 10]}; };
-const tensTimes = () => { const a = ri(2, 9) * 10, b = ri(2, 9), p = a * b; return {prompt: `${a} × ${b}`, good: p, near: [p + 10, p - 10, p / 10, p * 10, p + a]}; };
-const bigTimes = hi => () => { const a = ri(12, hi), b = ri(2, 9), p = a * b; return {prompt: `${a} × ${b}`, good: p, near: [p + 10, p - 10, p + b, p - b, p + 1, p - 1]}; };
-const byTen = () => { const a = ri(2, 99), m = pick([10, 100]), p = a * m; return {prompt: `${a} × ${m}`, good: p, near: [p * 10, p / 10, a * (m === 10 ? 100 : 10), p + m]}; };
-const powers = () => { const [a, e] = R() < .7 ? [ri(2, 12), 2] : [ri(2, 5), 3], p = a ** e;
-  return {prompt: `${a}${e === 2 ? '²' : '³'}`, good: p, near: [a * e, p + a, p - a, (a + 1) ** e, (a - 1) ** e, a * 2]}; };
-const share = (n, loQ = 1, hiQ = 12) => () => { const a = n || ri(2, 12), b = ri(loQ, hiQ);
-  return {prompt: `${a * b} ÷ ${a}`, good: b, near: [b + 1, b - 1, b + 2, b - 2, b + 10, a !== b ? a : b + 3]}; };
-const shareTen = () => { const q = ri(2, 99), m = pick([10, 100]); return {prompt: `${q * m} ÷ ${m}`, good: q, near: [q * 10, q + 10, q - 10, q + 1]}; };
-const FR = {'1/2': '½', '1/3': '⅓', '1/4': '¼', '2/3': '⅔', '3/4': '¾', '1/5': '⅕', '2/5': '⅖', '3/5': '⅗', '4/5': '⅘', '1/10': '⅒'};
-const partOf = (n, d, hiK = 12) => () => { const k = ri(2, hiK), whole = d * k, ans = n * k;
+const share = n => () => { const a = n || ri(2, 12), b = ri(1, 12);
+  return {prompt: `${a * b} ÷ ${a}`, good: b, near: [b + 1, b - 1, b + 2, b - 2, a !== b ? a : b + 3]}; };
+const plus = (lo, hi, carry) => () => {
+  let a = lo, b = lo;
+  for (let t = 0; t < 80; t++) { a = ri(lo, hi); b = ri(lo, hi); if ((a % 10 + b % 10 >= 10) === carry) break; }
+  const s = a + b;
+  return {prompt: `${a} + ${b}`, good: s, near: lo >= 100 ? [s + 100, s - 100, s + 10, s - 10, s + 1, s - 1] : [s + 10, s - 10, s + 1, s - 1, s + 2]};
+};
+const minus = (lo, hi, borrow) => () => {
+  let a = hi, b = lo;
+  for (let t = 0; t < 80; t++) { a = ri(lo + 10, hi); b = ri(lo, a - 1); if ((a % 10 < b % 10) === borrow) break; }
+  const d = a - b;
+  return {prompt: `${a} − ${b}`, good: d, near: lo >= 100 ? [d + 100, d - 100, d + 10, d - 10, d + 1, d - 1] : [d + 10, d - 10, d + 1, d - 1, d + 2]};
+};
+const FR = {'1/2': '½', '1/3': '⅓', '1/4': '¼', '2/3': '⅔', '3/4': '¾'};
+const partOf = (n, d) => () => { const k = ri(2, 12), whole = d * k, ans = n * k;
   return {prompt: `${FR[n + '/' + d]} of ${whole}`, good: ans, near: [ans + 1, ans - 1, ans + 2, n > 1 ? k : ans * 2, whole - ans]}; };
-const anyPart = () => pick([partOf(2, 3), partOf(3, 4), partOf(2, 5), partOf(3, 5), partOf(4, 5)])();
 const fracEq = (n, d) => { const sym = FR[n + '/' + d]; return {title: `Same as ${sym}`, make(used){
   let k = ri(2, 6); for (let t = 0; t < 10 && used.has(k); t++) k = ri(2, 6);
   used.add(k);
@@ -401,66 +362,32 @@ const fracBig = {title: 'Bigger than ½', make(used){
   for (let e = 3; e <= 12; e++) for (let m = Math.max(1, Math.floor(e / 2) - 1); m <= Math.floor(e / 2); m++) small.push(`${m}/${e}`);
   return {prompt: 'Bigger than ½', q: false, vals: shuffle([good, ...wrongTwo(good, small)]), good, why: `${good} is bigger than ½`};
 }};
-const percent = () => { const p = pick([10, 20, 25, 50, 75]), base = p === 25 || p === 75 ? ri(1, 12) * 4 : p === 20 ? ri(1, 12) * 5 : ri(1, 12) * 10, g = base * p / 100;
-  return {prompt: `${p}% of ${base}`, good: g, near: [g + 1, g - 1, g * 2, base - g, Math.round(g / 2), g + 5]}; };
-const DEC = [['½', '0.5', ['0.2', '0.12', '0.05', '0.25']], ['¼', '0.25', ['0.4', '0.14', '0.5', '0.75']], ['¾', '0.75', ['0.34', '0.7', '0.25', '0.43']],
-  ['⅕', '0.2', ['0.5', '0.15', '0.25', '0.05']], ['⅒', '0.1', ['0.01', '1.0', '0.11', '0.2']], ['⅖', '0.4', ['0.25', '0.52', '0.2', '0.45']], ['⅗', '0.6', ['0.35', '0.53', '0.3', '0.65']]];
-const toDec = () => { const [f, g, w] = pick(DEC); return {prompt: `${f} as a decimal`, good: g, near: w}; };
-const mult = n => rule(`Multiples of ${n}`, `a multiple of ${n}`, v => v % n === 0, n, n * 12);
-const divi = n => rule(`Divisible by ${n}`, `divisible by ${n}`, v => v % n === 0, n, n * 12);
 const factorsOf = n => rule(`Factors of ${n}`, `a factor of ${n}`, v => n % v === 0, 1, n);
 const primes = (lo, hi) => rule('Prime numbers', 'prime', prime, lo, hi);
 const squares = hi => rule('Square numbers', 'a square number', square, 1, hi);
-const at = (g, def) => ({...def, g});
+const TABLES = [2, 5, 10, 3, 4, 6, 7, 8, 9, 11, 12];
 const TOPICS = [
-  {id: 'count', name: 'Counting & numbers', rounds: [at(0, ask('How many dots?', dots)), at(0, ask('1 more', more(1, 1, 9))), at(0, pickOne('Biggest number', 1, 10)),
-    at(0, ask('1 less', more(1, 2, 10, true))), at(1, pickOne('Biggest number', 10, 99)), at(1, ask('10 more', more(10, 10, 89))),
-    at(1, ask('10 less', more(10, 20, 99, true))), at(2, pickOne('Smallest number', 100, 999, true)), at(2, ask('100 more', more(100, 100, 899))),
-    at(2, ask('100 less', more(100, 200, 999, true)))]},
-  {id: 'plus', name: 'Adding & subtracting', rounds: [at(0, ask('Adding to 5', add(1, 4, 5))), at(0, ask('Taking away from 5', sub(1, 5))),
-    at(1, ask('Adding to 10', add(1, 9, 10))), at(1, ask('Taking away from 10', sub(1, 10))), at(1, ask('Adding to 20', add(2, 15, 20))),
-    at(1, ask('Taking away from 20', sub(2, 20))), at(2, ask('Adding', add(10, 49, 99, false))), at(2, ask('Adding with carrying', add(12, 69, 150, true))),
-    at(2, ask('Subtracting', sub(10, 99, false))), at(2, ask('Subtracting with borrowing', sub(10, 99, true))),
-    at(3, ask('Adding big numbers', add(100, 499, 999, true))), at(3, ask('Subtracting big numbers', sub(100, 999, true))),
-    at(4, ask('Adding huge numbers', add(1000, 4999, 9999))), at(4, ask('Subtracting huge numbers', sub(1000, 9999))),
-    at(5, ask('Adding decimals', addDec(false))), at(5, ask('Subtracting decimals', addDec(true))), at(6, ask('Adding negative numbers', negAdd, true))]},
-  {id: 'times', name: 'Times tables', rounds: [...[2, 5, 10].map(n => at(2, ask(`${n} times table`, times(n)))),
-    ...[3, 4, 6, 7, 8, 9].map(n => at(3, ask(`${n} times table`, times(n)))), at(3, ask('Mixed times tables', times(0, 10))),
-    at(4, ask('11 times table', times(11))), at(4, ask('12 times table', times(12))), at(4, ask('Mixed times tables', times(0))),
-    at(4, ask('Tens times ones', tensTimes)), at(4, ask('Two-digit times one-digit', bigTimes(49))), at(5, ask('Times 10 and 100', byTen)),
-    at(5, ask('Bigger times one-digit', bigTimes(99))), at(6, ask('Squares and cubes', powers))]},
-  {id: 'divide', name: 'Division', rounds: [...[2, 5, 10, 3, 4, 6, 7, 8, 9].map(n => at(3, ask(`Dividing by ${n}`, share(n)))),
-    at(3, ask('Mixed division', share(0, 1, 10))), at(4, ask('Dividing by 11', share(11))), at(4, ask('Dividing by 12', share(12))),
-    at(4, ask('Dividing bigger numbers', share(0, 11, 25))), at(5, ask('Dividing by 10 and 100', shareTen)),
-    at(5, ask('Three-digit division', share(0, 20, 60))), at(6, ask('Big division', share(0, 12, 99)))]},
-  {id: 'multiples', name: 'Even, odd & multiples', rounds: [at(2, rule('Even numbers', 'even', v => v % 2 === 0, 2, 30)),
-    at(2, rule('Odd numbers', 'odd', v => v % 2 === 1, 1, 30)), ...[5, 10, 3, 4].map(n => at(3, mult(n))), ...[6, 7, 8, 9].map(n => at(4, mult(n))),
-    ...[11, 12, 15].map(n => at(5, divi(n))), at(6, divi(25)),
-    at(6, rule('Multiples of 4 and 6', 'a multiple of both 4 and 6', v => v % 12 === 0, 4, 144, v => v % 4 === 0 || v % 6 === 0))]},
-  {id: 'factors', name: 'Factors & primes', rounds: [at(4, factorsOf(12)), at(4, factorsOf(18)), at(4, factorsOf(24)), at(4, primes(2, 30)),
-    at(4, factorsOf(36)), at(5, squares(100)), at(5, primes(2, 50)), at(5, factorsOf(48)), at(6, squares(144)), at(6, factorsOf(60)),
-    at(6, primes(50, 100)), at(6, rule('Factors of both 24 and 36', 'a factor of both 24 and 36', v => 24 % v === 0 && 36 % v === 0, 1, 36,
-      v => 24 % v === 0 || 36 % v === 0))]},
-  {id: 'fractions', name: 'Fractions', rounds: [at(1, ask('Half of a number', partOf(1, 2, 10))), at(2, ask('Half of a number', partOf(1, 2, 20))),
-    at(2, ask('A quarter of a number', partOf(1, 4, 6))), at(3, fracEq(1, 2)), at(3, ask('A third of a number', partOf(1, 3))), at(3, fracEq(1, 3)),
-    at(4, fracBig), at(4, fracEq(3, 4)), at(4, ask('Two thirds of a number', partOf(2, 3))), at(5, ask('Three quarters of a number', partOf(3, 4))),
-    at(5, ask('Fraction of a number', anyPart)), at(6, ask('Percent of a number', percent)), at(6, ask('Fraction as a decimal', toDec))]}];
-const topic = id => TOPICS.find(t => t.id === id) || TOPICS[1];
-const gradeSpan = t => [t.rounds[0].g, t.rounds[t.rounds.length - 1].g];
-const offered = (t, g) => { const [lo, hi] = gradeSpan(t); return lo <= g && g <= hi + 1; };   // topics shown for a grade
-function startAt(t, g){                                           // first round at the picked grade (or the top grade's rounds)
-  const i = t.rounds.findIndex(r => r.g >= g);
-  return i >= 0 ? i : t.rounds.findIndex(r => r.g === gradeSpan(t)[1]);
-}
-function topicRound(id, lvl, from = 0){                          // past the end: the hardest rounds again, never below the
-  const L = topic(id).rounds;                                     // picked grade's start (from) by more than two rounds
+  {id: 'times', name: 'Times tables', rounds: [...TABLES.map(n => ask(`${n} times table`, times(n))), ask('Mixed times tables', times(0))]},
+  {id: 'divide', name: 'Division', rounds: [...TABLES.map(n => ask(`Dividing by ${n}`, share(n))), ask('Mixed division', share(0))]},
+  {id: 'multiples', name: 'Multiples', rounds: [rule('Even numbers', 'even', v => v % 2 === 0, 2, 30),
+    ...[5, 3, 4, 6, 7, 8, 9].map(n => rule(`Multiples of ${n}`, `a multiple of ${n}`, v => v % n === 0, n, n * 12)),
+    ...[11, 12, 15].map(n => rule(`Divisible by ${n}`, `divisible by ${n}`, v => v % n === 0, n, n * 12))]},
+  {id: 'factors', name: 'Factors & primes', rounds: [factorsOf(12), factorsOf(18), factorsOf(24), primes(2, 30), squares(100),
+    factorsOf(36), primes(2, 50), factorsOf(48), squares(144), factorsOf(60), primes(50, 100)]},
+  {id: 'plus', name: 'Adding & subtracting', rounds: [ask('Adding', plus(10, 49, false)), ask('Adding with carrying', plus(12, 69, true)),
+    ask('Subtracting', minus(10, 99, false)), ask('Subtracting with borrowing', minus(10, 99, true)),
+    ask('Adding big numbers', plus(100, 499, true)), ask('Subtracting big numbers', minus(100, 999, true))]},
+  {id: 'fractions', name: 'Fractions', rounds: [ask('Half of a number', partOf(1, 2)), fracEq(1, 2), ask('A quarter of a number', partOf(1, 4)),
+    fracBig, ask('A third of a number', partOf(1, 3)), fracEq(1, 3), fracEq(3, 4), ask('Two thirds of a number', partOf(2, 3)),
+    ask('Three quarters of a number', partOf(3, 4))]}];
+function topicRound(id, lvl){
+  const L = (TOPICS.find(t => t.id === id) || TOPICS[0]).rounds;
   if (lvl < L.length) return L[lvl];
-  const lo = Math.max(L.length - Math.ceil(L.length / 3), Math.min(from, L.length - 1) - 2);
-  return L[lo + (lvl - L.length) % (L.length - lo)];
+  const h = Math.ceil(L.length / 2);
+  return L[L.length - h + (lvl - L.length) % h];                // past the end: the harder half again
 }
 function planRound(){
-  const i = G.ri++, sel = G.topics, id = sel[i % sel.length];
-  const from = startAt(topic(id), G.grade), rd = {i, def: topicRound(id, from + Math.floor(i / sel.length), from), answered: 0, right: 0, used: new Set()};
+  const i = G.ri++, sel = G.topics, rd = {i, def: topicRound(sel[i % sel.length], Math.floor(i / sel.length)), answered: 0, right: 0, used: new Set()};
   G.plan.push({kind: 'banner', rd});
   for (let q = 0; q < PER; q++) { G.plan.push({kind: 'q', rd}); if (i > 0 && q < PER - 1 && R() < .35) G.plan.push({kind: 'obs'}); }
 }
@@ -524,7 +451,7 @@ function start(){
   G.objs = G.objs.filter(o => !(o.k in RUN_OBJS));
   Object.assign(G, {state: 'run', el: 0, dist: 0, pts: 0, lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0,
     lionNear: 2.2, strikes: 0, heal: 0, ct: 0, hop: 0, since: 0, gap: 24, speed: 9, plan: [], ri: 0, cur: null, perfect: 0,
-    grade: S.grade, topics: picked()});
+    topics: TOPICS.map(t => t.id).filter(id => S.topics.includes(id))});
   let z = ZH + 20; rowMath(z);
   while (z + G.gap < ZFAR) { z += G.gap; rowMath(z); }
   G.since = ZFAR - z;
@@ -568,7 +495,7 @@ function collide(){
 }
 function over(){
   G.state = 'over'; sfx.musicOff(); sfx.lose();
-  const m = Math.floor(G.dist), key = bestKey(G.grade, G.topics), nb = G.pts > (S.bests[key] || 0);
+  const m = Math.floor(G.dist), key = G.topics.join('+'), nb = G.pts > (S.bests[key] || 0);
   if (nb) { S.bests[key] = G.pts; save(); }
   $('#oDist').textContent = m; $('#oLv').textContent = G.pts;
   $('#oBest').textContent = nb ? 'New best!' : `Best: ${S.bests[key] || 0} points`;
@@ -582,18 +509,9 @@ function show(id){
   $('#hud').hidden = G.state === 'title';
   menuUI();
 }
-const picked = () => TOPICS.filter(t => S.topics.includes(t.id) && offered(t, S.grade)).map(t => t.id);
-const bestKey = (g, topics) => `${GRADES[g]}:${topics.join('+')}`;
-function setGrade(g){                                             // keep only topics offered at this grade (at least one)
-  S.grade = g; S.topics = picked();
-  if (!S.topics.length) S.topics = [TOPICS.find(t => offered(t, g)).id];
-  save(); menuUI();
-}
 function menuUI(){
   for (const b of document.querySelectorAll('#pick button')) b.setAttribute('aria-pressed', S.topics.includes(b.dataset.t));
-  $('#grade').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', +b.dataset.g === S.grade));
-  for (const b of document.querySelectorAll('#pick button')) b.hidden = !offered(topic(b.dataset.t), S.grade);
-  const b = S.bests[bestKey(S.grade, picked())];
+  const b = S.bests[TOPICS.map(t => t.id).filter(id => S.topics.includes(id)).join('+')];
   $('#tBest').textContent = b ? `Best for this pick: ${b} points` : '';
   $('#bMus').textContent = 'Music: ' + (S.music ? 'on' : 'off'); $('#bSnd2').textContent = 'Sounds: ' + (S.sfx ? 'on' : 'off');
   const on = S.music || S.sfx; $('#bSnd').classList.toggle('off', !on); $('#bSnd').setAttribute('aria-label', on ? 'Sound on' : 'Sound off');
@@ -842,8 +760,8 @@ function num(o){
   circ(x, y + .07 * s, r, 'rgba(0,0,0,.2)'); circ(x, y, r, o.glow ? '#3fa34d' : o.bad ? '#c8412f' : '#ff8a3d');
   ctx.lineWidth = Math.max(1, .06 * s); ctx.strokeStyle = o.glow ? '#eaffd8' : 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, r * .88, 0, TAU); ctx.stroke();
   ell(x + .18 * s, y - r * .98, .16 * s, .065 * s, -.5, '#4caf50');
-  ctx.fillStyle = '#fff'; const label = numTxt(o.v); ctx.font = `${Math.max(6, (label.length > 3 ? .42 : label.length > 2 ? .5 : .6) * s)}px 'Lilita One',Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(label, x, y + .03 * s, r * 1.75);
+  ctx.fillStyle = '#fff'; ctx.font = `${Math.max(6, (o.v > 99 ? .5 : .6) * s)}px 'Lilita One',Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(o.v, x, y + .03 * s, r * 1.75);
 }
 function banner(o){                                        // an arch over the path naming the round's rule
   const z = o.z;
@@ -918,10 +836,9 @@ const setSound = (music, fx) => { S.music = music; S.sfx = fx; save(); sfx.wake(
 $('#bMus').onclick = () => setSound(!S.music, S.sfx);
 $('#bSnd2').onclick = () => setSound(S.music, !S.sfx);
 $('#bSnd').onclick = () => { const on = !(S.music || S.sfx); setSound(on, on); };
-for (const b of document.querySelectorAll('#grade button')) b.onclick = () => setGrade(+b.dataset.g);
 for (const b of document.querySelectorAll('#pick button')) b.onclick = () => {
   const t = b.dataset.t, i = S.topics.indexOf(t);
-  if (i < 0) S.topics.push(t); else if (picked().length > 1) S.topics.splice(i, 1);       // at least one stays picked
+  if (i < 0) S.topics.push(t); else if (S.topics.length > 1) S.topics.splice(i, 1);      // at least one stays picked
   save(); menuUI();
 };
 $('#bPlay').onclick = start; $('#bAgain').onclick = start; $('#bResume').onclick = resume; $('#bPause').onclick = pause;
@@ -938,14 +855,13 @@ function frame(now){
 }
 
 // Test hooks for scripted checks.
-window.NN = {G, S, ZG, ZH, LANE, hitZ, TOPICS, topicRound, rowNums, sfx, startAt, offered, setGrade, numTxt, start, act, ob, update, draw, toMenu,
+window.NN = {G, S, ZG, ZH, LANE, hitZ, TOPICS, topicRound, rowNums, sfx, start, act, ob, update, draw, toMenu,
   step: sec => { for (let t = 0; t < sec; t += STEP) update(STEP); }};
 
 function boot(d){
   if (d && d.bests) for (const k in d.bests) S.bests[k] = Math.max(S.bests[k] || 0, +d.bests[k] || 0);
-  S.grade = Number.isInteger(S.grade) && S.grade >= 0 && S.grade <= 6 ? S.grade : 3;
   S.topics = (Array.isArray(S.topics) ? S.topics : []).filter(id => TOPICS.some(t => t.id === id));
-  if (!picked().length) S.topics = [TOPICS.find(t => offered(t, S.grade)).id];
+  if (!S.topics.length) S.topics = ['times'];
   for (let z = 3; z < ZFAR; z += 1.5) G.objs.push(scenery(z));
   show('#menu'); requestAnimationFrame(frame);
 }
