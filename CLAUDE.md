@@ -226,17 +226,18 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   drawn corner by corner (`quad`, `bar`). The giraffe's body never leaves the middle lane: only the neck moves
   (`G.lane`, `G.hx`). Obstacles meet it at different depths (`hitZ()`): vines, trees, leaves, number fruit and gates
   at the head (`ZH`), branches at the neck (`ZN`), logs at the legs.
-- A hit brings the lion close (`G.lionNear`, 7 s in Classic, 4.5 s in Math); a second hit while it's close ends the run.
-  In Math a missed gate counts as a hit, and three missed gates in a row (`G.miss`) end the run too.
-- Math mode: the run is cut into stretches (`newSeg()`): two or three rows of number fruit (+ − × ÷ across all three
-  lanes; ducking or jumping skips a row; a ÷ that doesn't divide does nothing), then a gate with a rule. The rule is
-  chosen after the fruit (`chooseRule()` over every route from `ends()`) so at least one route works, the starting
-  number alone doesn't, and at most half the routes do. Passing a gate hands you the next stretch's starting number.
-  `level()` adds ×, then ÷ with factor, square and prime rules, then negatives. The side panel (`planUI()`) shows the
-  rule, the rows still ahead and your number. Best scores: `best` (meters, Classic) and `bestM` (gates, Math).
+- A hit brings the lion close for 7 s (`G.lionNear`); a second hit while it's close ends the run (both modes).
+- Math mode runs rounds of 10 (`PER`). Each round has one rule from `ROUNDS` (even, multiples of 3 to 9, primes,
+  squares, divisible by 11/12/15, factors of 36/48), easiest first; past the end, its harder half repeats with bigger
+  numbers (`roundDef()`). An arch (`banner`) names the rule as the round starts, and the pill at the top (`ruleUI()`)
+  shows it with progress. Each row has three number fruit and exactly one fits (`rowNums()` picks tricky wrong ones
+  close to a fitting number, or odd numbers for primes). Right: +10. Wrong or missed: the right fruit turns green and a
+  toast says why ("27 is a multiple of 3"). All 10 right: +50 bonus (`BONUS`). Wrong answers never bring the lion;
+  only obstacles do, and those start in round 2. Best scores: `best` (meters, Classic) and `bestM` (points, Math).
 - Storage key `neck-and-neck`, caches `neck-and-neck-v*`. `window.NN` exposes test hooks (`start`, `act`, `update`,
-  `step`, `ob`, `newSeg`, `ends`, `apply`, `hitZ`). A scripted bot that plans routes passed every gate in 6-minute
-  runs, and one dodging bot survived 200 s at top speed in Classic; rerun those after changing numbers.
+  `step`, `ob`, `hitZ`, `ROUNDS`, `roundDef`, `rowNums`). A bot that always picks the fitting fruit got a perfect bonus
+  in every round of 7-minute Math runs, and a dodging bot survived 200 s at top speed in Classic; rerun those after
+  changing numbers.
 
 ## Adding a new game
 
