@@ -78,7 +78,8 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   rhythm (`.tw`, `--t` and `--d` per bulb), and blink fast during Surprise me), and each game
   taped up as a photo (`.snap`, tape in the game's `accent`). Font: Baloo 2. Everything is centered, and every
   game should fit on the first screen of a phone (390×844 portrait, 844×390 and 667×375 landscape) and an
-  upright tablet (two by two); check those sizes after adding a game. The board's width follows how many
+  upright tablet (two by two, or three across once more than four games show: `body.many`, set in `apply()`, also
+  shortens phone photos and fits five in a row on a phone on its side); check those sizes after adding a game. The board's width follows how many
   photos are showing (`--n`, `--tw`), so they stay centered.
 - Controls: category chips (from `category`; `#toddlers` etc. in the address opens filtered), Two players
   (games whose `players` includes 2), Surprise me (a spotlight hops across the photos and offers the one it
