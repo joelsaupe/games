@@ -20,6 +20,7 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
 bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
 detour/           Detour (tower defense where your towers are the maze; Meadow and Crossroads maps)
 neck-and-neck/    Neck & Neck (giraffe math runner for grades K to 6: pick topics, grab the right answer)
+peekaboo-pairs/   Peekaboo Pairs (toddler memory game), plus voice/ for optional recorded voice clips
 .nojekyll         serve files as-is (keep it)
 CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep it)
 ```
@@ -170,6 +171,42 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   Recorded voice clips avoid the speech voice entirely, which is the best fix.
 - It owns the `bath-bedtime` storage key and the `bath-bedtime-v*` caches. `window.BB` exposes
   test hooks (scene switching, `scene.dbg()`, spoken lines in `BB.SAID`).
+
+## Peekaboo Pairs notes
+
+- A first memory game for a 2-year-old, built on the same rules as Bath & Bedtime: nothing can be lost, no
+  timers, no text she needs to read, and every tap does something (a tap on a matched or open card wiggles it
+  and plays its sound again; a tap on empty space sparkles). Narration is optional and off by default.
+- Flow: start screen (Play) → theme picker (`THEMES`, one tile each, drawn by `TILE_ART`) → a round → a
+  celebration, then the picker comes back by itself. The home button (top left, press and hold) returns to the
+  picker; the moon (top right, press and hold) opens the grown-up panel. "More games" is only on the start
+  screen (press and hold) and in that panel.
+- Themes: Animals, Fairy tales, Colors, Numbers, Shapes, Fruit, Things that go, and Mix it up (`mixItems()`
+  takes cards from different themes). Every card (`mk()`) has an `id` unique across themes, a `word`, a spoken
+  `say` line, its own sound `snd` (a case in `cardSound()`; colors are xylophone notes `x<Hz>`, numbers ding
+  `n<N>` times) and `art` from `ART`. All art is original SVG on a 200×200 grid with the `OL` outline.
+  A theme needs at least 6 cards so the 12-card board can be filled.
+- Rounds (`startRound()`): deal, then a peek (`peek()`: every card shows for a moment, then "Peekaboo!"; a tap
+  ends it early), then play. `G.open` holds face-up cards still waiting for a partner. A tap while two
+  mismatched cards are up flips them back at once; a palm landing on several cards flips only one
+  (`G.lastFlip`, 230 ms). After two misses in a row, flipping a card makes its partner glow (`hint` class,
+  Settings "Helping hints"). The idle guide (ring and tapping hand) shows after `GUIDE_WAIT` seconds with no
+  tap, pointing at the partner when one card is up. Timers go through `later()`, which drops anything
+  scheduled for an earlier round (`G.rid`).
+- Board size: Settings "Cards" is Grow (default: 2 pairs, one more pair after each win, up to 4; resets when
+  the app opens) or a fixed 4, 6, 8 or 12 cards. `grid()` picks the column count that gives the biggest cards
+  (cards are `CARD_AR` taller than wide), keeping clear of the two corner buttons (`playArea()`).
+- Sound: Web Audio only. `cardSound()` (animal calls via `syn()`, horns, bells), `sfx()` for flips, matches,
+  misses (soft, never a buzzer) and the win fanfare, and five original tunes in `SONGS` (menu, farm, castle
+  waltz with 6 steps a bar, rainbow, parade) on the same step sequencer as Bath & Bedtime. Same `bus`, `VOLS`
+  and iOS audio handling as Bath & Bedtime. `SLEN` says how long each card sound lasts so the spoken word
+  waits for it.
+- Spoken lines: `LINES`, theme names and each card's `say`; `allPhrases()` must list every one. When you add
+  or change one, regenerate `voice/phrases.txt` from `PP.phrases()` (format `<pid>|<text>`) and tell Joel to
+  rerun `peekaboo-pairs/voice/make-voice.sh`.
+- It owns the `peekaboo-pairs` storage key (settings and the last theme) and the `peekaboo-pairs-v*` caches.
+  `window.PP` exposes test hooks (`PP.play(theme)`, `PP.endPeek()`, `PP.tap(i)`, `PP.pairOf(i)`, `PP.idle(sec)`,
+  `PP.SAID`).
 
 ## Detour notes
 

@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Peekaboo Pairs</title>
+<meta name="claude:search" content="A gentle memory matching game for toddlers. Flip big picture cards to find pairs of farm animals, fairy-tale things, colored balloons, numbers with dots to count, shapes with faces, fruit and vehicles. Every card makes its own sound (moo, quack, choo-choo, a xylophone note per color), with music, sparkles, optional spoken words and a board that grows from 4 cards as she gets better.">
+<meta name="theme-color" content="#3a2a6b">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Peekaboo">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ol:#3d2f52;--accent:#ffd86b;--bgc:#3a2a6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bgc);color:#fff;overflow:hidden;overscroll-behavior:none;
+  touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+  font:16px/1.35 "Baloo 2",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",Nunito,system-ui,sans-serif}
+#bg{position:fixed;inset:0}
+#bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#board,#tiles{position:fixed;inset:0}
+#fx{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:3}
+#probe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+
+/* cards: .card is placed by JS (--s is its size), .bob takes the bounces, .flip turns over */
+.card{position:absolute;touch-action:none;cursor:pointer}
+.bob{position:absolute;inset:0}
+.flip{position:absolute;inset:0;transform:perspective(900px) rotateY(0deg);transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transition:transform .46s cubic-bezier(.3,1.4,.5,1)}
+.card.up .flip{transform:perspective(900px) rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:calc(var(--s) * .14);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:calc(var(--s) * .03 + 1px) solid var(--ol);overflow:hidden;box-shadow:0 calc(var(--s) * .045) 0 rgba(40,25,70,.32)}
+.face svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.front{transform:rotateY(180deg);background:#fffaf0}
+.back{background:var(--back,#ff9f43)}
+.card.done .front{background:#fff6cf;box-shadow:0 0 0 calc(var(--s) * .035) #ffd23f,0 0 calc(var(--s) * .16) rgba(255,226,110,.9)}
+.badge{position:absolute;right:-6%;top:-5%;width:30%;height:calc(var(--s) * .3);transform:rotateY(180deg) scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none}
+.card.done .badge{transform:rotateY(180deg) scale(1)}
+.card.hint .bob{animation:hint 1s ease-in-out infinite}
+.card.hint .back{box-shadow:0 0 0 calc(var(--s) * .04) #fff,0 0 calc(var(--s) * .22) #fff7b0}
+@keyframes hint{50%{transform:translateY(-5%) scale(1.06)}}
+
+/* theme picker tiles */
+.tile{position:absolute;border:0;padding:0;background:none;cursor:pointer;touch-action:none;font:inherit;color:inherit}
+.tile .in{position:absolute;inset:0;border-radius:calc(var(--s) * .16);background:#fffaf0;border:calc(var(--s) * .03 + 1px) solid var(--ol);
+  box-shadow:0 calc(var(--s) * .05) 0 rgba(40,25,70,.32);overflow:hidden}
+.tile .in::before{content:'';position:absolute;left:0;right:0;bottom:0;height:24%;background:var(--back)}
+.tile svg{position:absolute;left:8%;top:3%;width:84%;height:74%}
+.tile span{position:absolute;left:0;right:0;bottom:2%;height:22%;display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:#fff;font-size:calc(var(--s) * .13);text-shadow:0 2px 0 rgba(61,47,82,.55);white-space:nowrap}
+.tile.last .in{box-shadow:0 0 0 calc(var(--s) * .03) #fff,0 calc(var(--s) * .05) 0 rgba(40,25,70,.32)}
+
+/* overlays */
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,26px);text-align:center;
+  padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.ov[hidden]{display:none}
+#menu{z-index:2}
+h1{margin:0;font-size:clamp(44px,11vmin,96px);line-height:.95;font-weight:800;color:#fff;letter-spacing:.5px;
+  text-shadow:0 4px 0 var(--ol),0 -2px 0 var(--ol),3px 0 0 var(--ol),-3px 0 0 var(--ol),0 12px 26px rgba(0,0,0,.25)}
+h1 b{display:inline-block;font-weight:800}
+h1 .p2{color:var(--accent)}
+.peek{display:flex;gap:clamp(8px,2.5vmin,22px);align-items:center;justify-content:center}
+.mini{width:clamp(52px,15vmin,130px);height:clamp(52px,15vmin,130px);position:relative;--s:clamp(52px,15vmin,130px);flex:none}
+.mini .face{transform:none}
+.mini.a{transform:rotate(-8deg)}.mini.b{transform:rotate(7deg) translateY(6%)}
+#bPlay{width:clamp(110px,26vmin,180px);height:clamp(110px,26vmin,180px);border-radius:50%;border:6px solid var(--ol);padding:0;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,#fff 0 11%,#ffe9a0 12%,#ffc93d 72%,#ffb21f);box-shadow:0 10px 0 rgba(61,47,82,.45);
+  display:grid;place-items:center;animation:bounce 2.2s ease-in-out infinite;touch-action:manipulation}
+#bPlay svg{width:44%;height:44%;margin-left:8%}
+@keyframes bounce{50%{transform:translateY(-10px) scale(1.04)}}
+.tip{margin:0;font-size:15px;max-width:30em;font-weight:600;text-shadow:0 1px 3px rgba(40,25,70,.55)}
+.back-link{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:inline-flex;align-items:center;
+  min-height:44px;padding:0 16px;border-radius:99px;background:rgba(40,25,80,.35);color:#fff;font-weight:700;font-size:15px;text-decoration:none;
+  border:0;cursor:pointer;overflow:hidden;isolation:isolate;font-family:inherit;touch-action:none;-webkit-touch-callout:none}
+.back-link[hidden]{display:none}
+.back-link .fill{position:absolute;inset:0;z-index:-1;background:rgba(255,216,107,.6);transform-origin:left;transform:scaleX(var(--p,0))}
+#fade{position:fixed;inset:0;background:var(--bgc);opacity:0;pointer-events:none;transition:opacity .38s ease;z-index:8}
+#fade.on{opacity:1;pointer-events:auto}
+
+/* press-and-hold buttons: the moon (grown-up settings) and home (back to the picker) */
+.hold{position:fixed;top:max(10px,env(safe-area-inset-top));width:50px;height:50px;padding:0;border:0;border-radius:50%;
+  background:rgba(40,25,80,.32);display:grid;place-items:center;cursor:pointer;touch-action:none;z-index:5}
+.hold[hidden]{display:none}
+.hold svg{width:50px;height:50px;grid-area:1/1;pointer-events:none}
+.hold .ring{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:138;stroke-dashoffset:138;
+  transform:rotate(-90deg);transform-origin:25px 25px}
+#gate{right:max(10px,env(safe-area-inset-right))}
+#home{left:max(10px,env(safe-area-inset-left))}
+
+/* grown-up panel */
+#panel{background:rgba(30,20,60,.62);z-index:7}
+.sheet{background:#fff;color:var(--ol);border-radius:26px;padding:18px 20px 16px;width:min(400px,94vw);max-height:100%;overflow-y:auto;
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:left;touch-action:pan-y}
+.sheet h2{margin:0;font-size:24px;line-height:1.1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:17px;font-weight:600}
+.tog{width:58px;height:34px;border-radius:99px;border:0;background:#cfd3e6;position:relative;cursor:pointer;flex:none;padding:0}
+.tog::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}
+.tog.on{background:#5fbf7a}.tog.on::after{left:28px}
+.btn{font:inherit;font-weight:700;font-size:17px;border:0;border-radius:99px;padding:11px 18px;cursor:pointer;background:#3a2a6b;color:#fff;
+  text-align:center;text-decoration:none;touch-action:manipulation}
+.btn.ghost{background:#eef0f8;color:var(--ol)}
+.btn[hidden]{display:none}
+.two{display:flex;gap:8px}.two .btn{flex:1}
+.small{font-size:13px;opacity:.75;margin:0;line-height:1.35}
+.voice select{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 12px;border-radius:14px;border:2px solid #dfe2ef;background:#fff;color:var(--ol)}
+.try{padding:8px 18px;flex:none}
+.seg{display:flex;gap:3px;background:#eef0f8;border-radius:99px;padding:4px;flex:none}
+.seg button{font:inherit;font-size:15px;font-weight:700;border:0;border-radius:99px;padding:6px 10px;background:none;color:var(--ol);cursor:pointer;touch-action:manipulation}
+.seg button.on{background:#3a2a6b;color:#fff}
+/* a short, wide screen (phone on its side): two columns so the panel fits without scrolling */
+@media (max-height:520px) and (min-width:560px){
+  .sheet{width:min(720px,96vw);display:grid;grid-template-columns:1fr 1fr;column-gap:26px;row-gap:6px;padding:12px 18px}
+  .sheet h2{font-size:20px}
+  .sheet .wide{grid-column:1/-1}
+  .row{font-size:16px}
+  .btn{padding:9px 16px}
+}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="board"></div>
+<div id="tiles" hidden></div>
+<canvas id="fx"></canvas>
+<div id="probe"></div>
+<div class="ov" id="menu">
+  <button class="back-link" id="moreTop" hidden aria-label="More games (press and hold)"><span class="fill"></span><span class="lbl">&larr; More games</span></button>
+  <div class="peek"><div class="mini a" id="miniA"></div><h1><b>Peekaboo</b><br><b class="p2">Pairs</b></h1><div class="mini b" id="miniB"></div></div>
+  <button id="bPlay" aria-label="Play"><svg viewBox="0 0 40 40"><path d="M9 5 L35 20 L9 35 Z" fill="#fff" stroke="#3d2f52" stroke-width="4" stroke-linejoin="round"/></svg></button>
+  <p class="tip">Flip the cards and find the matching pairs.<br>Grown-ups: press and hold the moon for settings.</p>
+</div>
+<button class="hold" id="home" hidden aria-label="Pick another game (press and hold)">
+  <svg viewBox="0 0 50 50"><g fill="#fff" stroke="#3d2f52" stroke-width="2.5"><rect x="13" y="13" width="10" height="10" rx="3"/><rect x="27" y="13" width="10" height="10" rx="3"/><rect x="13" y="27" width="10" height="10" rx="3"/><rect x="27" y="27" width="10" height="10" rx="3"/></g><circle class="ring" cx="25" cy="25" r="22"/></svg>
+</button>
+<button class="hold" id="gate" aria-label="Grown-up settings (press and hold)">
+  <svg viewBox="0 0 50 50"><path d="M28 13 A12.5 12.5 0 1 0 37 32 A10 10 0 1 1 28 13 Z" fill="#ffe7a0"/><circle class="ring" cx="25" cy="25" r="22"/></svg>
+</button>
+<div class="ov" id="panel" hidden>
+  <div class="sheet">
+    <h2 class="wide">Grown-ups</h2>
+    <div class="row wide"><span>Cards</span><div class="seg" id="sizeSeg" role="group" aria-label="Cards"><button data-v="grow">Grow</button><button data-v="2">4</button><button data-v="3">6</button><button data-v="4">8</button><button data-v="6">12</button></div></div>
+    <p class="small wide">Grow starts with 4 cards and adds a pair after each win, up to 8.</p>
+    <div class="row"><span>Peek at the start</span><button class="tog" id="tPeek" aria-label="Peek at the start"></button></div>
+    <div class="row"><span>Helping hints</span><button class="tog" id="tHelp" aria-label="Helping hints"></button></div>
+    <div class="row"><span>Sound effects</span><button class="tog" id="tSnd" aria-label="Sound effects"></button></div>
+    <div class="row"><span>Music</span><button class="tog" id="tMus" aria-label="Music"></button></div>
+    <div class="row"><span>Volume</span><div class="seg" id="volSeg" role="group" aria-label="Volume"><button data-v="quiet">Quiet</button><button data-v="medium">Medium</button><button data-v="loud">Loud</button></div></div>
+    <div class="row"><span>Spoken words</span><button class="tog" id="tVoice" aria-label="Spoken words"></button></div>
+    <div class="row voice"><select id="selVoice" aria-label="Voice"></select><button class="btn ghost try" id="bTry">Try</button></div>
+    <p class="small" id="voiceNow"></p>
+    <button class="btn" id="bClose">Back to the game</button>
+    <div class="two"><button class="btn ghost" id="bPick">Pick a game</button><a class="btn ghost" id="more" href="../" hidden>More games</a></div>
+    <p class="small wide">To keep little hands inside the game on iPhone or iPad, turn on Guided Access (Settings &rarr; Accessibility &rarr; Guided Access), then triple-click the side or Home button.</p>
+  </div>
+</div>
+<div id="fade"></div>
+<script>
+'use strict';
+/* ---------- basics ---------- */
+const $ = q => document.querySelector(q);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const pick = a => a[Math.random() * a.length | 0];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const OL = '#3d2f52';
+const fx = $('#fx'), fctx = fx.getContext('2d');
+let W = 0, H = 0, U = 1, SAFE = {t: 0, r: 0, b: 0, l: 0};
+function measure(){
+  W = innerWidth; H = innerHeight; U = clamp(Math.min(W, H) / 420, .7, 2.2);
+  const d = Math.min(window.devicePixelRatio || 1, 2.5);
+  fx.width = Math.round(W * d); fx.height = Math.round(H * d); fctx.setTransform(d, 0, 0, d, 0, 0);
+  const cs = getComputedStyle($('#probe'));
+  SAFE = {t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0};
+}
+function starD(r, ir = r * .45, n = 5){
+  let d = '';
+  for (let i = 0; i < n * 2; i++){ const a = -Math.PI / 2 + i * Math.PI / n, rr = i % 2 ? ir : r; d += (i ? 'L' : 'M') + (Math.cos(a) * rr).toFixed(1) + ' ' + (Math.sin(a) * rr).toFixed(1); }
+  return d + 'Z';
+}
+
+/* ---------- settings (keys are namespaced by slug: every game shares one website) ---------- */
+const KEY = 'peekaboo-pairs';
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+const S = Object.assign({snd: true, music: true, vol: 'medium', voice: false, voiceURI: '', size: 'grow', peek: true, help: true, last: 'animals'}, load());
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({snd: S.snd, music: S.music, vol: S.vol, voice: S.voice, voiceURI: S.voiceURI,
+  size: S.size, peek: S.peek, help: S.help, last: S.last})); } catch (e) {} }
+// Game volume, set in the grown-up panel: scales sound effects, music, recorded voice and the speech voice.
+const VOLS = {quiet: {out: .35, voice: .4}, medium: {out: .7, voice: .7}, loud: {out: 1.2, voice: 1}};
+const vset = () => VOLS[S.vol] || VOLS.medium;
+
+/* ---------- sound: Web Audio synth, no audio files ---------- */
+// Sound effects (mg), music (musG) and recorded voice all go through one compressor (bus), which
+// keeps them even and loud enough on a phone or tablet speaker.
+let ac = null, bus = null, outG = null, mg = null, musG = null, nb = null, acStale = false, lastSfxT = 0;
+function audioInit(){
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  // iOS can leave web audio silent after the app has been in the background, even while it says it's
+  // running. After a long time away, start a fresh audio context on the next tap.
+  if (ac && acStale){ acStale = false; try { ac.close(); } catch (e) {} ac = null; vg = null; MUS.next = 0; }
+  if (ac){ if (ac.state !== 'running') ac.resume().catch(() => {}); return; }
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+  try {
+    ac = new C();
+    bus = ac.createDynamicsCompressor(); bus.threshold.value = -20; bus.knee.value = 12; bus.ratio.value = 4; bus.attack.value = .003; bus.release.value = .2;
+    outG = ac.createGain(); outG.gain.value = vset().out; bus.connect(outG); outG.connect(ac.destination);
+    mg = ac.createGain(); mg.gain.value = S.snd ? 1 : 0; mg.connect(bus);
+    musG = ac.createGain(); musG.gain.value = 0; musG.connect(bus);
+    nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(); s.buffer = ac.createBuffer(1, 1, 22050); s.connect(ac.destination); s.start(0);
+    // The speech voice and other apps can interrupt web audio on iOS; pick it back up when possible.
+    ac.onstatechange = () => { if (ac && ac.state !== 'running' && !document.hidden) setTimeout(keepAudio, 500); };
+    musLevel();
+  } catch (e) { ac = null; }
+}
+function keepAudio(){ if (ac && ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {}); }
+function tone(f, dur, o = {}){
+  const t = ac.currentTime + (o.at || 0), osc = ac.createOscillator(), g = ac.createGain();
+  osc.type = o.type || 'sine'; osc.frequency.setValueAtTime(f, t);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.glide || dur));
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .3, t + (o.atk || .006)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  osc.connect(g); g.connect(mg); osc.start(t); osc.stop(t + dur + .05);
+}
+function noise(dur, o = {}){
+  const t = ac.currentTime + (o.at || 0), s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nb; fl.type = o.type || 'bandpass'; fl.frequency.setValueAtTime(o.f || 1000, t);
+  if (o.f2) fl.frequency.exponentialRampToValueAtTime(o.f2, t + dur);
+  fl.Q.value = o.q || 1;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.vol || .3, t + (o.atk || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(fl); fl.connect(g); g.connect(mg); s.start(t, Math.random()); s.stop(t + dur + .05);
+}
+function bell(f, at, vol = .2, dur = 1.4){
+  tone(f, dur, {at, vol}); tone(f * 2.01, dur * .6, {at, vol: vol * .28}); tone(f * 3, dur * .3, {at, vol: vol * .1});
+}
+function mallet(f, at = 0, vol = .26){ tone(f, .55, {at, vol}); tone(f * 4, .08, {at, vol: vol * .25}); tone(f, .3, {at, vol: vol * .4, type: 'triangle'}); }
+// A shaped voice for animal calls and horns: an oscillator whose pitch follows f (pairs of [time, Hz]),
+// through an optional filter whose cutoff follows fl.f, with optional vibrato (vib) and tremolo (am).
+function syn(o){
+  const t0 = ac.currentTime + (o.at || 0), dur = o.dur, osc = ac.createOscillator(), g = ac.createGain(), stop = t0 + dur + .08;
+  osc.type = o.type || 'sawtooth';
+  o.f.forEach(([t, f], i) => i ? osc.frequency.linearRampToValueAtTime(f, t0 + t) : osc.frequency.setValueAtTime(f, t0 + t));
+  let node = osc;
+  if (o.vib){ const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1]; l.connect(lg); lg.connect(osc.frequency); l.start(t0); l.stop(stop); }
+  if (o.fl){
+    const fl = ac.createBiquadFilter(); fl.type = o.fl.type || 'bandpass'; fl.Q.value = o.fl.q || 1;
+    o.fl.f.forEach(([t, f], i) => i ? fl.frequency.linearRampToValueAtTime(f, t0 + t) : fl.frequency.setValueAtTime(f, t0 + t));
+    node.connect(fl); node = fl;
+  }
+  if (o.am){
+    const a = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain();
+    a.gain.value = 1 - o.am[1] / 2; l.frequency.value = o.am[0]; lg.gain.value = o.am[1] / 2; l.connect(lg); lg.connect(a.gain); l.start(t0); l.stop(stop);
+    node.connect(a); node = a;
+  }
+  const atk = o.atk || .02, rel = o.rel || Math.min(.2, dur * .4);
+  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(o.vol || .25, t0 + atk);
+  g.gain.setValueAtTime(o.vol || .25, t0 + Math.max(atk, dur - rel)); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  node.connect(g); g.connect(mg); osc.start(t0); osc.stop(stop);
+}
+const NOTE = {C4: 261.63, G4: 392, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98};
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
+
+/* ---------- background music: original tunes on a tiny step sequencer ----------
+   Each tune is 8 bars of eighth notes (6 a bar for the waltz). Notes are written like 'E5'; '.' is a rest.
+   It plays under the game and ducks under the voice. */
+const MUS = {song: null, step: 0, next: 0, count: 0};
+const NN = {C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11};
+const mf = m => 440 * Math.pow(2, (m - 69) / 12);
+const nm = s => 12 * (+s.slice(-1) + 1) + NN[s[0]];
+const CH = {C: [60, 64, 67], Am: [57, 60, 64], F: [57, 60, 65], G: [55, 59, 62], Dm: [57, 62, 65], Em: [55, 59, 64]};
+const BASS = {C: 48, Am: 45, F: 53, G: 55, Dm: 50, Em: 52};
+const SONGS = {
+  menu: {bpm: 100, inst: 'mallet', mel: .24, pad: .05, bass: .08, lvl: .3,
+    chords: ['C', 'G', 'Am', 'F', 'C', 'F', 'G', 'C'],
+    bars: ['E5 . G5 . C6 . G5 .', 'D5 . G5 . B5 . G5 .', 'C6 . A5 . E5 . A5 .', 'F5 . A5 . C6 . . .',
+           'G5 . E5 . C5 . E5 .', 'A5 . F5 . C6 . A5 .', 'G5 . B5 . D6 . B5 .', 'C6 . . . G5 . . .']},
+  farm: {bpm: 116, inst: 'pluck', mel: .24, pad: .04, bass: .09, lvl: .24, tick: true,
+    chords: ['C', 'F', 'C', 'G', 'C', 'F', 'G', 'C'],
+    bars: ['C5 . C5 . E5 G5 E5 .', 'F5 . A5 . A5 G5 F5 .', 'E5 . G5 . C6 . G5 .', 'D5 . . B4 D5 . . .',
+           'E5 . E5 . G5 A5 G5 .', 'F5 . A5 . C6 . A5 .', 'G5 . F5 . E5 . D5 .', 'C5 . E5 . C5 . . .']},
+  castle: {bpm: 120, steps: 6, inst: 'box', mel: .2, pad: .05, bass: .06, lvl: .26,
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Em', 'F', 'G'],
+    bars: ['E5 . G5 . C6 .', 'B5 . A5 . . .', 'A5 . C6 . F5 .', 'G5 . . . D5 .',
+           'E5 . G5 . C6 .', 'D6 . C6 . B5 .', 'A5 . F5 . D5 .', 'G5 . . . . .']},
+  rainbow: {bpm: 104, inst: 'mallet', mel: .22, pad: .05, bass: .08, lvl: .24,
+    chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'],
+    bars: ['G5 . E5 G5 . . C6 .', 'C6 . A5 . E5 . . .', 'F5 . A5 C6 . . A5 .', 'G5 . . . D5 . . .',
+           'E5 . G5 E5 . . C5 .', 'E5 . A5 . C6 . . .', 'A5 . C6 A5 F5 . A5 .', 'B5 . D6 . G5 . . .']},
+  parade: {bpm: 120, inst: 'pluck', mel: .22, pad: .04, bass: .1, lvl: .24, tick: true,
+    chords: ['C', 'C', 'G', 'G', 'C', 'F', 'G', 'C'],
+    bars: ['C5 . C5 . G4 . C5 .', 'E5 . E5 . C5 . E5 .', 'D5 . D5 . B4 . D5 .', 'G5 . . . G4 . . .',
+           'C5 . E5 . G5 . C6 .', 'A5 . F5 . A5 . C6 .', 'G5 . F5 . E5 . D5 .', 'C5 . G4 . C5 . . .']},
+};
+function mtone(f, t, dur, v, type = 'sine', atk = .005){
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(musG); o.start(t); o.stop(t + dur + .05);
+}
+const INST = {
+  mallet: (f, t, v) => { mtone(f, t, .45, v); mtone(f * 4, t, .07, v * .22); mtone(f, t, .25, v * .35, 'triangle'); },
+  pluck: (f, t, v) => { mtone(f, t, .32, v, 'triangle'); mtone(f * 2, t, .12, v * .3); },
+  box: (f, t, v) => { mtone(f, t, 1.4, v); mtone(f * 2.01, t, .7, v * .3); mtone(f * 3, t, .3, v * .1); },
+};
+function bassN(m, t, v){
+  const o = ac.createOscillator(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = 'sawtooth'; o.frequency.value = mf(m); fl.type = 'lowpass'; fl.frequency.value = 800;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .42);
+  o.connect(fl); fl.connect(g); g.connect(musG); o.start(t); o.stop(t + .47);
+}
+function tick(t, v){
+  const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = nb; fl.type = 'highpass'; fl.frequency.value = 6000;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .002); g.gain.exponentialRampToValueAtTime(.0001, t + .05);
+  s.connect(fl); fl.connect(g); g.connect(musG); s.start(t, Math.random()); s.stop(t + .08);
+}
+function playStep(sg, step, t, spb){
+  const n = sg.steps || 8, bar = Math.floor(step / n) % sg.bars.length, s = step % n, ch = sg.chords[bar];
+  if (s === 0) for (const m of CH[ch]) mtone(mf(m), t, spb * n, sg.pad / 3, 'triangle', .25);
+  if (n === 6){ if (s === 0) bassN(BASS[ch], t, sg.bass); else if (s === 2 || s === 4) for (const m of CH[ch]) mtone(mf(m + 12), t, .18, sg.pad / 4); }
+  else if (s === 0 || s === 4) bassN(BASS[ch] + (s === 4 ? 7 : 0), t, sg.bass);
+  if (sg.tick && s % 2 === 0) tick(t, s % 4 ? .05 : .03);
+  const tok = sg.bars[bar].split(' ')[s];
+  if (tok && tok !== '.') INST[sg.inst](mf(nm(tok)), t, sg.mel);
+  MUS.count++;
+}
+function musTick(){
+  if (!ac || !musG || !MUS.song || !S.music || ac.state !== 'running') return;
+  const sg = SONGS[MUS.song], spb = 30 / sg.bpm, now = ac.currentTime, len = sg.bars.length * (sg.steps || 8);
+  if (MUS.next < now - .05) MUS.next = now + .05;
+  while (MUS.next < now + .3){
+    try { playStep(sg, MUS.step, MUS.next, spb); } catch (e) {}
+    MUS.next += spb; MUS.step = (MUS.step + 1) % len;
+  }
+}
+let musDuck = 0;
+function musLevel(){
+  if (!ac || !musG) return;
+  const sg = SONGS[MUS.song], v = S.music && sg ? sg.lvl * (talking ? .45 : 1) * (musDuck > performance.now() ? .25 : 1) : 0, t = ac.currentTime;
+  musG.gain.cancelScheduledValues(t); musG.gain.setTargetAtTime(v, t, talking || musDuck ? .08 : .45);
+}
+function musicPlay(name){ if (MUS.song !== name){ MUS.song = name; MUS.step = 0; MUS.next = 0; } musLevel(); }
+// Turn the music down for a moment (under the win fanfare).
+function duck(ms){ musDuck = performance.now() + ms; musLevel(); setTimeout(() => { musDuck = 0; musLevel(); }, ms); }
+
+/* ---------- sound effects ---------- */
+const lastS = {};
+function sfx(n){
+  if (!ac || !S.snd) return;
+  lastSfxT = performance.now();
+  const now = ac.currentTime, gap = {pop: .04, flip: .06, back: .08, boop: .06, sparkle: .05}[n] || 0;
+  if (gap && now - (lastS[n] || 0) < gap) return; lastS[n] = now;
+  try { switch (n){
+    case 'pop': { const f = rnd(500, 900); tone(f, .07, {vol: .2, f2: f * 2.2}); break; }
+    case 'deal': { const f = 420 + (lastS.dealN = ((lastS.dealN || 0) + 1) % 12) * 40; tone(f, .08, {vol: .16, f2: f * 1.8}); break; }
+    case 'flip': noise(.09, {f: 1600, f2: 3600, q: 1.4, vol: .2, atk: .01}); tone(480, .08, {vol: .08, f2: 760}); break;
+    case 'back': noise(.12, {f: 1800, f2: 700, q: 1.2, vol: .14, atk: .015}); break;
+    case 'boop': tone(520, .1, {vol: .14, f2: 760}); break;
+    case 'miss': tone(392, .16, {vol: .1, f2: 370}); tone(330, .22, {vol: .1, at: .16, f2: 300}); break;
+    case 'match': [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6].forEach((f, i) => bell(f, i * .08, .16, 1)); noise(.5, {type: 'highpass', f: 5000, vol: .06, at: .25}); break;
+    case 'win': duck(2600); [NOTE.C5, NOTE.E5, NOTE.G5, NOTE.C6, NOTE.E6, NOTE.G6].forEach((f, i) => bell(f, i * .1, .17, 1.4));
+      [NOTE.C5, NOTE.E5, NOTE.G5].forEach(f => tone(f, 1.6, {at: .65, vol: .07, type: 'triangle', atk: .05}));
+      for (let i = 0; i < 10; i++){ const f = rnd(700, 1300); tone(f, .07, {at: .7 + i * .09 + rnd(0, .05), vol: .1, f2: f * 2}); } break;
+    case 'peek': tone(420, .28, {vol: .2, f2: 900, type: 'triangle'}); tone(900, .32, {vol: .2, f2: 480, at: .3, type: 'triangle'}); break;
+    case 'sparkle': for (let i = 0; i < 5; i++) bell(pick(PENTA) * 2, i * .05, .05, .5); break;
+    case 'chime': bell(pick(PENTA), 0, .15, 1.1); break;
+    case 'whoosh': noise(.5, {f: 380, f2: 1700, q: 1.2, vol: .2, atk: .18}); break;
+    case 'click': noise(.025, {type: 'highpass', f: 2600, vol: .3}); tone(1300, .035, {type: 'square', vol: .04}); break;
+  } } catch (e) {}
+}
+// Each card's own sound: animal calls, horns, xylophone notes, counting dings. Named in the card list below.
+function cardSound(id, at = 0){
+  if (!ac || !S.snd) return;
+  lastSfxT = performance.now() + at * 1000;
+  const T = x => at + x;
+  try { switch (id){
+    // farm animals
+    case 'moo': syn({at: T(0), type: 'sawtooth', f: [[0, 98], [.25, 124], [.9, 108], [1.2, 92]], dur: 1.25, vol: .34, atk: .15, vib: [5, 2],
+      fl: {type: 'lowpass', f: [[0, 260], [.35, 950], [1.2, 330]], q: 5}}); break;
+    case 'oink': for (const s of [0, .24]) syn({at: T(s), type: 'square', f: [[0, 190], [.15, 140]], dur: .17, vol: .32, fl: {type: 'bandpass', f: [[0, 750], [.15, 520]], q: 5}});
+      noise(.12, {at: T(.5), type: 'bandpass', f: 600, q: 3, vol: .12}); break;
+    case 'quack': for (const s of [0, .22]) syn({at: T(s), type: 'sawtooth', f: [[0, 540], [.13, 410]], dur: .16, vol: .4, fl: {type: 'bandpass', f: [[0, 1400], [.13, 950]], q: 5}}); break;
+    case 'baa': syn({at: T(0), type: 'sawtooth', f: [[0, 340], [.65, 300]], dur: .8, vol: .2, atk: .04, vib: [7, 16], am: [9, .7], fl: {type: 'bandpass', f: [[0, 1200], [.7, 800]], q: 3}}); break;
+    case 'meow': syn({at: T(0), type: 'sawtooth', f: [[0, 520], [.25, 780], [.7, 430]], dur: .75, vol: .16, atk: .05, fl: {type: 'bandpass', f: [[0, 900], [.25, 1700], [.7, 800]], q: 3}});
+      syn({at: T(0), type: 'triangle', f: [[0, 520], [.25, 780], [.7, 430]], dur: .75, vol: .12, atk: .05}); break;
+    case 'woof': for (const s of [0, .28]){ syn({at: T(s), type: 'sawtooth', f: [[0, 250], [.05, 330], [.15, 150]], dur: .17, vol: .32, fl: {type: 'lowpass', f: [[0, 1500], [.15, 500]], q: 2}});
+      noise(.1, {at: T(s), type: 'lowpass', f: 900, vol: .18}); } break;
+    case 'ribbit': for (const [s, f] of [[0, 150], [.32, 175]]) syn({at: T(s), type: 'square', f: [[0, f], [.24, f - 12]], dur: .26, vol: .2, am: [32, 1], fl: {type: 'bandpass', f: [[0, 520]], q: 3}}); break;
+    case 'roar': noise(.95, {at: T(0), type: 'lowpass', f: 700, f2: 260, vol: .32, atk: .12});
+      syn({at: T(0), type: 'sawtooth', f: [[0, 110], [.3, 130], [.9, 80]], dur: .95, vol: .2, atk: .1, vib: [7, 6], fl: {type: 'lowpass', f: [[0, 400], [.3, 900], [.9, 300]], q: 3}}); break;
+    // fairy tales
+    case 'dingdong': bell(NOTE.G5, at, .2, 1.6); bell(NOTE.E5, T(.42), .2, 1.8); bell(NOTE.C5, T(.84), .16, 2); break;
+    case 'fanfare': for (const [s, f, d] of [[0, NOTE.C5, .12], [.14, NOTE.C5, .12], [.28, NOTE.E5, .12], [.42, NOTE.G5, .5]])
+      syn({at: T(s), type: 'sawtooth', f: [[0, f]], dur: d, vol: .14, atk: .02, vib: [6, 3], fl: {type: 'lowpass', f: [[0, 1400], [d, 2400]], q: 1}}); break;
+    case 'magic': for (let i = 0; i < 8; i++) bell(PENTA[i], T(i * .06), .1, .8); noise(.6, {at: T(.1), type: 'highpass', f: 6000, vol: .05}); break;
+    case 'rawr': syn({at: T(0), type: 'sawtooth', f: [[0, 150], [.2, 200], [.6, 120]], dur: .65, vol: .24, atk: .05, vib: [14, 10], fl: {type: 'lowpass', f: [[0, 500], [.2, 1500], [.6, 420]], q: 6}});
+      noise(.5, {at: T(.55), f: 500, f2: 2000, q: .8, vol: .14, atk: .1}); break;
+    case 'bling': for (let i = 0; i < 6; i++) bell(PENTA[i + 3], T(i * .045), .09, .9); tone(2400, .5, {at: T(.3), vol: .06, f2: 3600}); break;
+    case 'princefrog': cardSound('ribbit', at); for (let i = 0; i < 3; i++) bell(PENTA[i * 2 + 3], T(.7 + i * .08), .1, 1); break;
+    case 'boing': syn({at: T(0), type: 'sine', f: [[0, 160], [.12, 520], [.5, 380]], dur: .55, vol: .26, atk: .01, vib: [16, 60]}); break;
+    case 'coins': for (let i = 0; i < 7; i++){ const f = rnd(1900, 3200); tone(f, .14, {at: T(i * .07 + rnd(0, .03)), vol: .08}); tone(f * 1.5, .08, {at: T(i * .07), vol: .04}); } break;
+    // shapes
+    case 'bounce': for (let i = 0; i < 3; i++) tone(320, .14, {at: T(i * (.22 - i * .05)), vol: .24 - i * .06, f2: 150}); break;
+    case 'block': for (const s of [0, .2]){ tone(760, .07, {at: T(s), vol: .22, type: 'triangle'}); noise(.03, {at: T(s), type: 'highpass', f: 2000, vol: .18}); } break;
+    case 'ting': for (const s of [0, .36]){ tone(2637, 1.1, {at: T(s), vol: .07}); tone(3951, .7, {at: T(s), vol: .04}); tone(5274, .4, {at: T(s), vol: .02}); } break;
+    case 'twinkle': for (let i = 0; i < 5; i++) bell(PENTA[5 + (i % 3) * 2] , T(i * .1), .08, .7); break;
+    case 'thump': for (const s of [0, .2, .7, .9]) tone(90, .16, {at: T(s), vol: .45, f2: 50}); break;
+    case 'shine': tone(1800, .12, {at: T(0), vol: .1, f2: 3000}); bell(NOTE.G6, T(.1), .1, 1.2); bell(NOTE.E6, T(.22), .07, 1); break;
+    // fruit
+    case 'crunch': for (let i = 0; i < 3; i++) noise(.07, {at: T(i * .13), f: 2600, q: 1.5, vol: .3}); tone(660, .14, {at: T(.5), vol: .1, f2: 880}); break;
+    case 'munch': for (let i = 0; i < 3; i++) noise(.1, {at: T(i * .16), type: 'lowpass', f: 900, vol: .3}); tone(392, .3, {at: T(.55), vol: .1, f2: 523}); break;
+    case 'pops': for (let i = 0; i < 4; i++){ const f = 600 + i * 120; tone(f, .07, {at: T(i * .12), vol: .2, f2: f * 2}); } break;
+    case 'juicy': noise(.35, {at: T(0), type: 'lowpass', f: 1600, f2: 300, vol: .28}); tone(300, .25, {at: T(.3), vol: .14, f2: 700}); break;
+    case 'slide': tone(330, .55, {at: T(0), vol: .14, f2: 880, type: 'triangle'}); noise(.1, {at: T(.55), type: 'lowpass', f: 900, vol: .2}); break;
+    // vehicles
+    case 'beep': for (const s of [0, .22]){ tone(520, .14, {at: T(s), vol: .1, type: 'square'}); tone(660, .14, {at: T(s), vol: .08, type: 'square'}); } break;
+    case 'honk': for (const s of [0, .32]) for (const f of [294, 370]) syn({at: T(s), type: 'sawtooth', f: [[0, f]], dur: .24, vol: .1, fl: {type: 'lowpass', f: [[0, 1200]], q: 1}}); break;
+    case 'choo': for (let i = 0; i < 4; i++) noise(.11, {at: T(i * .16), f: 1300, q: 1, vol: .26}); for (const f of [784, 988]) syn({at: T(.7), type: 'sine', f: [[0, f]], dur: .6, vol: .12, atk: .05, vib: [6, 8]}); break;
+    case 'toot': for (const f of [110, 165]) syn({at: T(0), type: 'sawtooth', f: [[0, f]], dur: 1, vol: .16, atk: .06, fl: {type: 'lowpass', f: [[0, 600]], q: 2}}); break;
+    case 'zoom': noise(1.2, {at: T(0), f: 300, f2: 1600, q: 1.2, vol: .36, atk: .45}); tone(140, 1.1, {at: T(0), vol: .06, type: 'sawtooth', f2: 190, atk: .3}); break;
+    case 'siren': for (let i = 0; i < 4; i++) syn({at: T(i * .26), type: 'triangle', f: [[0, i % 2 ? 640 : 900]], dur: .26, vol: .14, atk: .02}); break;
+    case 'putt': for (let i = 0; i < 7; i++){ tone(70, .07, {at: T(i * .11), vol: .32, type: 'square'}); noise(.05, {at: T(i * .11), type: 'lowpass', f: 400, vol: .2}); } break;
+    case 'blastoff': noise(1, {at: T(0), f: 200, f2: 2600, q: 1, vol: .26, atk: .3}); tone(180, 1, {at: T(0), vol: .1, f2: 1200, type: 'triangle'}); for (let i = 0; i < 4; i++) bell(PENTA[6 + i], T(.9 + i * .06), .07, .7); break;
+    default:
+      // A color (xylophone note) or a number (that many dings).
+      if (id[0] === 'x') mallet(+id.slice(1), at, .24);
+      else if (id[0] === 'n') for (let i = 0, n = +id.slice(1); i < n; i++) bell(PENTA[i], T(i * .24), .16, .6);
+  } } catch (e) {}
+}
+
+/* ---------- spoken words ----------
+   1. Recorded clips in voice/ (made on a Mac by voice/make-voice.sh) sound the most natural, and are used when present.
+   2. Otherwise the device's own speech voices, best one first. On iPhone and iPad, Safari only offers web pages
+      its built-in voices (not ones downloaded in Settings), so recorded clips are the way to a natural voice there. */
+const SP = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let VOICES = [], VOICE = null, sayId = 0, talking = false, talkT = 0, pend = null, localOnly = false;
+let CLIPS = null, vg = null, curSrc = null; const rawBuf = new Map(), clipBuf = new Map(), SAID = [];
+// Apple's novelty "Effects" and robotic "Eloquence" voices, and old macOS character voices.
+const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Fred|Junior|Ralph|Kathy)\b/i;
+function voiceScore(v){
+  let s = 0;
+  if (/Premium|Natural|Neural/i.test(v.name)) s += 30; else if (/Enhanced/i.test(v.name)) s += 20;
+  if (/Ava|Zoe|Samantha|Allison|Susan|Nicky|Aria|Jenny|Michelle|Emma|Libby|Sonia|Google US English|Karen|Moira|Tessa/i.test(v.name)) s += 8;
+  if (/en[-_]US/i.test(v.lang)) s += 4; else if (/en[-_](GB|AU|IE|CA|NZ)/i.test(v.lang)) s += 2;
+  if (v.localService) s += 3;
+  return s;
+}
+function loadVoices(){
+  if (!SP) return; let vs = []; try { vs = SP.getVoices(); } catch (e) {}
+  const seen = new Set();
+  VOICES = vs.filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name) && !seen.has(v.name) && seen.add(v.name)).sort((a, b) => voiceScore(b) - voiceScore(a));
+  VOICE = VOICES.find(v => v.voiceURI === S.voiceURI) || VOICES.find(v => !localOnly || v.localService) || null;
+  if (!$('#panel').hidden) fillVoiceList();
+}
+if (SP){ loadVoices(); try { SP.addEventListener('voiceschanged', loadVoices); } catch (e) {} }
+const pid = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const useClips = () => !!(CLIPS && ac && (S.voiceURI === '' || S.voiceURI === 'recorded'));
+// Fetch the clips as soon as the page opens; decode them once sound is unlocked by the first tap.
+function loadClips(){
+  if (CLIPS !== null) return; CLIPS = false;
+  fetch('voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => {
+    if (!m || !Array.isArray(m.clips) || !m.clips.length) return;
+    const ext = m.ext || 'm4a';
+    for (const id of m.clips) rawBuf.set(id, fetch(`voice/${id}.${ext}`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null));
+    CLIPS = {ids: new Set(m.clips), voice: m.voice || 'recorded'};
+    if (!$('#panel').hidden) fillVoiceList();
+  }).catch(() => {});
+}
+function getClip(id){
+  if (!clipBuf.has(id)) clipBuf.set(id, (rawBuf.get(id) || Promise.resolve(null))
+    .then(b => b ? new Promise((res, rej) => ac.decodeAudioData(b, res, rej)) : null).catch(() => null));
+  return clipBuf.get(id);
+}
+function stopClip(){ if (curSrc){ const s = curSrc; curSrc = null; try { s.stop(); } catch (e) {} } }
+// say() queues one line behind the one being spoken (a newer line replaces a waiting one).
+// o.now interrupts; o.wait delays it (ms) so a card's own sound plays first.
+function say(text, o = {}){
+  if (SAID.length < 400) SAID.push(text);
+  if (!S.voice && !o.force) return;
+  if (o.now){ pend = null; stopClip(); try { SP && SP.cancel(); } catch (e) {} speak(text, o); return; }
+  if (talking && performance.now() - talkT < 5000){ pend = [text, o]; return; }
+  speak(text, o);
+}
+function speak(text, o){
+  const id = ++sayId; talking = true; talkT = performance.now(); musLevel();
+  const done = () => {
+    if (id !== sayId) return; talking = false; musLevel(); keepAudio();
+    if (pend){ const p = pend; pend = null; setTimeout(() => { if (!talking) speak(p[0], p[1]); }, 140); }
+  };
+  const cid = pid(text);
+  if (useClips() && CLIPS.ids.has(cid)){
+    getClip(cid).then(buf => { if (id !== sayId) return; if (buf) playClip(buf, o, done, id); else tts(text, o, done, id); });
+    return;
+  }
+  tts(text, o, done, id);
+}
+function playClip(buf, o, done, id){
+  try {
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    if (!vg){ vg = ac.createGain(); vg.connect(bus); }
+    stopClip();
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; g.gain.value = o.vol == null ? 1 : o.vol;
+    s.connect(g); g.connect(vg); s.onended = () => { if (curSrc === s){ curSrc = null; done(); } };
+    curSrc = s; s.start(ac.currentTime + (o.wait || 0) / 1000);
+  } catch (e) { done(); }
+}
+function tts(text, o, done, id){
+  if (!SP){ done(); return; }
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    // Natural pitch and a slightly slow pace sound warmer than a raised pitch.
+    u.rate = o.rate || .92; u.pitch = o.pitch || 1.04; u.volume = (o.vol == null ? 1 : o.vol) * vset().voice;
+    if (VOICE){ u.voice = VOICE; u.lang = VOICE.lang; } else u.lang = 'en-US';
+    u.onend = done;
+    u.onerror = e => { if (VOICE && !VOICE.localService && e && /network|synthesis/.test(e.error || '')){ localOnly = true; loadVoices(); } done(); };
+    // On iPhone and iPad the speech voice turns other sound down while it talks, so let a sound effect
+    // (or the card's own sound) that just started play out first.
+    const wait = Math.max(o.wait || 0, 240 - (performance.now() - lastSfxT));
+    if (wait > 10) setTimeout(() => { if (id === sayId) SP.speak(u); }, wait); else SP.speak(u);
+  } catch (e) { done(); }
+}
+function hush(){ pend = null; sayId++; stopClip(); try { SP && SP.cancel(); } catch (e) {} talking = false; musLevel(); }
+function voiceLabel(){
+  if (useClips()) return `Recorded clips (${CLIPS.voice})`;
+  return VOICE ? `${VOICE.name} (${VOICE.lang})` : 'Device default';
+}
+
+/* ---------- card art: original drawings, SVG markup on a 200 x 200 grid ---------- */
+const st = (w = 6, c = OL) => w ? `stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"` : '';
+const C = (x, y, r, f, w = 6, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${st(w)} ${ex}/>`;
+const El = (x, y, rx, ry, f, w = 6, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${st(w)} ${ex}/>`;
+const Pa = (d, f, w = 6, ex = '') => `<path d="${d}" fill="${f}" ${st(w)} ${ex}/>`;
+const Ln = (d, w = 6, c = OL, ex = '') => `<path d="${d}" fill="none" ${st(w, c)} ${ex}/>`;
+const Re = (x, y, w, h, r, f, sw = 6, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${st(sw)} ${ex}/>`;
+const Grp = (tr, s) => `<g transform="${tr}">${s}</g>`;
+const eye = (x, y, r = 9) => C(x, y, r, OL, 0) + C((x + r * .38).toFixed(1), (y - r * .4).toFixed(1), (r * .36).toFixed(1), '#fff', 0);
+const eyes = (x1, x2, y, r = 9) => eye(x1, y, r) + eye(x2, y, r);
+const smile = (x, y, w = 12) => Ln(`M${x - w} ${y} Q${x} ${y + w * .8} ${x + w} ${y}`, 5);
+const blush = (x1, x2, y, c = '#ff7ea3') => El(x1, y, 11, 7, c, 0, 'opacity=".45"') + El(x2, y, 11, 7, c, 0, 'opacity=".45"');
+const face = (x, y, s = 1) => Grp(`translate(${x} ${y}) scale(${s})`, eyes(-17, 17, -8, 8) + smile(0, 10, 13) + blush(-30, 30, 6));
+const spark = (x, y, s, c = '#fff') => Pa(`M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z`, c, 0);
+// One outlined shape made of overlapping circles (wool, manes, clouds): outline pass, then fill pass.
+const cloud = (cs, f, w = 6) => cs.map(([x, y, r]) => C(x, y, r + w / 2, OL, 0)).join('') + cs.map(([x, y, r]) => C(x, y, r - w / 2, f, 0)).join('');
+const ring = (cx, cy, R, n, r, a0 = 0) => Array.from({length: n}, (_, i) => { const a = a0 + i / n * Math.PI * 2; return [+(cx + Math.cos(a) * R).toFixed(1), +(cy + Math.sin(a) * R).toFixed(1), r]; });
+const FONT = `font-family="'Baloo 2',ui-rounded,'SF Pro Rounded','Arial Rounded MT Bold',Nunito,system-ui,sans-serif" font-weight="800"`;
+
+const ART = {
+  /* farm animals */
+  cow: () => Pa('M64 58 Q46 32 64 20 Q66 40 80 50 Z', '#fff3c4') + Pa('M136 58 Q154 32 136 20 Q134 40 120 50 Z', '#fff3c4') +
+    El(38, 84, 25, 13, '#f7c6d2', 6, 'transform="rotate(-22 38 84)"') + El(162, 84, 25, 13, '#f7c6d2', 6, 'transform="rotate(22 162 84)"') +
+    El(100, 96, 58, 62, '#fff') +
+    Pa('M66 58 q14 -10 24 2 q6 14 -8 20 q-16 4 -18 -8 q-2 -8 2 -14z', '#3a3340', 0) + Pa('M122 54 q14 -4 17 9 q2 12 -12 14 q-11 0 -10 -11 q0 -8 5 -12z', '#3a3340', 0) +
+    eyes(76, 124, 94, 9) + El(100, 134, 46, 28, '#ffc2cf') + El(84, 131, 6, 8, '#c0607a', 0) + El(116, 131, 6, 8, '#c0607a', 0) + Ln('M88 148 Q100 156 112 148', 4),
+  pig: () => Pa('M48 70 L40 22 L90 46 Z', '#f9b4c6') + Pa('M152 70 L160 22 L110 46 Z', '#f9b4c6') +
+    Pa('M54 58 L50 34 L76 47 Z', '#ee8ba6', 0) + Pa('M146 58 L150 34 L124 47 Z', '#ee8ba6', 0) +
+    C(100, 106, 64, '#f9b4c6') + eyes(74, 126, 92, 9) + blush(58, 142, 122) +
+    El(100, 126, 30, 21, '#f48fab') + El(90, 126, 5, 8, '#b4566f', 0) + El(110, 126, 5, 8, '#b4566f', 0) + Ln('M88 156 Q100 164 112 156', 4),
+  duck: () => Ln('M14 182 Q34 172 54 182 T94 182 T134 182 T174 182', 6, '#5bb8f0') +
+    Pa('M40 126 Q14 112 16 92 Q34 106 52 110 Z', '#ffd93b') + El(92, 134, 62, 40, '#ffd93b') +
+    C(126, 76, 36, '#ffd93b') + Pa('M154 68 Q192 70 186 84 Q172 94 152 90 Z', '#ff9a2e', 5) + Ln('M156 80 Q170 82 182 80', 3.5) +
+    eye(136, 68, 8) + El(148, 92, 8, 5, '#ff7ea3', 0, 'opacity=".45"') +
+    Pa('M60 128 Q92 104 124 124 Q102 152 70 142 Z', '#ffc61a', 5),
+  sheep: () => El(30, 118, 24, 11, '#6a5560', 6, 'transform="rotate(-18 30 118)"') + El(170, 118, 24, 11, '#6a5560', 6, 'transform="rotate(18 170 118)"') +
+    cloud([[100, 96, 50], ...ring(100, 96, 52, 9, 25, -Math.PI / 2)], '#fff') +
+    El(100, 120, 34, 40, '#6a5560') + cloud([[84, 82, 14], [100, 76, 16], [116, 82, 14]], '#fff', 5) +
+    C(86, 112, 10, '#fff', 0) + C(114, 112, 10, '#fff', 0) + C(88, 113, 5.5, OL, 0) + C(116, 113, 5.5, OL, 0) +
+    El(100, 134, 7, 4.5, '#f3a0b5', 0) + Ln('M90 142 Q100 150 110 142', 4, '#f3c6d3'),
+  cat: () => Pa('M42 86 L48 22 L94 52 Z', '#ffad5a') + Pa('M158 86 L152 22 L106 52 Z', '#ffad5a') +
+    Pa('M54 72 L57 38 L80 53 Z', '#ffc7d4', 0) + Pa('M146 72 L143 38 L120 53 Z', '#ffc7d4', 0) +
+    El(100, 110, 68, 58, '#ffad5a') + Ln('M100 54 L100 70 M84 56 L88 70 M116 56 L112 70', 6, '#e07b2a') +
+    El(100, 136, 30, 18, '#ffe2c4', 0) + eyes(74, 126, 104, 10) + blush(52, 148, 128) +
+    Pa('M92 124 L108 124 L100 133 Z', '#ff8fae', 4) + Ln('M100 133 L100 139 M88 137 Q94 145 100 139 Q106 145 112 137', 4) +
+    Ln('M66 128 L26 122 M66 136 L28 142 M134 128 L174 122 M134 136 L172 142', 3.5),
+  dog: () => C(100, 96, 58, '#d9a066') + El(124, 86, 17, 15, '#b9804f', 0) +
+    El(46, 106, 22, 46, '#8a5a3b', 6, 'transform="rotate(14 46 106)"') + El(154, 106, 22, 46, '#8a5a3b', 6, 'transform="rotate(-14 154 106)"') +
+    El(100, 128, 34, 26, '#f6dfc0') + eyes(78, 122, 88, 9) +
+    Pa('M93 138 Q92 160 101 160 Q110 160 109 138 Z', '#ff7a95', 4) +
+    Ln('M100 122 L100 134 M84 134 Q92 144 100 134 Q108 144 116 134', 4) + El(100, 114, 15, 11, OL, 0) + El(95, 110, 5, 3, '#fff', 0, 'opacity=".7"'),
+  frog: () => frogArt(66, 134),
+  lion: () => cloud([[100, 104, 62], ...ring(100, 104, 62, 13, 24)], '#e98a2c') +
+    C(64, 68, 15, '#f7c25a') + C(136, 68, 15, '#f7c25a') + C(64, 68, 7, '#e0954a', 0) + C(136, 68, 7, '#e0954a', 0) +
+    C(100, 108, 48, '#f7c25a') + El(100, 130, 26, 18, '#fff0c9', 0) + eyes(82, 118, 100, 8) + blush(70, 130, 122) +
+    Pa('M90 118 L110 118 L100 128 Z', '#8a4a2a', 4) + Ln('M100 128 L100 134 M90 134 Q95 140 100 134 Q105 140 110 134', 4),
+
+  /* fairy tales */
+  castle: () => Re(76, 50, 48, 60, 0, '#f3b6df') + Pa('M68 54 L100 10 L132 54 Z', '#8a7cf5') +
+    Re(22, 76, 44, 104, 0, '#f3b6df') + Pa('M14 80 L44 28 L74 80 Z', '#8a7cf5') + Ln('M44 28 L44 12', 4) + Pa('M44 12 L62 17 L44 22 Z', '#ff6b8b', 3) +
+    Re(134, 76, 44, 104, 0, '#f3b6df') + Pa('M126 80 L156 28 L186 80 Z', '#8a7cf5') + Ln('M156 28 L156 12', 4) + Pa('M156 12 L174 17 L156 22 Z', '#ffd93b', 3) +
+    Pa('M60 100 L60 88 L72 88 L72 96 L84 96 L84 88 L96 88 L96 96 L104 96 L104 88 L116 88 L116 96 L128 96 L128 88 L140 88 L140 180 L60 180 Z', '#f9d3ee') +
+    Pa('M84 180 L84 152 Q100 132 116 152 L116 180 Z', '#a86b45', 5) + Ln('M100 138 L100 180', 4) +
+    Pa('M37 118 L37 106 Q44 97 51 106 L51 118 Z', '#6f5fe0', 4) + Pa('M149 118 L149 106 Q156 97 163 106 L163 118 Z', '#6f5fe0', 4) +
+    Pa('M93 82 L93 70 Q100 61 107 70 L107 82 Z', '#6f5fe0', 4) + Pa('M8 180 L192 180 L192 192 L8 192 Z', '#8fd16a', 5),
+  crown: () => Pa('M36 142 L26 62 L68 100 L100 44 L132 100 L174 62 L164 142 Z', '#ffd23f') +
+    Ln('M52 112 L46 84', 5, '#fff', 'opacity=".7"') + Re(30, 136, 140, 32, 10, '#ffbe1a') +
+    C(64, 152, 9, '#ff5d7a', 4) + C(100, 152, 10, '#3e8ef0', 4) + C(136, 152, 9, '#4cc35a', 4) +
+    C(26, 62, 10, '#fff3b0') + C(100, 44, 11, '#fff3b0') + C(174, 62, 10, '#fff3b0') +
+    spark(158, 30, 12, '#ffd23f') + spark(40, 28, 8, '#ffb3d1') + spark(176, 112, 7, '#9fd8ff'),
+  unicorn: () => C(56, 62, 19, '#ff9ccf') + C(46, 90, 18, '#b99cff') + C(48, 118, 17, '#8fe3d6') + C(58, 144, 15, '#ffd36b') + C(146, 60, 17, '#b99cff') +
+    Pa('M58 70 L62 26 L86 52 Z', '#fff') + Pa('M142 70 L138 26 L114 52 Z', '#fff') + Pa('M65 60 L67 40 L78 52 Z', '#ffc7df', 0) + Pa('M135 60 L133 40 L122 52 Z', '#ffc7df', 0) +
+    El(100, 104, 50, 56, '#fff') + El(100, 142, 40, 27, '#f7d6f0') + El(86, 140, 5, 7, '#c78bb8', 0) + El(114, 140, 5, 7, '#c78bb8', 0) +
+    Ln('M88 155 Q100 163 112 155', 4) + eyes(80, 120, 102, 9) + Ln('M70 94 L63 88 M130 94 L137 88', 4) + blush(66, 134, 122) +
+    C(84, 54, 15, '#ff9ccf') + C(116, 54, 15, '#8fe3d6') +
+    Pa('M88 52 L100 6 L112 52 Z', '#ffd93b', 5) + Ln('M92 40 L107 35 M95 27 L105 24', 4) + spark(160, 24, 9, '#ffd93b') + spark(28, 30, 7, '#ff9ccf'),
+  dragon: () => Pa('M56 96 L10 54 L20 96 L6 116 L48 114 Z', '#b583f5') + Pa('M144 96 L190 54 L180 96 L194 116 L152 114 Z', '#b583f5') +
+    Pa('M66 60 L56 24 L84 48 Z', '#fff3c4') + Pa('M134 60 L144 24 L116 48 Z', '#fff3c4') +
+    Pa('M84 52 L92 30 L102 48 Z', '#ff9a2e', 5) + Pa('M98 48 L108 28 L118 52 Z', '#ff9a2e', 5) +
+    El(100, 102, 58, 54, '#6fd17a') + El(100, 140, 46, 28, '#a8ec9a') + El(86, 134, 6, 5, '#3d7a45', 0) + El(114, 134, 6, 5, '#3d7a45', 0) +
+    Ln('M80 150 Q100 162 120 150', 4) + Pa('M106 155 L109 162 L114 153 Z', '#fff', 3) + eyes(78, 122, 94, 10) + blush(60, 140, 116) +
+    C(166, 148, 10, '#eceef8', 4) + C(182, 134, 7, '#eceef8', 4),
+  wand: () => Ln('M48 166 L116 98', 22) + Ln('M48 166 L116 98', 11, '#9a5ce0') + Ln('M58 156 L66 148', 11, '#fff') +
+    Grp('translate(128 76) rotate(12)', Pa(starD(50, 23), '#ffd93b') + eyes(-11, 11, -2, 5) + Ln('M-7 9 Q0 15 7 9', 3.5)) +
+    spark(56, 56, 13, '#ff9ccf') + spark(172, 150, 11, '#8fe3d6') + spark(170, 26, 9, '#b99cff') + spark(30, 110, 8, '#ffd93b') + C(150, 130, 4, '#ff9ccf', 0) + C(84, 30, 4, '#8fe3d6', 0),
+  frogking: () => frogArt(54, 146, true),
+  mushroom: () => Pa('M52 104 Q46 160 40 180 L160 180 Q154 160 148 104 Z', '#fff1d6') +
+    Pa('M16 104 Q20 24 100 20 Q180 24 184 104 Q100 120 16 104 Z', '#ef4b4b') +
+    C(58, 62, 12, '#fff', 0) + C(104, 44, 14, '#fff', 0) + C(148, 68, 11, '#fff', 0) + C(84, 88, 8, '#fff', 0) + C(126, 94, 7, '#fff', 0) + C(36, 92, 6, '#fff', 0) +
+    Pa('M86 180 L86 150 Q100 134 114 150 L114 180 Z', '#a86b45', 5) + C(107, 164, 3, OL, 0) +
+    C(62, 140, 12, '#8fd6ff', 5) + C(138, 140, 12, '#8fd6ff', 5) + Ln('M62 128 L62 152 M50 140 L74 140 M138 128 L138 152 M126 140 L150 140', 3) +
+    Pa('M10 180 L190 180 L190 190 L10 190 Z', '#8fd16a', 5),
+  treasure: () => Pa('M34 98 L42 52 Q100 32 158 52 L166 98 Z', '#a8683a') + Pa('M48 92 L54 60 Q100 46 146 60 L152 92 Z', '#7a4a2a', 0) +
+    C(72, 96, 16, '#ffd23f', 5) + C(128, 96, 16, '#ffd23f', 5) + C(100, 88, 18, '#ffd23f', 5) +
+    Pa('M90 66 L110 66 L118 76 L100 96 L82 76 Z', '#ff5d7a', 5) + Ln('M90 66 L96 76 L100 96 M110 66 L104 76 L100 96 M82 76 L118 76', 2.5) +
+    Re(26, 98, 148, 74, 10, '#c9854a') + Re(26, 112, 148, 12, 0, '#ffc21a', 4) + Re(44, 98, 12, 74, 0, '#ffc21a', 4) + Re(144, 98, 12, 74, 0, '#ffc21a', 4) +
+    Re(88, 114, 24, 28, 5, '#ffd23f', 5) + C(100, 125, 4, OL, 0) + Ln('M100 127 L100 134', 3) +
+    spark(160, 34, 11, '#ffd23f') + spark(36, 36, 8, '#fff6b0') + spark(176, 82, 6, '#ffd23f'),
+
+  /* colors: a balloon in each color */
+  balloon: c => Ln('M100 152 Q86 166 100 178 Q114 190 100 198', 4) + Pa('M91 160 L100 146 L109 160 Z', c, 4) +
+    El(100, 84, 56, 64, c) + El(76, 56, 10, 18, '#fff', 0, 'opacity=".55" transform="rotate(25 76 56)"') +
+    eyes(83, 117, 84, 7) + smile(100, 102, 12) + blush(70, 130, 98, '#fff'),
+
+  /* numbers: the numeral and that many dots to count */
+  number: (n, c) => `<text x="100" y="118" text-anchor="middle" font-size="124" ${FONT} fill="${c}" stroke="${OL}" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${n}</text>` +
+    Array.from({length: n}, (_, i) => C(100 + (i - (n - 1) / 2) * 27, 164, 10, c, 4)).join(''),
+
+  /* shapes, each with a face */
+  circle: () => C(100, 100, 66, '#f04848') + face(100, 100),
+  square: () => Re(36, 36, 128, 128, 14, '#3e8ef0') + face(100, 100),
+  triangle: () => Pa('M100 24 L178 164 L22 164 Z', '#4cc35a') + face(100, 122, .9),
+  star: () => Grp('translate(100 108)', Pa(starD(82, 38), '#ffd93b', 6)) + face(100, 112, .85),
+  heart: () => Pa('M100 172 C40 132 18 98 28 66 C38 36 82 32 100 62 C118 32 162 36 172 66 C182 98 160 132 100 172 Z', '#ff7ab8') + face(100, 102),
+  diamond: () => Pa('M100 22 L176 100 L100 178 L24 100 Z', '#ff9a2e') + face(100, 100),
+
+  /* fruit */
+  apple: () => Pa('M100 64 C70 40 26 56 30 106 C34 152 66 180 100 168 C134 180 166 152 170 106 C174 56 130 40 100 64 Z', '#ef4545') +
+    Ln('M100 64 Q98 42 108 24', 7) + Pa('M106 42 Q126 20 152 28 Q134 52 106 42 Z', '#4cc35a', 5) +
+    El(62, 100, 10, 22, '#fff', 0, 'opacity=".5" transform="rotate(18 62 100)"'),
+  banana: () => Pa('M44 54 Q26 122 80 158 Q132 188 174 150 Q180 138 166 138 Q126 160 92 130 Q62 100 64 56 Z', '#ffd93b') +
+    Ln('M66 74 Q72 126 124 146', 4, '#e0b100') + Pa('M44 56 L40 38 L58 38 L64 56 Z', '#8a5a3b', 5) + Pa('M166 138 L176 140 L174 150 Z', '#6b4a2b', 3),
+  strawberry: () => Pa('M100 178 C52 152 28 102 44 72 C58 50 142 50 156 72 C172 102 148 152 100 178 Z', '#ef3b4f') +
+    [[78, 96], [108, 90], [132, 108], [94, 120], [66, 122], [120, 134], [100, 152], [80, 144], [140, 86], [56, 94]].map(([x, y]) => El(x, y, 3.5, 5.5, '#ffe27a', 0)).join('') +
+    Pa('M62 66 L76 38 L90 56 L100 30 L110 56 L124 38 L138 66 Q100 80 62 66 Z', '#4cc35a', 5) + Ln('M100 40 L100 22', 6),
+  grapes: () => Ln('M100 40 L104 16', 7) + Pa('M104 28 Q130 6 156 20 Q136 44 104 28 Z', '#4cc35a', 5) +
+    [[46, 60], [82, 60], [118, 60], [154, 60], [64, 92], [100, 92], [136, 92], [82, 124], [118, 124], [100, 156]].map(([x, y]) =>
+      C(x, y, 20, '#8e5ad8', 5) + C(x - 6, y - 7, 5, '#fff', 0, 'opacity=".55"')).join(''),
+  orange: () => C(100, 110, 64, '#ff9a2e') + Ln('M100 46 L100 32', 6) + Pa('M100 40 Q120 16 148 24 Q130 50 100 40 Z', '#4cc35a', 5) +
+    [[74, 98], [120, 88], [130, 130], [88, 140], [104, 114]].map(([x, y]) => C(x, y, 2.5, '#e07b10', 0)).join('') +
+    El(70, 86, 10, 18, '#fff', 0, 'opacity=".45" transform="rotate(30 70 86)"'),
+  watermelon: () => Pa('M16 66 Q100 206 184 66 Z', '#4cc35a') + Pa('M28 68 Q100 190 172 68 Z', '#effbdc', 0) + Pa('M38 70 Q100 176 162 70 Z', '#ff5d6e', 0) +
+    Ln('M16 66 L184 66', 6) + [[68, 90], [100, 98], [132, 90], [84, 120], [116, 120], [100, 142]].map(([x, y]) => Pa(`M${x} ${y - 7} Q${x + 5} ${y + 2} ${x} ${y + 6} Q${x - 5} ${y + 2} ${x} ${y - 7} Z`, '#3d2f52', 0)).join(''),
+  cherries: () => Ln('M70 128 Q84 70 116 32', 6) + Ln('M134 134 Q126 80 116 32', 6) + Pa('M116 34 Q140 14 166 30 Q142 50 116 34 Z', '#4cc35a', 5) +
+    C(68, 140, 30, '#d8283f') + C(134, 146, 30, '#e8344c') + El(58, 130, 6, 10, '#fff', 0, 'opacity=".55" transform="rotate(25 58 130)"') + El(124, 136, 6, 10, '#fff', 0, 'opacity=".55" transform="rotate(25 124 136)"'),
+  pear: () => Pa('M100 46 C80 46 76 82 68 100 C48 126 50 172 100 178 C150 172 152 126 132 100 C124 82 120 46 100 46 Z', '#b7dd4a') +
+    Ln('M100 48 Q98 34 104 22', 7) + Pa('M102 34 Q122 14 146 24 Q128 46 102 34 Z', '#4cc35a', 5) + El(76, 130, 9, 20, '#fff', 0, 'opacity=".45" transform="rotate(15 76 130)"'),
+
+  /* vehicles */
+  car: () => Pa('M16 132 L16 104 Q18 94 34 92 L58 90 L78 62 Q82 56 92 56 L130 56 Q140 56 146 64 L166 90 Q186 94 186 110 L186 132 Q186 138 180 138 L22 138 Q16 138 16 132 Z', '#f04848') +
+    Pa('M86 66 L104 66 L104 88 L70 88 Z', '#bfe8ff', 4) + Pa('M114 66 L130 66 Q136 66 140 72 L152 88 L114 88 Z', '#bfe8ff', 4) + Ln('M108 94 L108 130', 4) +
+    C(178, 108, 6, '#fff3a0', 4) + C(56, 140, 21, '#4a4458') + C(56, 140, 8, '#d9d9e6', 4) + C(150, 140, 21, '#4a4458') + C(150, 140, 8, '#d9d9e6', 4),
+  bus: () => Re(12, 52, 176, 100, 14, '#ffc61a') + [26, 60, 94, 128].map(x => Re(x, 66, 26, 28, 4, '#bfe8ff', 4)).join('') + Re(162, 66, 18, 46, 4, '#bfe8ff', 4) +
+    Ln('M12 114 L162 114', 5) + Re(176, 128, 16, 12, 4, '#fff3a0', 4) + C(52, 154, 20, '#4a4458') + C(52, 154, 8, '#d9d9e6', 4) + C(146, 154, 20, '#4a4458') + C(146, 154, 8, '#d9d9e6', 4),
+  train: () => Ln('M4 170 L196 170', 5) + C(46, 34, 13, '#eceef8', 4) + C(66, 20, 9, '#eceef8', 4) + Pa('M38 86 L34 52 L62 52 L58 86 Z', '#4a4458') +
+    Re(108, 54, 64, 88, 6, '#3e8ef0') + Re(122, 66, 36, 30, 4, '#bfe8ff', 4) + Re(102, 44, 76, 14, 5, '#f04848') +
+    Re(24, 86, 88, 56, 10, '#f04848') + C(24, 114, 9, '#ffd93b', 4) + Pa('M24 140 L8 156 L24 156 Z', '#4a4458', 4) +
+    Re(18, 138, 164, 12, 4, '#4a4458') + C(48, 154, 15, '#4a4458') + C(48, 154, 5, '#d9d9e6', 0) + C(90, 154, 15, '#4a4458') + C(90, 154, 5, '#d9d9e6', 0) + C(146, 150, 20, '#4a4458') + C(146, 150, 7, '#d9d9e6', 0),
+  boat: () => Re(118, 46, 24, 38, 4, '#ffc61a') + Ln('M118 58 L142 58', 5) + C(134, 32, 9, '#eceef8', 4) + C(150, 18, 6, '#eceef8', 4) +
+    Re(60, 80, 76, 44, 6, '#fff') + C(82, 100, 9, '#8fd6ff', 4) + C(114, 100, 9, '#8fd6ff', 4) +
+    Pa('M12 122 L188 122 L166 162 L34 162 Z', '#f04848') + Ln('M24 138 L176 138', 5, '#fff') +
+    Ln('M4 172 Q24 162 44 172 T84 172 T124 172 T164 172 T204 172', 6, '#3e8ef0'),
+  plane: () => El(44, 166, 26, 12, '#fff', 4) + El(158, 40, 22, 10, '#fff', 4) + Pa('M26 88 L18 42 L50 42 L70 88 Z', '#f04848') + Pa('M102 88 L124 88 L92 58 L76 58 Z', '#2f78d0') +
+    Pa('M18 106 Q18 86 42 86 L150 86 Q188 88 190 106 Q188 124 150 126 L42 126 Q18 126 18 106 Z', '#eef3fb') +
+    [96, 116, 136].map(x => C(x, 100, 6, '#8fd6ff', 3.5)).join('') + Pa('M160 94 Q176 96 181 104 L160 104 Z', '#8fd6ff', 4) +
+    Pa('M92 110 L132 110 L88 160 L64 160 Z', '#3e8ef0') + Ln('M18 112 L60 112', 4, '#f04848'),
+  firetruck: () => Re(14, 84, 128, 58, 8, '#f04848') + Re(18, 64, 112, 14, 3, '#e8e8f0', 4) + Ln('M38 64 L38 78 M58 64 L58 78 M78 64 L78 78 M98 64 L98 78', 4) +
+    Pa('M132 142 L132 62 Q132 54 140 54 L162 54 Q170 54 174 62 L188 92 L188 142 Z', '#f04848') + Pa('M142 64 L162 64 L174 90 L142 90 Z', '#bfe8ff', 4) +
+    Re(144, 40, 18, 12, 4, '#3e8ef0', 4) + Ln('M14 114 L188 114', 5, '#fff') + C(50, 146, 20, '#4a4458') + C(50, 146, 8, '#d9d9e6', 4) + C(156, 146, 20, '#4a4458') + C(156, 146, 8, '#d9d9e6', 4),
+  tractor: () => Pa('M40 106 L44 42 L102 42 L106 106 Z', '#4cc35a') + Pa('M54 52 L92 52 L94 92 L54 92 Z', '#bfe8ff', 4) + Re(34, 32, 78, 12, 4, '#ffc61a') +
+    Re(150, 64, 9, 34, 3, '#4a4458', 4) + Re(92, 98, 84, 40, 8, '#4cc35a') + Re(166, 106, 12, 10, 3, '#fff3a0', 3) +
+    C(62, 136, 42, '#4a4458') + C(62, 136, 18, '#ffc61a', 5) + C(156, 152, 24, '#4a4458') + C(156, 152, 10, '#ffc61a', 4),
+  rocket: () => spark(30, 40, 9, '#ffd93b') + spark(170, 60, 8, '#fff') + spark(160, 170, 7, '#ffd93b') + C(40, 150, 4, '#fff', 0) +
+    Pa('M76 128 Q100 196 124 128 Z', '#ff9a2e', 5) + Pa('M88 128 Q100 168 112 128 Z', '#ffd93b', 0) +
+    Pa('M64 96 L36 138 L66 128 Z', '#f04848') + Pa('M136 96 L164 138 L134 128 Z', '#f04848') +
+    Pa('M100 14 Q142 50 138 128 L62 128 Q58 50 100 14 Z', '#f3f4fb') + Pa('M100 14 Q124 32 132 56 L68 56 Q76 32 100 14 Z', '#f04848') +
+    C(100, 86, 16, '#8fd6ff', 6) + Re(72, 124, 56, 12, 4, '#a6a9c2', 5),
+};
+function frogArt(ex, ex2, king){
+  // Head and eye bumps as one outlined shape: outline pass, then fill pass.
+  let s = C(ex, 72, 28, OL, 0) + C(ex2, 72, 28, OL, 0) + El(100, 124, 77, 53, OL, 0) + C(ex, 72, 22, '#7ed957', 0) + C(ex2, 72, 22, '#7ed957', 0) + El(100, 124, 71, 47, '#7ed957', 0);
+  if (king) s += Pa('M76 82 L70 42 L88 58 L100 34 L112 58 L130 42 L124 82 Z', '#ffd23f', 5) + C(100, 66, 6, '#ff5d7a', 3) + C(70, 42, 5, '#fff3b0', 3) + C(130, 42, 5, '#fff3b0', 3) + C(100, 34, 5, '#fff3b0', 3);
+  for (const x of [ex, ex2]) s += C(x, 70, 15, '#fff', 4) + C(x + 2, 72, 8, OL, 0) + C(x + 5, 69, 3, '#fff', 0);
+  return s + Ln('M54 128 Q100 166 146 128', 6) + C(92, 110, 3, OL, 0) + C(108, 110, 3, OL, 0) + blush(48, 152, 136);
+}
+// The back of every card: the theme's color, polka dots and a big white star.
+function backArt(col){
+  let s = `<rect width="200" height="200" fill="${col}"/>`;
+  for (let y = 12, r = 0; y < 200; y += 32, r++) for (let x = r % 2 ? 28 : 12; x < 200; x += 32) s += `<circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".22"/>`;
+  return s + Grp('translate(100 106)', Pa(starD(58, 27), '#fff', 7)) + spark(152, 46, 10) + spark(48, 156, 8);
+}
+const svg = (inner, vb = '0 0 200 200') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+
+/* ---------- the themes and their cards ----------
+   Each card: id (unique across themes), word (shown to grown-ups and spoken), say (spoken line), snd (cardSound name), art. */
+const COLS = {red: '#f04848', orange: '#ff9a2e', yellow: '#ffd93b', green: '#4cc35a', blue: '#3e8ef0', purple: '#9a5ce0', pink: '#ff7ab8'};
+const XYL = {red: 523.25, orange: 587.33, yellow: 659.25, green: 783.99, blue: 880, purple: 1046.5, pink: 1318.51};
+const NUMC = ['#f04848', '#ff9a2e', '#f2b705', '#4cc35a', '#3e8ef0', '#9a5ce0'];
+const NUMW = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const mk = (id, word, snd, art, say) => ({id, word, snd, art, say: say || word + '!'});
+const THEMES = [
+  {id: 'animals', name: 'Animals', back: '#ff9f43', tune: 'farm', items: [
+    mk('cow', 'Cow', 'moo', ART.cow, 'Cow! Moo!'), mk('pig', 'Pig', 'oink', ART.pig, 'Pig! Oink oink!'), mk('duck', 'Duck', 'quack', ART.duck, 'Duck! Quack quack!'),
+    mk('sheep', 'Sheep', 'baa', ART.sheep, 'Sheep! Baa!'), mk('cat', 'Cat', 'meow', ART.cat, 'Cat! Meow!'), mk('dog', 'Dog', 'woof', ART.dog, 'Dog! Woof woof!'),
+    mk('frog', 'Frog', 'ribbit', ART.frog, 'Frog! Ribbit!'), mk('lion', 'Lion', 'roar', ART.lion, 'Lion! Roar!')]},
+  {id: 'fairy', name: 'Fairy tales', back: '#c86be0', tune: 'castle', items: [
+    mk('castle', 'Castle', 'dingdong', ART.castle), mk('crown', 'Crown', 'fanfare', ART.crown), mk('unicorn', 'Unicorn', 'magic', ART.unicorn),
+    mk('dragon', 'Dragon', 'rawr', ART.dragon, 'Dragon! Rawr!'), mk('wand', 'Magic wand', 'bling', ART.wand), mk('frogking', 'Frog prince', 'princefrog', ART.frogking),
+    mk('mushroom', 'Mushroom house', 'boing', ART.mushroom), mk('treasure', 'Treasure', 'coins', ART.treasure)]},
+  {id: 'colors', name: 'Colors', back: '#ff6b9d', tune: 'rainbow', items: Object.keys(COLS).map(k =>
+    mk('c-' + k, k[0].toUpperCase() + k.slice(1), 'x' + XYL[k], () => ART.balloon(COLS[k])))},
+  {id: 'numbers', name: 'Numbers', back: '#24b3a4', tune: 'parade', items: NUMW.map((w, i) =>
+    mk('n-' + (i + 1), w, 'n' + (i + 1), () => ART.number(i + 1, NUMC[i])))},
+  {id: 'shapes', name: 'Shapes', back: '#6a6ff0', tune: 'rainbow', items: [
+    mk('circle', 'Circle', 'bounce', ART.circle), mk('square', 'Square', 'block', ART.square), mk('triangle', 'Triangle', 'ting', ART.triangle),
+    mk('star', 'Star', 'twinkle', ART.star), mk('heart', 'Heart', 'thump', ART.heart), mk('diamond', 'Diamond', 'shine', ART.diamond)]},
+  {id: 'fruit', name: 'Fruit', back: '#ef5a5a', tune: 'farm', items: [
+    mk('apple', 'Apple', 'crunch', ART.apple), mk('banana', 'Banana', 'slide', ART.banana), mk('strawberry', 'Strawberry', 'munch', ART.strawberry),
+    mk('grapes', 'Grapes', 'pops', ART.grapes), mk('f-orange', 'Orange', 'juicy', ART.orange), mk('watermelon', 'Watermelon', 'crunch', ART.watermelon),
+    mk('cherries', 'Cherries', 'pops', ART.cherries), mk('pear', 'Pear', 'munch', ART.pear)]},
+  {id: 'go', name: 'Things that go', back: '#2f9cf0', tune: 'parade', items: [
+    mk('car', 'Car', 'beep', ART.car, 'Car! Beep beep!'), mk('bus', 'Bus', 'honk', ART.bus), mk('train', 'Train', 'choo', ART.train, 'Train! Choo choo!'),
+    mk('boat', 'Boat', 'toot', ART.boat), mk('plane', 'Airplane', 'zoom', ART.plane), mk('firetruck', 'Fire truck', 'siren', ART.firetruck),
+    mk('tractor', 'Tractor', 'putt', ART.tractor), mk('rocket', 'Rocket', 'blastoff', ART.rocket)]},
+  {id: 'mix', name: 'Mix it up', back: '#f0a92f', tune: 'menu', items: null},
+];
+const THEME = Object.fromEntries(THEMES.map(t => [t.id, t]));
+const ALL = THEMES.flatMap(t => t.items || []);
+// The picture on each theme's tile in the picker.
+const mini = (it, x, y, s) => Grp(`translate(${x} ${y}) scale(${s})`, it.art());
+const byId = id => ALL.find(c => c.id === id);
+const TILE_ART = {
+  animals: () => mini(byId('pig'), 0, 0, 1),
+  fairy: () => mini(byId('castle'), 0, 0, 1),
+  colors: () => mini(byId('c-blue'), 2, 22, .56) + mini(byId('c-yellow'), 86, 22, .56) + mini(byId('c-red'), 44, -2, .58),
+  numbers: () => [1, 2, 3].map((n, i) => `<text x="${40 + i * 60}" y="${i === 1 ? 128 : 138}" text-anchor="middle" font-size="${i === 1 ? 110 : 96}" ${FONT} fill="${NUMC[i]}" stroke="${OL}" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${n}</text>`).join(''),
+  shapes: () => mini(byId('triangle'), 4, 70, .5) + mini(byId('circle'), 96, 70, .5) + mini(byId('star'), 46, -2, .56),
+  fruit: () => mini(byId('apple'), 0, 0, 1),
+  go: () => mini(byId('car'), 0, 0, 1),
+  mix: () => mini(byId('cow'), 0, 0, .5) + mini(byId('castle'), 100, 0, .5) + mini(byId('c-pink'), 0, 100, .5) + mini(byId('train'), 100, 100, .5),
+};
+// Mix it up: cards from different themes, never two from the same theme until each theme has one.
+function mixItems(n){
+  const ts = shuffle(THEMES.filter(t => t.items).map(t => shuffle(t.items.slice())));
+  const out = [];
+  for (let i = 0; out.length < n; i++) out.push(ts[i % ts.length][Math.floor(i / ts.length)]);
+  return out;
+}
+
+/* ---------- backgrounds: a soft scene for each theme, drawn to the screen's size ---------- */
+function bgArt(id){
+  const w = W, h = H, m = Math.min(w, h), s = [];
+  const grad = (a, b) => `<defs><linearGradient id="bgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#bgg)"/>`;
+  const cloudAt = (x, y, k, o = .9) => `<g opacity="${o}" fill="#fff">${[[0, 0, 1], [-.9, .25, .7], [.9, .25, .75], [.35, -.35, .7]].map(([a, b, r]) => `<circle cx="${x + a * k}" cy="${y + b * k}" r="${r * k}"/>`).join('')}<rect x="${x - 1.5 * k}" y="${y + .2 * k}" width="${3 * k}" height="${.75 * k}" rx="${.37 * k}"/></g>`;
+  const hills = (cols) => cols.map((c, i) => { const y = h * (.78 + i * .07); return `<path d="M0 ${y} Q${w * .25} ${y - h * .07} ${w * .5} ${y} T${w} ${y} L${w} ${h} L0 ${h} Z" fill="${c}"/>`; }).join('');
+  const dots = (cols, n, r0, r1, op = .35, seed = 1) => { let x = seed * 9301 % 233280, out = ''; const R = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < n; i++) out += `<circle cx="${(R() * w).toFixed(0)}" cy="${(R() * h).toFixed(0)}" r="${(r0 + R() * (r1 - r0)) * m / 400}" fill="${cols[i % cols.length]}" opacity="${op}"/>`; return out; };
+  const stars = (n, c, op, seed = 3) => { let x = seed, out = ''; const R = () => (x = (x * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < n; i++){ const k = (6 + R() * 10) * m / 400; out += `<path transform="translate(${(R() * w).toFixed(0)} ${(R() * h).toFixed(0)})" d="${starD(k, k * .45)}" fill="${c}" opacity="${op}"/>`; } return out; };
+  const rainbow = (cx, cy, r, op) => ['#ff7a7a', '#ffb35c', '#ffe066', '#7fd88a', '#6cb6ff', '#b18cff'].map((c, i) => `<circle cx="${cx}" cy="${cy}" r="${r - i * r * .07}" fill="none" stroke="${c}" stroke-width="${r * .07}" opacity="${op}"/>`).join('');
+  switch (id){
+    case 'animals': s.push(grad('#8fd6ff', '#dff5ff'), `<circle cx="${w * .86}" cy="${h * .1}" r="${m * .12}" fill="#ffe680"/>`, cloudAt(w * .18, h * .12, m * .07), cloudAt(w * .6, h * .2, m * .05, .7), hills(['#a6dd77', '#86cc5f'])); break;
+    case 'fruit': s.push(grad('#ffe0b8', '#fff3e0'), dots(['#ff9a8a', '#ffd36b', '#9be38a'], 26, 6, 16, .35, 5),
+      `<rect x="0" y="${h * .84}" width="${w}" height="${h * .16}" fill="#ff8f8f" opacity=".5"/>`, Array.from({length: Math.ceil(w / 40)}, (_, i) => `<rect x="${i * 40}" y="${h * .84}" width="20" height="${h * .16}" fill="#fff" opacity=".35"/>`).join('')); break;
+    case 'fairy': s.push(grad('#b59cf0', '#ffc6e2'), stars(24, '#fff', .55), `<g fill="#9d84e0" opacity=".55"><rect x="${w * .1}" y="${h * .78}" width="${m * .12}" height="${h * .22}"/><path d="M${w * .1 - m * .02} ${h * .78} L${w * .1 + m * .06} ${h * .78 - m * .14} L${w * .1 + m * .14} ${h * .78} Z"/><rect x="${w * .78}" y="${h * .74}" width="${m * .14}" height="${h * .26}"/><path d="M${w * .78 - m * .02} ${h * .74} L${w * .78 + m * .07} ${h * .74 - m * .16} L${w * .78 + m * .16} ${h * .74} Z"/></g>`, hills(['#d9a8f0', '#c897ea'])); break;
+    case 'colors': s.push(grad('#fff3fb', '#e9f4ff'), rainbow(w / 2, h * 1.05, Math.max(w, h) * .62, .35), cloudAt(w * .15, h * .9, m * .09), cloudAt(w * .85, h * .92, m * .1)); break;
+    case 'numbers': s.push(grad('#8fe3d6', '#dbfaf3'), dots(['#ffffff', '#ffe27a', '#ff9ac0'], 30, 5, 14, .5, 7)); break;
+    case 'shapes': s.push(grad('#c7bcff', '#efe9ff'), stars(10, '#fff', .45, 11), dots(['#ffffff'], 18, 6, 16, .45, 13)); break;
+    case 'go': s.push(grad('#8fd0ff', '#e2f4ff'), cloudAt(w * .2, h * .14, m * .07), cloudAt(w * .78, h * .1, m * .06, .75),
+      `<rect x="0" y="${h * .86}" width="${w}" height="${h * .14}" fill="#7d7f96"/><path d="M0 ${h * .93} L${w} ${h * .93}" stroke="#fff" stroke-width="${m * .015}" stroke-dasharray="${m * .06} ${m * .05}" opacity=".8"/>`,
+      `<rect x="0" y="${h * .82}" width="${w}" height="${h * .04}" fill="#9cd67a"/>`); break;
+    default: s.push(grad('#9a7cf0', '#ff9fcf'), stars(18, '#fff', .45, 17), rainbow(w / 2, h * 1.08, Math.max(w, h) * .6, .28), cloudAt(w * .14, h * .88, m * .1), cloudAt(w * .86, h * .9, m * .11));
+  }
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">${s.join('')}</svg>`;
+}
+
+// Every line the game says. voice/make-voice.sh records these; keep it in step when lines change.
+const LINES = {
+  pick: 'What should we play?', find: 'Find the pairs!', peek: 'Peekaboo! Find the pairs!',
+  match: ['A match!', 'You found it!', 'Yay! A match!'], win: ['Yay! You did it!', 'You found them all!', 'Hooray! All the pairs!'],
+};
+function allPhrases(){
+  const L = new Set([LINES.pick, LINES.find, LINES.peek, ...LINES.match, ...LINES.win]);
+  for (const t of THEMES) L.add(t.name + '!');
+  for (const it of ALL) L.add(it.say);
+  return [...L];
+}
+
+/* ---------- "touch here next": a glowing ring and a tapping hand ----------
+   The frame loop picks a target each frame (guideTarget()); it only shows once she seems stuck:
+   no tap for GUIDE_WAIT seconds. progress() resets the wait. */
+const GUIDE_WAIT = 5; let quietT = 0, guidePick = null;
+const progress = () => { quietT = 0; guidePick = null; };
+function rr(c, x, y, w, h, r){ c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function drawHand(x, y, t){
+  const c = fctx, right = x > W - 130 * U, low = y > H - 150 * U;
+  const dx = right ? -.55 : .55, dy = low ? -1 : 1, n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n;
+  const tap = (1 - Math.abs(Math.sin(t * 3.2))) * 14 * U;
+  c.save(); c.translate(x + ux * (8 * U + tap), y + uy * (8 * U + tap)); c.rotate(Math.atan2(uy, ux) - Math.PI / 2); c.scale(1.15 * U, 1.15 * U);
+  // A pointing index finger, with the other three fingers curled and showing as knuckles.
+  c.shadowColor = 'rgba(30,20,50,.3)'; c.shadowBlur = 8; c.lineJoin = 'round'; c.lineWidth = 3.2; c.strokeStyle = OL; c.fillStyle = '#fff';
+  c.beginPath(); rr(c, -9, 30, 42, 40, 13); c.fill(); c.stroke();
+  c.shadowBlur = 0;
+  for (const [x, y, w, h] of [[6, 24, 11, 17], [16, 26, 11, 17], [25, 30, 10, 15]]){ c.beginPath(); rr(c, x, y, w, h, 5); c.fill(); c.stroke(); }
+  c.beginPath(); rr(c, -9, 36, 42, 34, 12); c.fill();
+  c.beginPath(); c.moveTo(-9, 48); c.lineTo(-9, 58); c.moveTo(33, 42); c.lineTo(33, 58); c.stroke();
+  c.beginPath(); c.ellipse(-12, 50, 7.5, 13, .45, 0, 6.283); c.fill(); c.stroke();
+  c.beginPath(); rr(c, -7, 0, 14, 46, 7); c.fill(); c.stroke();
+  c.restore();
+}
+function drawGuide(g, t, a){
+  const c = fctx, col = '#ffd23f', pul = 1 + .05 * Math.sin(t * 6), ph = (t * .7) % 1;
+  c.save(); c.globalAlpha = a;
+  c.save(); c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 16 * U; c.lineWidth = 6 * U;
+  c.beginPath(); rr(c, g.x - g.r * pul, g.y - g.r * pul, g.r * 2 * pul, g.r * 2 * pul, g.r * .35); c.stroke(); c.restore();
+  c.globalAlpha = (1 - ph) * .7 * a; c.strokeStyle = '#fff'; c.lineWidth = 4 * U; const k = 1 + ph * .3;
+  c.beginPath(); rr(c, g.x - g.r * k, g.y - g.r * k, g.r * 2 * k, g.r * 2 * k, g.r * .35 * k); c.stroke();
+  c.globalAlpha = a; drawHand(g.x, g.y, t);
+  c.restore();
+}
+
+/* ---------- particles (canvas over the cards) ---------- */
+const P = [];
+const addP = p => { if (P.length < 500) P.push(p); };
+const SPK = ['#fff6b0', '#ffffff', '#ffc4dd', '#bff0ff', '#ffe27a'];
+function sparkle(x, y, n = 8, cols = SPK, sp = 1){ for (let i = 0; i < n; i++){ const a = rnd(0, 6.28), v = rnd(70, 230) * U * sp;
+  addP({k: 's', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(5, 12) * U, life: 0, max: rnd(.5, .95), c: pick(cols)}); } }
+function starBurst(x, y, n = 7){ for (let i = 0; i < n; i++){ const a = i / n * 6.283 + rnd(-.2, .2), v = rnd(160, 260) * U;
+  addP({k: 'st', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(10, 16) * U, life: 0, max: .9, rot: rnd(0, 6), vr: rnd(-6, 6), c: pick(['#ffd93b', '#ff9ccf', '#8fe3d6', '#b99cff', '#fff'])}); } }
+const CONF = ['#f04848', '#ff9a2e', '#ffd93b', '#4cc35a', '#3e8ef0', '#9a5ce0', '#ff7ab8', '#fff'];
+function confetti(n = 140){ for (let i = 0; i < n; i++) addP({k: 'c', x: rnd(0, W), y: rnd(-H * .5, -10), vx: rnd(-40, 40) * U, vy: rnd(120, 260) * U,
+  w: rnd(7, 13) * U, h: rnd(4, 7) * U, rot: rnd(0, 6), vr: rnd(-8, 8), life: 0, max: 6, c: pick(CONF), sw: rnd(0, 6)}); }
+function ringP(x, y, r, c){ addP({k: 'r', x, y, r, life: 0, max: .5, c}); }
+function stepP(dt){
+  for (let i = P.length - 1; i >= 0; i--){
+    const p = P[i]; p.life += dt;
+    if (p.k === 's' || p.k === 'st'){ p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(.06, dt); p.vy *= Math.pow(.06, dt); if (p.vr) p.rot += p.vr * dt; }
+    else if (p.k === 'c'){ p.x += (p.vx + Math.sin(p.life * 3 + p.sw) * 40 * U) * dt; p.y += p.vy * dt; p.rot += p.vr * dt; if (p.y > H + 20) p.life = p.max; }
+    if (p.life > p.max) P.splice(i, 1);
+  }
+}
+function drawP(){
+  const c = fctx;
+  for (const p of P){
+    const a = p.k === 'c' ? 1 : Math.max(0, 1 - p.life / p.max);
+    c.globalAlpha = a;
+    if (p.k === 's'){
+      const r = p.r * (.6 + .4 * a); c.fillStyle = p.c; c.beginPath();
+      c.moveTo(p.x, p.y - r); c.quadraticCurveTo(p.x, p.y, p.x + r, p.y); c.quadraticCurveTo(p.x, p.y, p.x, p.y + r);
+      c.quadraticCurveTo(p.x, p.y, p.x - r, p.y); c.quadraticCurveTo(p.x, p.y, p.x, p.y - r); c.fill();
+    } else if (p.k === 'st'){
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.c; c.strokeStyle = OL; c.lineWidth = 2.5 * U; c.lineJoin = 'round';
+      c.fill(new Path2D(starD(p.r))); c.stroke(new Path2D(starD(p.r))); c.restore();
+    } else if (p.k === 'c'){
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.cos(p.life * 6 + p.sw)); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore();
+    } else if (p.k === 'r'){
+      c.strokeStyle = p.c || '#fff'; c.lineWidth = 4 * U * a; c.beginPath(); c.arc(p.x, p.y, p.r * (1 + p.life / p.max * 1.2), 0, 6.283); c.stroke();
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------- the game ---------- */
+// mode: menu (start screen), pick (theme picker) or play. phase (in play): deal, peek, go, win.
+// G.open holds face-up cards still waiting for a partner (one, or two that didn't match).
+const G = {mode: 'menu', phase: '', theme: null, cards: [], open: [], rid: 0, lvl: 2, missRun: 0, lastFlip: 0, missT: 0, hintT: 0, rounds: 0};
+const board = $('#board'), tilesEl = $('#tiles'), bgEl = $('#bg');
+const pairsNow = () => S.size === 'grow' ? G.lvl : +S.size;
+// Timers belong to a round: anything scheduled for an old round does nothing.
+function later(fn, ms){ const r = G.rid; return setTimeout(() => { if (r === G.rid) fn(); }, ms); }
+const ctr = el => { const b = el.getBoundingClientRect(); return {x: b.left + b.width / 2, y: b.top + b.height / 2, s: b.width}; };
+const bump = (el, kf, ms, ease = 'ease-out') => { try { el.animate(kf, {duration: ms, easing: ease}); } catch (e) {} };
+const wiggle = el => bump(el, [{transform: 'rotate(0)'}, {transform: 'rotate(-7deg)'}, {transform: 'rotate(6deg)'}, {transform: 'rotate(-4deg)'}, {transform: 'rotate(2deg)'}, {transform: 'rotate(0)'}], 480);
+const hop = (el, h = 18) => bump(el, [{transform: 'none'}, {transform: `translateY(-${h}%) scale(1.08)`, offset: .3}, {transform: 'scale(1.1,.9)', offset: .55}, {transform: 'translateY(-5%)', offset: .75}, {transform: 'none'}], 650);
+function setBg(id){ G.bg = id; bgEl.innerHTML = bgArt(id); }
+
+/* Board layout: try every number of columns and keep the one that gives the biggest cards. */
+function grid(n, x0, y0, w, h, ar = 1, maxS = 1e9){
+  const gap = clamp(Math.min(W, H) * .028, 8, 22);
+  let best = null;
+  for (let cols = 1; cols <= n; cols++){
+    const rows = Math.ceil(n / cols);
+    const s = Math.min((w - gap * (cols - 1)) / cols, ((h - gap * (rows - 1)) / rows) / ar, maxS);
+    // A single row or column of four or more only wins when it's clearly bigger; a few gaps in the last row are fine.
+    const score = s * (n >= 4 && (cols === 1 || rows === 1) ? .85 : 1) * (1 - (cols * rows - n) * .03);
+    if (!best || score > best.score) best = {cols, rows, s, score};
+  }
+  const {cols, rows, s} = best, tw = cols * s + (cols - 1) * gap, th = rows * s * ar + (rows - 1) * gap;
+  const out = [];
+  for (let i = 0; i < n; i++){
+    const r = Math.floor(i / cols), inRow = r === rows - 1 ? n - r * cols : cols, c = i % cols;
+    const rowW = inRow * s + (inRow - 1) * gap;
+    out.push({x: x0 + (w - tw) / 2 + (tw - rowW) / 2 + c * (s + gap), y: y0 + (h - th) / 2 + r * (s * ar + gap), s});
+  }
+  return out;
+}
+// The area cards may use: clear of the notch and of the two corner buttons (above the cards on a tall
+// screen, beside them on a wide one).
+const CARD_AR = 1.12;
+function playArea(){
+  const tall = H >= W * 1.05, pad = 12;
+  const t = SAFE.t + (tall ? 68 : pad), b = SAFE.b + pad, l = SAFE.l + (tall ? pad : 70), r = SAFE.r + (tall ? pad : 70);
+  return {x: l, y: t, w: W - l - r, h: H - t - b};
+}
+function layoutCards(){
+  // Cards are a little taller than wide, like playing cards; the picture sits in the middle.
+  const a = playArea(), pos = grid(G.cards.length, a.x, a.y, a.w, a.h, CARD_AR, 400);
+  G.cards.forEach((c, i) => { const p = pos[i]; Object.assign(c.el.style, {left: p.x + 'px', top: p.y + 'px', width: p.s + 'px', height: p.s * CARD_AR + 'px'}); c.el.style.setProperty('--s', p.s + 'px'); });
+}
+
+function makeCard(it, i, theme){
+  const el = document.createElement('div'); el.className = 'card';
+  el.innerHTML = `<div class="bob"><div class="flip"><div class="face back">${svg(backArt(theme.back)).replace('<svg', '<svg preserveAspectRatio="xMidYMid slice"')}</div><div class="face front">${svg(it.art())}</div>` +
+    `<div class="badge">${svg(Grp('translate(100 104)', Pa(starD(80, 38), '#ffd93b', 12)))}</div></div></div>`;
+  const c = {el, bob: el.firstChild, it, i, up: false, done: false};
+  el.addEventListener('pointerdown', e => { e.preventDefault(); tapCard(c); });
+  return c;
+}
+function flipUp(c){ c.up = true; c.el.classList.add('up'); }
+function flipDown(c){ c.up = false; c.el.classList.remove('up', 'hint'); }
+
+function startRound(themeId){
+  G.rid++; P.length = 0;
+  const th = THEME[themeId] || THEME.animals; G.theme = th; S.last = th.id; save();
+  G.mode = 'play'; G.phase = 'deal'; G.open = []; G.missRun = 0; clearTimeout(G.missT); clearTimeout(G.hintT);
+  tilesEl.hidden = true; $('#home').hidden = false; board.hidden = false;
+  setBg(th.id); musicPlay(th.tune);
+  const n = pairsNow(), items = th.items ? shuffle(th.items.slice()).slice(0, n) : mixItems(n);
+  const deck = shuffle([...items, ...items]);
+  G.cards = deck.map((it, i) => makeCard(it, i, th));
+  board.replaceChildren(...G.cards.map(c => c.el));
+  layoutCards();
+  // Deal: the cards pop in one at a time.
+  G.cards.forEach((c, i) => { c.el.style.opacity = 0; later(() => { c.el.style.opacity = 1; sfx('deal');
+    bump(c.bob, [{transform: 'scale(0) rotate(-25deg)'}, {transform: 'scale(1.1) rotate(4deg)', offset: .7}, {transform: 'none'}], 420); }, 120 + i * 90); });
+  const dealt = 120 + G.cards.length * 90 + 380;
+  if (S.peek) later(peek, dealt + 150);
+  else later(() => { G.phase = 'go'; say(LINES.find); }, dealt);
+  progress();
+}
+// Peekaboo: every card shows its picture for a moment, then hides again.
+function peek(){
+  G.phase = 'peek'; sfx('flip'); G.cards.forEach(flipUp);
+  G.peekT = later(endPeek, 1600 + pairsNow() * 450);
+}
+function endPeek(){
+  if (G.phase !== 'peek') return; clearTimeout(G.peekT);
+  G.cards.forEach(flipDown); sfx('peek'); say(LINES.peek);
+  G.phase = 'go'; G.lastFlip = performance.now() - 1000; progress();
+}
+function partnerOf(c){ return G.cards.find(o => o !== c && o.it.id === c.it.id); }
+function closeOpen(){
+  clearTimeout(G.missT); clearTimeout(G.hintT);
+  if (!G.open.length) return;
+  for (const c of G.open) flipDown(c);
+  G.open = []; sfx('back'); G.cards.forEach(c => c.el.classList.remove('hint'));
+}
+// How long each card's own sound lasts (seconds), so the spoken word waits for it.
+const SLEN = {moo: 1.25, oink: .6, quack: .4, baa: .8, meow: .75, woof: .45, ribbit: .6, roar: .95, dingdong: 1, fanfare: .9, magic: .6, rawr: 1,
+  bling: .5, princefrog: 1, boing: .55, coins: .5, bounce: .5, block: .3, ting: .5, twinkle: .5, thump: 1, shine: .4, crunch: .6, munch: .7, pops: .5,
+  juicy: .55, slide: .65, beep: .4, honk: .6, choo: 1.3, toot: 1, zoom: 1.1, siren: 1, putt: .8, blastoff: 1.1};
+const slen = id => SLEN[id] || (id[0] === 'n' ? +id.slice(1) * .24 : .3);
+function cardSays(c, wait = 0){ cardSound(c.it.snd, wait); say(c.it.say, {wait: (wait + Math.min(1.1, slen(c.it.snd))) * 1000 + 120}); }
+
+function tapCard(c){
+  if (G.mode !== 'play') return;
+  audioInit(); progress();
+  const at = ctr(c.el);
+  if (G.phase === 'deal' || G.phase === 'win'){ wiggle(c.bob); sfx('boop'); sparkle(at.x, at.y, 5); return; }
+  if (G.phase === 'peek'){ endPeek(); return; }
+  if (c.done){ wiggle(c.bob); cardSays(c); sparkle(at.x, at.y, 8, ['#ffe27a', '#fff6b0', '#fff']); return; }
+  if (c.up){ wiggle(c.bob); cardSays(c); return; }
+  // Palms and two-finger taps land on several cards at once: only the first one flips.
+  const now = performance.now(); if (now - G.lastFlip < 230) return; G.lastFlip = now;
+  if (G.open.length === 2) closeOpen();
+  flipUp(c); G.open.push(c); c.el.classList.remove('hint');
+  sfx('flip'); cardSays(c, .14); ringP(at.x, at.y, at.s * .3, 'rgba(255,255,255,.8)');
+  if (G.open.length === 1){
+    // A helping hint after two misses in a row: the matching card glows and bobs.
+    clearTimeout(G.hintT);
+    if (S.help && G.missRun >= 2){ const p = partnerOf(c); G.hintT = later(() => { if (G.open.length === 1 && G.open[0] === c && !p.up) p.el.classList.add('hint'); }, 1300); }
+    return;
+  }
+  const [a, b] = G.open; clearTimeout(G.hintT); G.cards.forEach(o => o.el.classList.remove('hint'));
+  if (a.it.id === b.it.id){
+    G.open = []; a.done = b.done = true; G.missRun = 0;
+    later(() => matched(a, b), 520);
+  } else {
+    G.missRun++;
+    G.missT = later(() => { sfx('miss'); G.missT = later(closeOpen, 260); }, 1350);
+  }
+}
+function matched(a, b){
+  for (const c of [a, b]){ c.el.classList.add('done'); hop(c.bob, 20); const p = ctr(c.el); starBurst(p.x, p.y, 6); sparkle(p.x, p.y, 10); }
+  sfx('match'); say(pick(LINES.match));
+  if (G.cards.every(c => c.done)) later(win, 900);
+}
+function win(){
+  G.phase = 'win'; sfx('win'); confetti(); hush(); say(pick(LINES.win));
+  G.cards.forEach((c, i) => later(() => bump(c.bob, [{transform: 'none'}, {transform: 'rotate(-9deg) translateY(-9%)'}, {transform: 'none'}, {transform: 'rotate(9deg) translateY(-9%)'}, {transform: 'none'}], 700, 'ease-in-out'), i * 80));
+  G.cards.forEach((c, i) => later(() => bump(c.bob, [{transform: 'none'}, {transform: 'rotate(-9deg) translateY(-9%)'}, {transform: 'none'}, {transform: 'rotate(9deg) translateY(-9%)'}, {transform: 'none'}], 700, 'ease-in-out'), 900 + i * 80));
+  if (S.size === 'grow') G.lvl = Math.min(4, G.lvl + 1);
+  G.rounds++;
+  // Then the cards fly away and the picker comes back by itself.
+  later(() => { sfx('whoosh'); G.cards.forEach((c, i) => { const k = (i % 2 ? 1 : -1);
+    bump(c.el, [{transform: 'none', opacity: 1}, {transform: `translate(${k * 30}vw, -110vh) rotate(${k * 40}deg)`, opacity: 1}], 900 + i * 40, 'cubic-bezier(.5,0,.8,.4)');
+    later(() => { c.el.style.opacity = 0; }, 880 + i * 40); }); }, 3400);
+  later(() => showPicker(true), 4500);
+}
+
+/* ---------- the theme picker ---------- */
+let tiles = null;
+function buildTiles(){
+  tiles = THEMES.map(t => {
+    const el = document.createElement('button'); el.className = 'tile'; el.setAttribute('aria-label', t.name);
+    el.style.setProperty('--back', t.back);
+    el.innerHTML = `<div class="in">${svg(TILE_ART[t.id]())}<span style="font-size:calc(var(--s) * ${t.name.length > 11 ? .105 : .13})">${t.name}</span></div>`;
+    el.addEventListener('pointerdown', e => { e.preventDefault(); tapTile(t, el); });
+    return {t, el};
+  });
+  tilesEl.replaceChildren(...tiles.map(x => x.el));
+}
+function layoutTiles(){
+  if (!tiles) return;
+  const tall = H >= W * 1.05, t = SAFE.t + (tall ? 70 : 14), b = SAFE.b + 14, l = SAFE.l + (tall ? 14 : 70), r = SAFE.r + (tall ? 14 : 70);
+  const pos = grid(tiles.length, l, t, W - l - r, H - t - b, 1.05, 300);
+  tiles.forEach((x, i) => { const p = pos[i]; Object.assign(x.el.style, {left: p.x + 'px', top: p.y + 'px', width: p.s + 'px', height: p.s * 1.05 + 'px'}); x.el.style.setProperty('--s', p.s + 'px');
+    x.el.classList.toggle('last', x.t.id === S.last && G.rounds > 0); });
+}
+function showPicker(after){
+  const go = () => {
+    G.rid++; G.mode = 'pick'; G.phase = ''; G.open = []; P.length = 0;
+    board.replaceChildren(); G.cards = []; $('#home').hidden = true; tilesEl.hidden = false; G.tileBusy = false;
+    if (!tiles) buildTiles();
+    setBg('pick'); musicPlay('menu'); layoutTiles();
+    tiles.forEach((x, i) => { x.el.style.opacity = 0; later(() => { x.el.style.opacity = 1; sfx('pop');
+      bump(x.el, [{transform: 'scale(.3) translateY(30%)'}, {transform: 'scale(1.06)', offset: .7}, {transform: 'none'}], 380); }, 60 + i * 70); });
+    later(() => say(LINES.pick), 300);
+    progress();
+  };
+  if (after) fadeTo(go); else go();
+}
+function tapTile(t, el){
+  if (G.mode !== 'pick' || G.tileBusy) return;
+  audioInit(); progress(); G.tileBusy = true;
+  hop(el, 10); sfx('chime'); const p = ctr(el); sparkle(p.x, p.y, 12); starBurst(p.x, p.y, 5);
+  const sig = t.items ? t.items[0] : pick(ALL); cardSound(sig.snd, .12); hush(); say(t.name + '!', {now: 1, wait: 300});
+  later(() => fadeTo(() => startRound(t.id)), 750);
+}
+function fadeTo(fn){
+  const f = $('#fade'); f.classList.add('on');
+  setTimeout(() => { fn(); requestAnimationFrame(() => setTimeout(() => f.classList.remove('on'), 60)); }, 400);
+}
+
+/* ---------- input and app life ---------- */
+for (const ev of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(ev, e => e.preventDefault());
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden){ hush(); hiddenAt = Date.now(); return; }
+  if (!ac) return;
+  if (Date.now() - hiddenAt > 20000) acStale = true;
+  ac.suspend().then(() => ac.resume()).catch(() => {});
+});
+// Any tap on the background also counts (and wakes the sound up after a long time away).
+for (const el of [board, tilesEl]) el.addEventListener('pointerdown', e => {
+  if (e.target !== el) return;
+  audioInit(); progress(); sfx('boop'); sparkle(e.clientX, e.clientY, 5);
+});
+
+/* ---------- press and hold: the moon (grown-up settings) and home (back to the picker) ---------- */
+function holdButton(btn, ms, done){
+  const ringEl = btn.querySelector('.ring'); let t0 = 0, raf = 0;
+  const show = p => { ringEl.style.strokeDashoffset = (138 * (1 - p)).toFixed(1); };
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / ms); show(p); if (p >= 1){ end(); done(); return; } raf = requestAnimationFrame(tick); };
+  const end = () => { cancelAnimationFrame(raf); t0 = 0; show(0); };
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); tick(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) btn.addEventListener(ev, () => { if (t0 && performance.now() - t0 < ms){ wiggle(btn); } end(); });
+  btn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); done(); } });
+}
+const panel = $('#panel');
+holdButton($('#gate'), 1200, openPanel);
+holdButton($('#home'), 900, () => { audioInit(); hush(); sfx('whoosh'); showPicker(true); });
+function syncToggles(){
+  $('#tSnd').classList.toggle('on', S.snd); $('#tMus').classList.toggle('on', S.music); $('#tVoice').classList.toggle('on', S.voice);
+  $('#tPeek').classList.toggle('on', S.peek); $('#tHelp').classList.toggle('on', S.help);
+  for (const b of $('#volSeg').children) b.classList.toggle('on', b.dataset.v === (VOLS[S.vol] ? S.vol : 'medium'));
+  for (const b of $('#sizeSeg').children) b.classList.toggle('on', b.dataset.v === String(S.size));
+}
+function openPanel(){ hush(); syncToggles(); loadVoices(); fillVoiceList(); panel.hidden = false; }
+function fillVoiceList(){
+  const sel = $('#selVoice'), opts = [['', 'Best voice on this device']];
+  if (CLIPS) opts.push(['recorded', `Recorded clips (${CLIPS.voice})`]);
+  for (const v of VOICES) opts.push([v.voiceURI, `${v.name} (${v.lang})${v.localService ? '' : ' (needs internet)'}`]);
+  sel.replaceChildren(...opts.map(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }));
+  sel.value = opts.some(o => o[0] === S.voiceURI) ? S.voiceURI : '';
+  $('#voiceNow').textContent = 'Speaking with: ' + voiceLabel();
+}
+const TRY = 'Cow! Moo!';
+$('#selVoice').onchange = e => { S.voiceURI = e.target.value; save(); loadVoices(); fillVoiceList(); hush(); say(TRY, {now: 1}); };
+$('#bTry').onclick = () => { audioInit(); hush(); say(TRY, {now: 1, force: 1}); };
+$('#bClose').onclick = () => { panel.hidden = true; };
+$('#bPick').onclick = () => { panel.hidden = true; if (G.mode === 'menu') startGame(); else showPicker(true); };
+$('#tSnd').onclick = () => { S.snd = !S.snd; save(); syncToggles(); audioInit(); if (mg) mg.gain.value = S.snd ? 1 : 0; if (S.snd) sfx('chime'); };
+$('#tMus').onclick = () => { S.music = !S.music; save(); syncToggles(); audioInit(); musLevel(); };
+$('#tPeek').onclick = () => { S.peek = !S.peek; save(); syncToggles(); };
+$('#tHelp').onclick = () => { S.help = !S.help; save(); syncToggles(); if (!S.help) G.cards.forEach(c => c.el.classList.remove('hint')); };
+$('#volSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.vol = b.dataset.v; save(); syncToggles(); audioInit(); if (outG) outG.gain.value = vset().out;
+  cardSound('moo'); say(TRY, {now: 1, wait: 400});
+};
+$('#sizeSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  S.size = b.dataset.v === 'grow' ? 'grow' : +b.dataset.v; save(); syncToggles(); if (S.size === 'grow') G.lvl = 2;
+};
+$('#tVoice').onclick = () => { S.voice = !S.voice; save(); syncToggles(); if (S.voice) say(TRY, {now: 1}); else hush(); };
+
+/* ---------- start ---------- */
+function startGame(){
+  audioInit();
+  try { if (SP){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; SP.speak(u); } } catch (e) {}
+  sfx('chime'); $('#menu').hidden = true; showPicker(true);
+}
+$('#bPlay').onclick = startGame;
+if (S.size !== 'grow' && ![2, 3, 4, 6].includes(+S.size)) S.size = 'grow';
+// The start screen's two little cards: one face down, one peeking.
+$('#miniA').innerHTML = `<div class="face back" style="--back:#ff9f43">${svg(backArt('#ff9f43'))}</div>`;
+$('#miniB').innerHTML = `<div class="face front" style="transform:none">${svg(ART.cow())}</div>`;
+function onResize(){ measure(); if (G.bg) setBg(G.bg); if (G.mode === 'play') layoutCards(); if (G.mode === 'pick') layoutTiles(); }
+addEventListener('resize', onResize);
+addEventListener('orientationchange', () => setTimeout(onResize, 120));
+measure(); setBg('pick'); loadClips();
+
+function guideTarget(){
+  if (G.mode === 'pick' && tiles && !G.tileBusy){
+    if (!guidePick) guidePick = tiles.find(x => x.t.id === S.last) || tiles[0];
+    const p = ctr(guidePick.el); return {x: p.x, y: p.y, r: p.s * .55};
+  }
+  if (G.mode !== 'play' || G.phase !== 'go' || !panel.hidden) return null;
+  let c = null;
+  if (G.open.length === 1 && S.help) c = partnerOf(G.open[0]);
+  else if (G.open.length === 2) return null;
+  else {
+    if (!guidePick || guidePick.up || guidePick.done) guidePick = pick(G.cards.filter(o => !o.up && !o.done)) || null;
+    c = guidePick;
+  }
+  if (!c) return null;
+  const p = ctr(c.el); return {x: p.x, y: p.y, r: p.s * .56};
+}
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+  musTick(); stepP(dt);
+  fctx.clearRect(0, 0, W, H); drawP();
+  if (panel.hidden) quietT += dt;
+  if (quietT > GUIDE_WAIT){ const g = guideTarget(); if (g) drawGuide(g, now / 1000, Math.min(1, (quietT - GUIDE_WAIT) / .5)); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// Test hooks for Playwright.
+window.PP = {G, S, THEMES, ALL, SAID, MUS, P, phrases: allPhrases, pid, voice: voiceLabel, get ac(){ return ac; },
+  start(){ $('#bPlay').click(); }, play: id => startRound(id), picker: () => showPicker(false), endPeek,
+  tap: i => tapCard(G.cards[i]), pairOf: i => G.cards.indexOf(partnerOf(G.cards[i])), idle: s => { quietT = s; }};
+
+// "More games" link back to the landing page, shown only on the live site.
+// Shown on the start screen (a grown-up taps Play) and in the grown-up panel, never mid-game.
+// On the start screen it's press and hold, like the moon, so a quick tap from a little one does nothing.
+{
+  const b = $('#moreTop'), lbl = b.querySelector('.lbl'), go = () => { location.href = '../'; };
+  let t0 = 0, raf = 0, msgT = 0;
+  const show = p => b.style.setProperty('--p', p.toFixed(3));
+  const tick = () => { const p = Math.min(1, (performance.now() - t0) / 1200); show(p); if (p >= 1){ t0 = 0; go(); return; } raf = requestAnimationFrame(tick); };
+  const stop = () => {
+    if (!t0) return; cancelAnimationFrame(raf); t0 = 0; show(0);
+    lbl.textContent = 'Hold to open'; clearTimeout(msgT); msgT = setTimeout(() => { lbl.textContent = '\u2190 More games'; }, 1600);
+  };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); t0 = performance.now(); tick(); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, stop);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+}
+try { if (window.self === window.top && /(github\.io|sockfort\.games)$/.test(location.hostname)) $('#more').hidden = $('#moreTop').hidden = false; } catch (e) {}
+// Offline support.
+try { if (window.isSecureContext && 'serviceWorker' in navigator && window.self === window.top) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+</script>
+</body>
+</html>

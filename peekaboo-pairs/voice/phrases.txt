@@ -1,0 +1,67 @@
+what-should-we-play|What should we play?
+find-the-pairs|Find the pairs!
+peekaboo-find-the-pairs|Peekaboo! Find the pairs!
+a-match|A match!
+you-found-it|You found it!
+yay-a-match|Yay! A match!
+yay-you-did-it|Yay! You did it!
+you-found-them-all|You found them all!
+hooray-all-the-pairs|Hooray! All the pairs!
+animals|Animals!
+fairy-tales|Fairy tales!
+colors|Colors!
+numbers|Numbers!
+shapes|Shapes!
+fruit|Fruit!
+things-that-go|Things that go!
+mix-it-up|Mix it up!
+cow-moo|Cow! Moo!
+pig-oink-oink|Pig! Oink oink!
+duck-quack-quack|Duck! Quack quack!
+sheep-baa|Sheep! Baa!
+cat-meow|Cat! Meow!
+dog-woof-woof|Dog! Woof woof!
+frog-ribbit|Frog! Ribbit!
+lion-roar|Lion! Roar!
+castle|Castle!
+crown|Crown!
+unicorn|Unicorn!
+dragon-rawr|Dragon! Rawr!
+magic-wand|Magic wand!
+frog-prince|Frog prince!
+mushroom-house|Mushroom house!
+treasure|Treasure!
+red|Red!
+orange|Orange!
+yellow|Yellow!
+green|Green!
+blue|Blue!
+purple|Purple!
+pink|Pink!
+one|One!
+two|Two!
+three|Three!
+four|Four!
+five|Five!
+six|Six!
+circle|Circle!
+square|Square!
+triangle|Triangle!
+star|Star!
+heart|Heart!
+diamond|Diamond!
+apple|Apple!
+banana|Banana!
+strawberry|Strawberry!
+grapes|Grapes!
+watermelon|Watermelon!
+cherries|Cherries!
+pear|Pear!
+car-beep-beep|Car! Beep beep!
+bus|Bus!
+train-choo-choo|Train! Choo choo!
+boat|Boat!
+airplane|Airplane!
+fire-truck|Fire truck!
+tractor|Tractor!
+rocket|Rocket!
