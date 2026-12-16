@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Neck &amp; Neck</title>
-<meta name="claude:search" content="Neck and Neck is an endless runner game like Subway Surfers. A cartoon giraffe flees a lion down a jungle path; its body stays in the middle lane while you swipe to swing its long neck between three lanes, duck under branches and jump over logs. Collect leaves, beat your best distance.">
+<meta name="claude:search" content="Neck and Neck is an endless runner game like Subway Surfers, seen from high behind. A cartoon giraffe flees a lion down a jungle path; its body stays in the middle lane while you swipe to swing its long neck between three lanes, duck under branches and jump over logs. Classic mode collects leaves; Math mode has number fruit that change your number and gates with rules like a multiple of 6, a kids arithmetic and number sense game.">
 <meta name="theme-color" content="#1f4d2b">
 <meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.webmanifest">
@@ -43,7 +43,7 @@ button:focus-visible,.chip:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 <div id="hud" hidden>
   <div class="pill" id="hDist">0 m</div>
-  <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 11 10 4 20 4c0 10-7 16-16 16z" fill="#7ed957"/><path d="M5 19L15 9" stroke="#2f6b22" stroke-width="1.8" stroke-linecap="round"/></svg><span id="hLv">0</span></div>
+  <div class="pill" id="hLvP"><svg class="ileaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20C4 11 10 4 20 4c0 10-7 16-16 16z" fill="#7ed957"/><path d="M5 19L15 9" stroke="#2f6b22" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="igate" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="3.5" height="16" rx="1" fill="#c98a4a"/><rect x="17.5" y="5" width="3.5" height="16" rx="1" fill="#c98a4a"/><rect x="2" y="4" width="20" height="6" rx="1.5" fill="#ffc93c"/></svg><span id="hLv">0</span></div>
   <span class="sp"></span>
   <button class="ib" id="bSnd" aria-label="Sound on"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff8e6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff8e6"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M17 9l5 6M22 9l-5 6"/></svg></button>
   <button class="ib" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true" fill="#fff8e6"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
@@ -84,6 +84,41 @@ h2{font-size:32px}
   .small{margin-top:8px}
 }
 </style>
+<style>
+.pill .igate,.pill.gates .ileaf{display:none}.pill.gates .igate{display:inline}
+#plan{position:fixed;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 54px);box-sizing:border-box;width:124px;
+  background:rgba(14,40,20,.84);border-radius:16px;padding:8px;pointer-events:none;text-align:center}
+#plan[hidden]{display:none}
+.pl{font-size:11px;font-weight:800;opacity:.75}
+#pRule{font:15px/1.1 'Lilita One',Nunito,sans-serif;color:var(--sun);margin:2px 0 6px}
+.prow{display:flex;gap:4px;margin-bottom:4px}
+.c{flex:1;min-width:0;border-radius:8px;padding:3px 0;font:14px/1.2 'Lilita One',Nunito,sans-serif;color:#fff}
+.c.p{background:#3fa34d}.c.m{background:#e2574c}.c.t{background:#2f7fd8}.c.d{background:#8a5cd0}
+.pn{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:2px}
+.pn span{font-size:12px;font-weight:800;opacity:.8}
+#pNum{font:30px/1 'Lilita One',Nunito,sans-serif}
+#pEq{font-size:12px;font-weight:800;opacity:.85;min-height:1.2em;margin-top:2px}
+#pMiss{font-size:12px;font-weight:800;color:#ff9a8a;letter-spacing:1px}#pMiss:empty{display:none}
+#toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);width:max-content;max-width:min(86vw,420px);padding:10px 18px;border-radius:16px;
+  font:20px/1.2 'Lilita One',Nunito,sans-serif;text-align:center;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.3);color:#fff}
+#toast.ok{background:#2f8f3a}#toast.no{background:#c8412f}
+#toast[hidden]{display:none}
+.seg{display:flex;gap:4px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px;margin:0 auto 8px;width:max-content}
+.seg button{min-height:40px;padding:6px 20px;font:18px/1 'Lilita One',Nunito,sans-serif;background:transparent}
+.seg button[aria-checked=true]{background:var(--sun);color:#3a220f}
+.mdesc{font-size:14px;margin:0 0 12px;opacity:.9;min-height:2.8em}
+@media (max-height:520px) and (min-width:560px){.lede,.kb{display:none!important}.mdesc{min-height:0;margin-bottom:8px}
+  .card h1{font-size:36px}.how li{padding:5px 8px}.seg{margin-bottom:6px}.seg button{min-height:36px;padding:4px 16px}.go{min-height:46px;padding:10px 34px}}
+</style>
+<div id="plan" hidden>
+  <div class="pl">Gate needs</div>
+  <div id="pRule"></div>
+  <div id="pRows"></div>
+  <div class="pn"><span>You</span><b id="pNum">0</b></div>
+  <div id="pEq"></div>
+  <div id="pMiss"></div>
+</div>
+<div id="toast" hidden></div>
 <div class="ov" id="menu">
   <div class="card">
     <h1>Neck &amp; Neck</h1>
@@ -93,6 +128,8 @@ h2{font-size:32px}
       <li><b>Swipe ↓</b><span>duck under branches</span></li>
       <li><b>Swipe ↑</b><span>jump over logs</span></li>
     </ul>
+    <div class="seg" role="radiogroup" aria-label="Mode"><button role="radio" id="mClassic" aria-checked="true">Classic</button><button role="radio" id="mMath" aria-checked="false">Math</button></div>
+    <p class="mdesc" id="mDesc"></p>
     <button class="go" id="bPlay">Run!</button>
     <p class="small" id="tBest"></p>
     <p class="kb">On a keyboard: arrow keys or WASD, P to pause</p>
@@ -102,7 +139,7 @@ h2{font-size:32px}
 <div class="ov" id="over" hidden>
   <div class="card">
     <h2>The lion caught you!</h2>
-    <div class="stats"><div><b id="oDist">0</b><span>meters</span></div><div><b id="oLv">0</b><span>leaves</span></div></div>
+    <div class="stats"><div><b id="oDist">0</b><span>meters</span></div><div><b id="oLv">0</b><span id="oLvL">leaves</span></div></div>
     <p class="best" id="oBest"></p>
     <button class="go" id="bAgain">Run again</button>
     <div class="row"><button class="chip" id="bHome">Menu</button><a class="chip more" href="../" hidden>More games</a></div>
@@ -149,15 +186,16 @@ const P = (x, y, z) => {
   return [cx + x * s, cy - v * s, s];
 };
 // Where along the run each obstacle meets the giraffe.
-const hitZ = o => o.k === 'leaf' ? ZH : o.type === 'log' ? ZG + .55 : o.type === 'branch' ? ZN : ZH;
+const hitZ = o => o.k !== 'ob' ? ZH : o.type === 'log' ? ZG + .55 : o.type === 'branch' ? ZN : ZH;
 
 // Storage: prefixed with the slug, because every game shares one website.
 const KEY = 'neck-and-neck';
-const S = {best: 0, mute: false};
+const S = {best: 0, bestM: 0, mute: false, mode: 'classic'};
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-const G = {state: 'title', time: 0, el: 0, speed: 6, dist: 0, scroll: 0, leaves: 0,
+const G = {state: 'title', mode: 'classic', time: 0, el: 0, speed: 6, dist: 0, scroll: 0, leaves: 0, gates: 0,
+  num: 0, plan: [], segN: 0, nextStart: 1, cur: null, eq: '',
   lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0, shake: 0,
   lionNear: 0, lionZ: ZG - 2.2, hop: 0, ct: 0, ph: 0, objs: [], since: 0, gap: 24, sceneAcc: 0};
 
@@ -185,7 +223,9 @@ const sfx = (() => {
     hop: () => tone(260, 620, .16, 'sine', .1),
     duck: () => tone(500, 220, .12, 'sine', .07),
     growl: () => tone(130, 80, .5, 'sawtooth', .22),
-    roar: () => { tone(170, 70, .8, 'sawtooth', .3); tone(110, 55, .9, 'sawtooth', .22, .05); }};
+    roar: () => { tone(170, 70, .8, 'sawtooth', .3); tone(110, 55, .9, 'sawtooth', .22, .05); },
+    gate: () => { tone(523, 523, .12, 'triangle', .12); tone(659, 659, .12, 'triangle', .12, .1); tone(784, 1046, .3, 'triangle', .12, .2); },
+    fizz: () => tone(220, 140, .2, 'square', .06)};
 })();
 
 // ── Jungle scenery on both sides of the path (kept clear of the neck lanes).
@@ -238,15 +278,162 @@ function burst(x, y, z, c, n){
   for (let i = 0; i < n; i++) G.objs.push({k: 'pt', x, y, z, vx: (R() - .5) * 3, vy: 1 + R() * 3, life: .6, max: .6, c, r: .07 + R() * .06});
 }
 
+// ── Math mode. Your number rides along with you. Number fruit hang at head height across all three lanes,
+// and whichever one the head grabs changes the number (+ − × ÷; a ÷ that doesn't divide evenly does nothing).
+// Ducking or jumping skips a row. After a few rows comes a gate with a rule ("a multiple of 6"); matching it
+// is a cheer, missing it counts as a stumble, and three misses in a row let the lion catch you. Passing a gate
+// hands you a new starting number.
+// Each stretch is generated with its rule chosen so that at least one route works and the start alone doesn't.
+const OPC = {'+': '#3fa34d', '-': '#e2574c', 'x': '#2f7fd8', '/': '#8a5cd0'}, OPT = {'+': '+', '-': '−', 'x': '×', '/': '÷'};
+const CLS = {'+': 'p', '-': 'm', 'x': 't', '/': 'd'};
+const fmt = v => v < 0 ? '−' + (-v) : '' + v;
+const opText = o => OPT[o.t] + o.n;
+const apply = (v, o) => o.t === '+' ? v + o.n : o.t === '-' ? v - o.n : o.t === 'x' ? v * o.n : v % o.n === 0 ? v / o.n : v;
+const level = () => G.segN < 3 ? 0 : G.segN < 8 ? 1 : G.segN < 14 ? 2 : 3;     // 0: + −   1: ×   2: ÷, factors, primes   3: negatives
+function randOp(L){
+  const w = [[5, 4, 0, 0], [4, 3, 3, 0], [4, 3, 3, 2], [4, 4, 3, 2]][L];
+  let r = R() * (w[0] + w[1] + w[2] + w[3]);
+  if ((r -= w[0]) < 0) return {t: '+', n: 1 + (R() * 9 | 0)};
+  if ((r -= w[1]) < 0) return {t: '-', n: 1 + (R() * (L === 3 ? 15 : 9) | 0)};
+  if ((r -= w[2]) < 0) return {t: 'x', n: pick(L === 1 ? [2, 2, 3, 3, 5, 10] : [2, 3, 4, 5, 10])};
+  return {t: '/', n: pick([2, 2, 3, 4, 5])};
+}
+function ends(start, rows){                                                 // every end value, with how many routes reach it
+  let m = new Map([[start, 1]]);
+  for (const r of rows) {
+    const n = new Map();
+    for (const [v, c] of m) for (const o of [null, ...r]) { const w = o ? apply(v, o) : v; n.set(w, (n.get(w) || 0) + c); }
+    m = n;
+  }
+  return m;
+}
+const SQ = new Set([0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196]);
+const prime = v => { if (v < 2) return false; for (let i = 2; i * i <= v; i++) if (v % i === 0) return false; return true; };
+function ruleList(L, vals){
+  const C = [], add = (cat, text, test) => C.push({cat, text, test});
+  add('parity', 'an even number', v => v % 2 === 0); add('parity', 'an odd number', v => v % 2 !== 0);
+  for (const n of [10, 15, 20, 25, 30, 40, 50, 75, 100]) add('compare', `more than ${n}`, v => v > n);
+  for (const n of [5, 8, 10, 12, 15, 20]) add('compare', `less than ${n}`, v => v < n);
+  for (let a = L === 3 ? -10 : 0; a <= 60; a += 5) add('between', `between ${fmt(a)} and ${fmt(a + 5)}`, v => v >= a && v <= a + 5);
+  for (const n of vals) if ((L === 3 || n > 0) && Math.abs(n) <= 100) add('exact', `exactly ${fmt(n)}`, v => v === n);
+  if (L >= 1) for (const n of [3, 4, 5, 6, 7, 8, 9, 10, 12]) add('multiple', `a multiple of ${n}`, v => v !== 0 && v % n === 0);
+  if (L >= 2) {
+    for (const n of [12, 18, 24, 30, 36, 48, 60, 100]) add('factor', `a factor of ${n}`, v => v > 0 && n % v === 0);
+    add('square', 'a square number', v => SQ.has(v)); add('prime', 'a prime number', prime);
+  }
+  if (L >= 3) add('negative', 'a negative number', v => v < 0);
+  return C;
+}
+const CATW = [{parity: 2, compare: 2, between: 2, exact: 3}, {parity: 1, compare: 1, between: 2, exact: 2, multiple: 4},
+  {compare: 1, between: 1, exact: 2, multiple: 3, factor: 3, square: 2, prime: 2},
+  {between: 2, exact: 2, multiple: 2, factor: 2, square: 1, prime: 2, negative: 2}];
+function chooseRule(L, start, m){
+  let total = 0; for (const c of m.values()) total += c;
+  const ok = ruleList(L, [...m.keys()]).filter(r => {
+    if (r.test(start) || !CATW[L][r.cat]) return false;                    // skipping every row must not be enough
+    let sat = 0; for (const [v, c] of m) if (r.test(v)) sat += c;
+    return sat > 0 && sat / total <= .5;                                    // possible, but you have to think
+  });
+  const cats = [...new Set(ok.map(r => r.cat))];
+  if (!cats.length) return null;
+  let r = R() * cats.reduce((a, c) => a + CATW[L][c], 0), cat = cats[0];
+  for (const c of cats) if ((r -= CATW[L][c]) < 0) { cat = c; break; }
+  return pick(ok.filter(x => x.cat === cat));
+}
+const startFor = L => [() => 1 + (R() * 12 | 0), () => 2 + (R() * 14 | 0), () => 2 + (R() * 20 | 0), () => -5 + (R() * 26 | 0)][L]();
+function newSeg(){
+  const L = level(), start = G.nextStart, nRows = L === 0 ? 2 : 3;
+  let seg = null;
+  for (let t = 0; t < 80 && !seg; t++) {
+    const rows = [];
+    for (let i = 0; i < nRows; i++) {
+      const r = [];
+      while (r.length < 3) { const o = randOp(L); if (!r.some(q => q.t === o.t && q.n === o.n)) r.push(o); }
+      rows.push(r);
+    }
+    const m = ends(start, rows), vals = [...m.keys()];
+    if ((L < 3 && Math.min(...vals) < 0) || Math.max(...vals) > (L < 2 ? 60 : 200)) continue;
+    const rule = chooseRule(L, start, m);
+    if (rule) seg = {start, rows, rule, passed: 0};
+  }
+  if (!seg) seg = {start, rows: [[{t: '+', n: 1}, {t: '+', n: 2}, {t: '+', n: 3}]], passed: 0,
+    rule: {cat: 'compare', text: `more than ${fmt(start)}`, test: v => v > start}};
+  G.segN++; seg.next = startFor(level()); G.nextStart = seg.next;
+  const obs = G.segN > 2;                                                     // the first two stretches are numbers only
+  seg.rows.forEach((_, i) => { G.plan.push({kind: 'tok', seg, row: i}); if (obs && i < seg.rows.length - 1 && R() < .6) G.plan.push({kind: 'obs'}); });
+  G.plan.push({kind: 'gate', seg});
+  return seg;
+}
+function rowMath(z){
+  if (!G.plan.length) newSeg();
+  const it = G.plan.shift();
+  if (it.kind === 'tok') for (let l = 0; l < 3; l++) G.objs.push({k: 'tok', z, lane: l, op: it.seg.rows[it.row][l], seg: it.seg, row: it.row, chk: false});
+  else if (it.kind === 'gate') G.objs.push({k: 'gate', z, seg: it.seg, chk: false});
+  else { const t = pick(['v', 'v', 't', 'log', 'br']);
+    if (t === 'v') ob('vines', z, R() * 3 | 0); else if (t === 't') ob('trunk', z, R() < .5 ? 0 : 2); else ob(t === 'log' ? 'log' : 'branch', z, 1); }
+  G.gap = 17 + R() * 3;
+}
+function floatText(x, text, c){ G.objs.push({k: 'txt', x, y: HEAD_UP + .7, z: ZH, text, c, life: .9, max: .9}); }
+function take(o){
+  const v = G.num, lx = (o.lane - 1) * LANE;
+  o.gone = true;
+  if (o.op.t === '/' && v % o.op.n !== 0) { G.eq = `${fmt(v)} ÷ ${o.op.n} won't go. Still ${fmt(v)}.`; sfx.fizz(); floatText(lx, 'no fit', '#ffd6d0'); }
+  else { const w = apply(v, o.op); G.num = w; G.eq = `${fmt(v)} ${OPT[o.op.t]} ${o.op.n} = ${fmt(w)}`; sfx.munch(); floatText(lx, fmt(w), '#fff'); }
+  burst(lx, HEAD_UP, ZH + .3, OPC[o.op.t], 7);
+}
+let toastT = 0;
+function toast(msg, cls){ const t = $('#toast'); t.textContent = msg; t.className = cls; t.hidden = false; toastT = 2.2; }
+function gateCheck(o){
+  const seg = o.seg, v = G.num, ok = seg.rule.test(v);
+  o.res = ok ? 'ok' : 'no';
+  if (ok) { G.gates++; G.miss = 0; sfx.gate(); toast(`${fmt(v)} is ${seg.rule.text}!`, 'ok'); burst(0, 7, ZH, '#ffd23f', 14); }
+  else {
+    toast(`${fmt(v)} isn't ${seg.rule.text}`, 'no');
+    if (++G.miss >= 3) { G.state = 'caught'; G.ct = 0; G.inv = 1; sfx.bonk(); sfx.roar(); }   // three wrong gates in a row
+    else stumble({type: 'gate'});
+  }
+  G.num = seg.next; G.eq = `New number: ${fmt(G.num)}`;
+}
+function curSeg(){
+  let best = null;
+  for (const o of G.objs) if ((o.k === 'tok' || o.k === 'gate') && !o.chk && (!best || o.z < best.z)) best = o;
+  return best ? best.seg : null;
+}
+let planKey = '';
+function planUI(){
+  const on = G.mode === 'math' && (G.state === 'run' || G.state === 'paused' || G.state === 'caught');
+  $('#plan').hidden = !on;
+  if (!on) return;
+  const c = curSeg(); if (c) G.cur = c;
+  const s = G.cur; if (!s) return;
+  const key = [s.rule.text, s.passed, G.num, G.eq, s.rows.length, s.start, G.miss].join('|');
+  if (key === planKey) return;
+  planKey = key;
+  $('#pRule').textContent = s.rule.text;
+  let h = '';
+  for (let i = s.rows.length - 1; i >= s.passed; i--) h += '<div class="prow">' + s.rows[i].map(o => `<span class="c ${CLS[o.t]}">${opText(o)}</span>`).join('') + '</div>';
+  $('#pRows').innerHTML = h;
+  $('#pNum').textContent = fmt(G.num); $('#pEq').textContent = G.eq;
+  $('#pMiss').textContent = G.miss ? `Misses ${'●'.repeat(G.miss)}${'○'.repeat(3 - G.miss)}` : '';
+}
+
 // ── Game flow
 function start(){
   sfx.wake();
-  G.objs = G.objs.filter(o => o.k !== 'ob' && o.k !== 'leaf' && o.k !== 'pt');
-  Object.assign(G, {state: 'run', el: 0, dist: 0, leaves: 0, lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0,
-    lionNear: 2.2, ct: 0, hop: 0, since: 0, gap: 24, speed: 13});
-  ob('vines', 40, 1);                                                       // first hurdle: move the neck
-  for (let i = 0; i < 6; i++) G.objs.push({k: 'leaf', z: 16 + i * 2.2, lane: 0, chk: false});
-  show(null); sfx.roar();
+  G.objs = G.objs.filter(o => o.k !== 'ob' && o.k !== 'leaf' && o.k !== 'pt' && o.k !== 'tok' && o.k !== 'gate' && o.k !== 'txt');
+  Object.assign(G, {state: 'run', mode: S.mode, el: 0, dist: 0, leaves: 0, gates: 0, lane: 1, hx: 0, hy: HEAD_UP, jy: 0, vy: 0, duck: 0, inv: 0,
+    lionNear: 2.2, ct: 0, hop: 0, since: 0, gap: 24, speed: S.mode === 'math' ? 10 : 13});
+  if (G.mode === 'math') {
+    Object.assign(G, {plan: [], segN: 0, miss: 0, nextStart: startFor(0)});
+    G.num = G.nextStart; G.eq = `Your number: ${fmt(G.num)}`; G.cur = newSeg();
+    let z = ZH + 24; rowMath(z);
+    while (z + G.gap < ZFAR) { z += G.gap; rowMath(z); }
+    G.since = ZFAR - z;
+  } else {
+    ob('vines', 40, 1);                                                     // first hurdle: move the neck
+    for (let i = 0; i < 6; i++) G.objs.push({k: 'leaf', z: 16 + i * 2.2, lane: 0, chk: false});
+  }
+  planKey = ''; $('#toast').hidden = true; show(null); sfx.roar();
 }
 function act(a){
   if (G.state !== 'run') return;
@@ -267,41 +454,53 @@ function stumble(o){
   o.hit = true; G.inv = 1.1; G.shake = reduce ? 0 : .35; sfx.bonk();
   burst(o.type === 'log' ? 0 : G.hx, o.type === 'log' ? .4 : G.hy + G.jy, hitZ(o), '#c8a46a', 8);
   if (G.lionNear > 0) { G.state = 'caught'; G.ct = 0; sfx.roar(); }       // second slip while the lion is close
-  else { G.lionNear = 7; sfx.growl(); }                                     // first slip: the lion catches up for 7 s
+  else { G.lionNear = G.mode === 'math' ? 4.5 : 7; sfx.growl(); }           // first slip: the lion catches up (shorter in Math, so one wrong gate isn't the end)
 }
+const HITS = {ob: 1, leaf: 1, tok: 1, gate: 1};
 function collide(){
   const hy = G.hy + G.jy;
   for (const o of G.objs) {
-    if (o.chk || (o.k !== 'ob' && o.k !== 'leaf') || o.z > hitZ(o) + .15) continue;
+    if (o.chk || !(o.k in HITS) || o.z > hitZ(o) + .15) continue;
     o.chk = true;
     if (o.k === 'ob') { if (hits(o, hy)) stumble(o); }
-    else if (Math.abs(G.hx - (o.lane - 1) * LANE) < .6 && Math.abs(hy - HEAD_UP) < .9) {
-      o.gone = true; G.leaves++; sfx.munch(); burst((o.lane - 1) * LANE, HEAD_UP, ZH + .3, '#7ed957', 7);
+    else if (o.k === 'gate') gateCheck(o);
+    else {
+      if (o.k === 'tok') o.seg.passed = Math.max(o.seg.passed, o.row + 1);
+      if (Math.abs(G.hx - (o.lane - 1) * LANE) < .6 && Math.abs(hy - HEAD_UP) < .9) {
+        if (o.k === 'tok') take(o);
+        else { o.gone = true; G.leaves++; sfx.munch(); burst((o.lane - 1) * LANE, HEAD_UP, ZH + .3, '#7ed957', 7); }
+      }
     }
   }
 }
 function over(){
   G.state = 'over';
-  const m = Math.floor(G.dist), nb = m > S.best;
-  if (nb) { S.best = m; save(); }
-  $('#oDist').textContent = m; $('#oLv').textContent = G.leaves;
-  $('#oBest').textContent = nb ? 'New best!' : `Best: ${S.best} m`;
+  const m = Math.floor(G.dist), math = G.mode === 'math', score = math ? G.gates : m, key = math ? 'bestM' : 'best', nb = score > S[key];
+  if (nb) { S[key] = score; save(); }
+  $('#oDist').textContent = m; $('#oLv').textContent = math ? G.gates : G.leaves; $('#oLvL').textContent = math ? 'gates' : 'leaves';
+  $('#oBest').textContent = nb ? 'New best!' : `Best: ${S[key]} ${math ? 'gates' : 'm'}`;
   show('#over');
 }
 function pause(){ if (G.state === 'run') { G.state = 'paused'; show('#pause'); } }
 function resume(){ if (G.state === 'paused') { G.state = 'run'; show(null); } }
-function toMenu(){ G.objs = G.objs.filter(o => o.k !== 'ob' && o.k !== 'leaf'); G.state = 'title'; G.dist = 0; show('#menu'); }
+function toMenu(){ G.objs = G.objs.filter(o => o.k !== 'ob' && o.k !== 'leaf' && o.k !== 'tok' && o.k !== 'gate' && o.k !== 'txt'); G.state = 'title'; G.dist = 0; $('#toast').hidden = true; show('#menu'); }
 function show(id){
   for (const s of ['#menu', '#over', '#pause']) $(s).hidden = s !== id;
   $('#hud').hidden = G.state === 'title';
-  $('#tBest').textContent = S.best ? `Best: ${S.best} m` : '';
+  modeUI();
+}
+function modeUI(){
+  $('#mClassic').setAttribute('aria-checked', S.mode === 'classic'); $('#mMath').setAttribute('aria-checked', S.mode === 'math');
+  $('#mDesc').textContent = S.mode === 'math' ? 'Grab number fruit with your head to change your number, then make it fit each gate.' : 'Dodge the jungle and munch leaves along the way.';
+  const b = S.mode === 'math' ? S.bestM : S.best;
+  $('#tBest').textContent = b ? `Best: ${b} ${S.mode === 'math' ? 'gates' : 'm'}` : '';
 }
 
 function update(dt){
   G.time += dt;
   if (G.state === 'paused') return;
   if (G.state === 'title') G.speed = 6;
-  else if (G.state === 'run') { G.el += dt; G.speed = 13 + 14 * Math.min(1, G.el / 120) + Math.max(0, G.el - 120) * .03; }
+  else if (G.state === 'run') { G.el += dt; G.speed = G.mode === 'math' ? 10 + 6 * Math.min(1, G.el / 180) : 13 + 14 * Math.min(1, G.el / 120) + Math.max(0, G.el - 120) * .03; }
   else G.speed = Math.max(0, G.speed - 40 * dt);
   const mv = G.speed * dt;
   G.scroll += mv; if (G.state === 'run') G.dist += mv;
@@ -309,11 +508,13 @@ function update(dt){
   for (const o of G.objs) {
     o.z -= mv;
     if (o.k === 'pt') { o.z += mv * .8; o.x += o.vx * dt; o.y += o.vy * dt; o.vy -= 9 * dt; o.life -= dt; }
+    else if (o.k === 'txt') { o.z += mv * .9; o.y += dt * 1.2; o.life -= dt; }
   }
-  G.objs = G.objs.filter(o => o.z > NEAR && !o.gone && !(o.k === 'pt' && o.life <= 0));
+  G.objs = G.objs.filter(o => o.z > NEAR && !o.gone && !((o.k === 'pt' || o.k === 'txt') && o.life <= 0));
   G.sceneAcc += mv;
   while (G.sceneAcc >= 1.5) { G.sceneAcc -= 1.5; G.objs.push(scenery(ZFAR - G.sceneAcc)); }
-  if (G.state === 'run') { G.since += mv; while (G.since >= G.gap) { G.since -= G.gap; row(ZFAR - G.since); } }
+  if (G.state === 'run') { G.since += mv; while (G.since >= G.gap) { G.since -= G.gap; (G.mode === 'math' ? rowMath : row)(ZFAR - G.since); } }
+  if (toastT > 0 && (toastT -= dt) <= 0) $('#toast').hidden = true;
 
   G.hx += ((G.lane - 1) * LANE - G.hx) * Math.min(1, dt * 16);
   if (G.duck > 0) G.duck -= dt;
@@ -532,6 +733,33 @@ function lion(){
   ctx.strokeStyle = '#c48f35'; ctx.lineWidth = .06 * bs; ctx.beginPath(); ctx.moveTo(t0[0], t0[1]); ctx.quadraticCurveTo(t1[0], t1[1], t2[0], t2[1]); ctx.stroke();
   circ(t2[0], t2[1], .09 * bs, '#5a2a0c');
 }
+function tok(o){
+  const [x, y, s] = P((o.lane - 1) * LANE, HEAD_UP + Math.sin(G.time * 3 + o.z) * .06, o.z), r = .5 * s;
+  circ(x, y + .07 * s, r, 'rgba(0,0,0,.2)'); circ(x, y, r, OPC[o.op.t]);
+  ctx.lineWidth = Math.max(1, .06 * s); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x, y, r * .88, 0, TAU); ctx.stroke();
+  ell(x + .16 * s, y - r * .98, .15 * s, .06 * s, -.5, '#4caf50');
+  ctx.fillStyle = '#fff'; ctx.font = `${Math.max(5, .5 * s)}px 'Lilita One',Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(opText(o.op), x, y + .03 * s, r * 1.7);
+}
+function gate(o){
+  const z = o.z;
+  for (const sx of [-2.75, 2.75]) {
+    quad(sx - .3, 0, sx + .3, 10.4, z, '#6d4c2f'); quad(sx - .3, 0, sx - .12, 10.4, z, '#8a6440');
+    for (const [bx, by, r, c] of [[0, .3, 1, '#2e7d32'], [sx > 0 ? .6 : -.6, 0, .75, '#43a047']]) { const [px, py, ps] = P(sx + bx, 10.4 + by, z); circ(px, py, r * ps, c); }
+  }
+  const a = P(-2.35, 10.3, z), b = P(2.35, 8.8, z), w = b[0] - a[0], h = b[1] - a[1];     // above the camera, so it slides off the top as you pass
+  ctx.fillStyle = '#7a5230'; rr(a[0] - h * .08, a[1] - h * .08, w + h * .16, h * 1.16, h * .22); ctx.fill();
+  ctx.fillStyle = o.res === 'ok' ? '#7ed957' : o.res === 'no' ? '#ff8a7a' : '#f0c27a'; rr(a[0], a[1], w, h, h * .16); ctx.fill();
+  const fs = Math.max(4, h * .42);
+  ctx.fillStyle = '#3a220f'; ctx.font = `${fs}px 'Lilita One',Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(o.seg.rule.text, a[0] + w / 2, a[1] + h / 2 + fs * .06, w * .92);
+}
+function txt(o){
+  const [x, y, s] = P(o.x, o.y, o.z);
+  ctx.globalAlpha *= clamp(o.life / o.max, 0, 1);
+  ctx.font = `${Math.max(12, .55 * s)}px 'Lilita One',Nunito,sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(3, .1 * s); ctx.strokeStyle = 'rgba(30,20,10,.8)'; ctx.strokeText(o.text, x, y); ctx.fillStyle = o.c; ctx.fillText(o.text, x, y);
+}
 function fore(){
   const k = Math.min(W, H);
   if (G.state === 'run' && G.lionNear > 0) {
@@ -543,7 +771,7 @@ function fore(){
     [1, 0, .2, '#1e5a2a'], [.87, -.02, .12, '#256b31'], [1.02, .1, .12, '#256b31']]) circ(bx * W, by * k, r * k, c);
 }
 const OBD = {vines, trunk, branch, log};
-const DRAW = {tree, palm, bush, leaf, pt, gf: gFar, gn: gNear, lion, ob: o => OBD[o.type](o)};
+const DRAW = {tree, palm, bush, leaf, pt, tok, gate, txt, gf: gFar, gn: gNear, lion, ob: o => OBD[o.type](o)};
 function draw(){
   ctx.save();
   if (G.shake > 0) { const m = 10 * G.shake / .35; ctx.translate((R() - .5) * m, (R() - .5) * m); }
@@ -554,11 +782,13 @@ function draw(){
   ctx.globalAlpha = 1; fore(); ctx.restore();
 }
 
-let hd = -1, hl = -1;
+let hd = -1, hl = -1, hm = '';
 function hud(){
-  const d = Math.floor(G.dist);
+  const d = Math.floor(G.dist), n = G.mode === 'math' ? G.gates : G.leaves;
   if (d !== hd) { hd = d; $('#hDist').textContent = d + ' m'; }
-  if (G.leaves !== hl) { hl = G.leaves; $('#hLv').textContent = G.leaves; }
+  if (n !== hl) { hl = n; $('#hLv').textContent = n; }
+  if (G.mode !== hm) { hm = G.mode; $('#hLvP').classList.toggle('gates', hm === 'math'); }
+  planUI();
 }
 
 // ── Input: swipes (Pointer Events) and keys
@@ -586,6 +816,8 @@ function sndUI(){
 }
 const toggleSnd = () => { S.mute = !S.mute; save(); sndUI(); sfx.wake(); };
 $('#bPlay').onclick = start; $('#bAgain').onclick = start; $('#bResume').onclick = resume; $('#bPause').onclick = pause;
+$('#mClassic').onclick = () => { S.mode = 'classic'; save(); modeUI(); };
+$('#mMath').onclick = () => { S.mode = 'math'; save(); modeUI(); };
 $('#bSnd').onclick = toggleSnd; $('#bSnd2').onclick = toggleSnd; $('#bHome').onclick = toMenu; $('#bQuit').onclick = toMenu;
 
 // Fixed-timestep loop: same game speed on 60 Hz and 120 Hz screens.
@@ -599,7 +831,7 @@ function frame(now){
 }
 
 // Test hooks for scripted checks.
-window.NN = {G, S, ZG, ZH, LANE, hitZ, start, act, ob, update, draw, toMenu,
+window.NN = {G, S, ZG, ZH, LANE, hitZ, apply, ends, newSeg, level, start, act, ob, update, draw, toMenu,
   step: sec => { for (let t = 0; t < sec; t += STEP) update(STEP); }};
 
 function boot(d){

@@ -19,6 +19,7 @@ rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
                   manifest.webmanifest and icons/
 bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
 detour/           Detour (tower defense where your towers are the maze; Meadow and Crossroads maps)
+neck-and-neck/    Neck & Neck (giraffe endless runner; Classic and Math modes)
 .nojekyll         serve files as-is (keep it)
 CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep it)
 ```
@@ -217,6 +218,25 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   the start of every wave (`saveRun()`, `loadRun(level, diff)`); an old single `detour-run` save is
   moved over on load. Settings, the last map and difficulty played, and best waves per level and
   difficulty are in `detour`. Caches are `detour-v*`.
+
+## Neck & Neck notes
+
+- Subway Surfers-style runner. The camera sits high behind the giraffe and looks down (`CAMY`, `PITCH`); every
+  shape goes through `P(x, y, z)`, which returns screen x, y and pixels per unit at that point, so tall things are
+  drawn corner by corner (`quad`, `bar`). The giraffe's body never leaves the middle lane: only the neck moves
+  (`G.lane`, `G.hx`). Obstacles meet it at different depths (`hitZ()`): vines, trees, leaves, number fruit and gates
+  at the head (`ZH`), branches at the neck (`ZN`), logs at the legs.
+- A hit brings the lion close (`G.lionNear`, 7 s in Classic, 4.5 s in Math); a second hit while it's close ends the run.
+  In Math a missed gate counts as a hit, and three missed gates in a row (`G.miss`) end the run too.
+- Math mode: the run is cut into stretches (`newSeg()`): two or three rows of number fruit (+ − × ÷ across all three
+  lanes; ducking or jumping skips a row; a ÷ that doesn't divide does nothing), then a gate with a rule. The rule is
+  chosen after the fruit (`chooseRule()` over every route from `ends()`) so at least one route works, the starting
+  number alone doesn't, and at most half the routes do. Passing a gate hands you the next stretch's starting number.
+  `level()` adds ×, then ÷ with factor, square and prime rules, then negatives. The side panel (`planUI()`) shows the
+  rule, the rows still ahead and your number. Best scores: `best` (meters, Classic) and `bestM` (gates, Math).
+- Storage key `neck-and-neck`, caches `neck-and-neck-v*`. `window.NN` exposes test hooks (`start`, `act`, `update`,
+  `step`, `ob`, `newSeg`, `ends`, `apply`, `hitZ`). A scripted bot that plans routes passed every gate in 6-minute
+  runs, and one dodging bot survived 200 s at top speed in Classic; rerun those after changing numbers.
 
 ## Adding a new game
 
