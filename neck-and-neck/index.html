@@ -343,6 +343,26 @@ const minus = (lo, hi, borrow) => () => {
   const d = a - b;
   return {prompt: `${a} − ${b}`, good: d, near: lo >= 100 ? [d + 100, d - 100, d + 10, d - 10, d + 1, d - 1] : [d + 10, d - 10, d + 1, d - 1, d + 2]};
 };
+const addFact = (lo, hi) => () => {                              // one-digit facts: a + b with the sum from lo to hi
+  let a = 1, b = 1; for (let t = 0; t < 80; t++) { a = ri(1, 9); b = ri(1, 9); if (a + b >= lo && a + b <= hi) break; }
+  const s = a + b; return {prompt: `${a} + ${b}`, good: s, near: [s + 1, s - 1, s + 2, s - 2]};
+};
+const subFact = (lo, hi) => () => {                              // take a one-digit number away from lo..hi, answer at least 1
+  const a = ri(lo, hi), b = ri(Math.max(1, a - 9), Math.min(9, a - 1)), d = a - b;
+  return {prompt: `${a} − ${b}`, good: d, near: [d + 1, d - 1, d + 2, d - 2, a + b]};
+};
+const plusOnes = () => {                                          // 34 + 5: no carrying
+  const t = ri(1, 9) * 10, o = ri(0, 8), b = ri(1, 9 - o), a = t + o, s = a + b;
+  return {prompt: `${a} + ${b}`, good: s, near: [s + 1, s - 1, s + 10, s - 10, s + 2]};
+};
+const minusOnes = () => {                                         // 47 − 3: no borrowing
+  const t = ri(1, 9) * 10, o = ri(1, 9), b = ri(1, o), a = t + o, d = a - b;
+  return {prompt: `${a} − ${b}`, good: d, near: [d + 1, d - 1, d + 10, d - 10, a + b]};
+};
+const tens = take => () => {                                      // 25 + 30, 68 − 20
+  const o = ri(0, 9), t1 = ri(take ? 3 : 1, 8), t2 = take ? ri(1, t1 - 1) : ri(1, 9 - t1), a = t1 * 10 + o, b = t2 * 10, g = take ? a - b : a + b;
+  return {prompt: `${a} ${take ? '−' : '+'} ${b}`, good: g, near: [g + 10, g - 10, g + 1, g - 1, take ? a + b : a - b]};
+};
 const FR = {'1/2': '½', '1/3': '⅓', '1/4': '¼', '2/3': '⅔', '3/4': '¾'};
 const partOf = (n, d) => () => { const k = ri(2, 12), whole = d * k, ans = n * k;
   return {prompt: `${FR[n + '/' + d]} of ${whole}`, good: ans, near: [ans + 1, ans - 1, ans + 2, n > 1 ? k : ans * 2, whole - ans]}; };
@@ -374,7 +394,10 @@ const TOPICS = [
     ...[11, 12, 15].map(n => rule(`Divisible by ${n}`, `divisible by ${n}`, v => v % n === 0, n, n * 12))]},
   {id: 'factors', name: 'Factors & primes', rounds: [factorsOf(12), factorsOf(18), factorsOf(24), primes(2, 30), squares(100),
     factorsOf(36), primes(2, 50), factorsOf(48), squares(144), factorsOf(60), primes(50, 100)]},
-  {id: 'plus', name: 'Adding & subtracting', rounds: [ask('Adding', plus(10, 49, false)), ask('Adding with carrying', plus(12, 69, true)),
+  {id: 'plus', name: 'Adding & subtracting', rounds: [ask('Adding to 10', addFact(2, 10)), ask('Taking away from 10', subFact(2, 10)),
+    ask('Adding to 20', addFact(9, 18)), ask('Taking away from 20', subFact(11, 18)), ask('Adding ones', plusOnes),
+    ask('Taking away ones', minusOnes), ask('Adding tens', tens(false)), ask('Taking away tens', tens(true)),
+    ask('Adding', plus(10, 49, false)), ask('Adding with carrying', plus(12, 69, true)),
     ask('Subtracting', minus(10, 99, false)), ask('Subtracting with borrowing', minus(10, 99, true)),
     ask('Adding big numbers', plus(100, 499, true)), ask('Subtracting big numbers', minus(100, 999, true))]},
   {id: 'fractions', name: 'Fractions', rounds: [ask('Half of a number', partOf(1, 2)), fracEq(1, 2), ask('A quarter of a number', partOf(1, 4)),
