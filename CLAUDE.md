@@ -17,6 +17,7 @@ assets/           landing-page art (one screenshot per game) and favicon
 _template/        starter files for a new game (copy it, don't edit it in place)
 rink-duel/        Rink Duel (hockey). Each game folder holds index.html, sw.js,
                   manifest.webmanifest and icons/
+golazo/           Golazo (11-a-side soccer seen from the stands: matches, seasons, penalties, training)
 bath-bedtime/     Bath & Bedtime (toddlers), plus voice/ for optional recorded voice clips
 detour/           Detour (tower defense where your towers are the maze; Meadow and Crossroads maps)
 neck-and-neck/    Neck & Neck (giraffe math runner: pick topics, grab the right answer)
@@ -79,7 +80,7 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   taped up as a photo (`.snap`, tape in the game's `accent`). Font: Baloo 2. Everything is centered, and every
   game should fit on the first screen of a phone (390×844 portrait, 844×390 and 667×375 landscape) and an
   upright tablet (two by two, or three across once more than four games show: `body.many`, set in `apply()`, also
-  shortens phone photos and fits five in a row on a phone on its side); check those sizes after adding a game. The board's width follows how many
+  shortens phone photos and fits six in a row on a phone on its side); check those sizes after adding a game. The board's width follows how many
   photos are showing (`--n`, `--tw`), so they stay centered.
 - Controls: category chips (from `category`; `#toddlers` etc. in the address opens filtered), Two players
   (games whose `players` includes 2), Surprise me (a spotlight hops across the photos and offers the one it
@@ -138,6 +139,53 @@ CNAME             the custom domain, sockfort.games (GitHub Pages reads it; keep
   something players would notice, add an entry at the top with the next `v`** (date, a short title, a few
   plain bullets). On load, players see every entry newer than `S.seen`; "Got it" sets it to the newest.
   Brand-new players start caught up and see nothing. The home screen's What's new button shows the full list.
+
+## Golazo notes
+
+- 11-a-side soccer filmed from the stands. World x runs along the pitch (goals at x = ±52.5), y across it (-34 is the
+  near touchline at the bottom of the screen, +34 the far one), z up; all in metres. `proj(x,y,z)` is the broadcast camera
+  (fixed tilt, slides along x with the ball, `CM.pan` tilts it up and down); `layout()` picks how many metres show
+  (`LY.vis`) and zooms tablets in until the pitch fills the height. The input stick is screen-relative: `inp.my` is
+  positive for up, which is world +y. Team 0 attacks +x in the first half; `G.T[T].dir` flips at half-time and in
+  extra time. `ax(T,x)` gives x in a team's attacking frame.
+- Clubs: `TEAMS` holds the 2026-27 Premier League (20) and Championship (24) with real names, our own ratings (`r`)
+  and kits (`k` home, `a` away: style s/v/h/l/a, shirt, second colour, shorts, socks). Badges are made-up monogram
+  circles. Players have made-up names, seeded per club (`squad()`), in a 4-3-3 (`FORM`). Skills become multipliers
+  that are 1 at 75 (`mods()`); two-player and Wi-Fi games are neutral. `chooseKits()` swaps the away side into its
+  away kit on a clash and gives each keeper a colour nobody else wears. Update `TEAMS` when the divisions change.
+- Engine (`c_engine` section): fixed 120 Hz step. The ball is 3D with rolling friction (`C0`, `C1`, `rollV0()` for
+  pass speeds) and bounces. `touch()` decides a first touch (control, header, volley, block, interception). Shots
+  call `gkReact()`, which works out where and when the ball crosses the line and rolls whether the keeper gets there
+  (`G.gkPlan`, resolved in `gkPlanCheck()`; he can't also grab it on the way past). Computer players: `aiTeam()` (one
+  chaser presses or collects, one covers, the rest hold `homeSpot()` shape, forwards run in behind, everyone attacks a
+  cross) and `carrierAI()` (dribble into space; shoot, cross or pass when it helps). Difficulty is `DIFF`; a human's
+  teammates always use `MATE`. Checked with scripted players through `window.GZ`: a simple bot beats Easy comfortably,
+  edges Normal and usually loses on Hard. Re-check after changing numbers.
+- Controls: a floating stick plus Shoot (hold for power), Pass and Lob (hold for a long ball; a cross from the wing,
+  a chip near goal). Without the ball they become Tackle, Switch and Slide. Shoot pressed while a ball comes in heads
+  or volleys it. A receiver runs onto a lofted ball unless you steer him away. Set pieces (`stopPlay()` → `deadStep()`
+  → `spStep()`/`spHuman()`): throw-ins, corners, goal kicks, free kicks with a wall. Fouls (Settings `fouls`) give free
+  kicks, cards and penalties; offside (Settings `offside`) is off by default.
+- Penalties are their own scene (`G.pk`, `drawPK()`): the camera sits behind the taker (`PC`, `pp()`). The taker aims
+  with the stick, holds Shoot for power (over 0.84 starts sailing over) and lets go. A human keeper slides along the
+  line and dives with Shoot; the computer taker goes the other way if the keeper dives early (`PKD`). Saves are
+  geometric (`pkBody()` is the keeper's body in the goal plane). The background is drawn once per layout (`PKBG`).
+  Shootouts (`startShootout()`, `G.so`): five each, then sudden death, takers in order of shooting skill.
+- Season (`golazo-season` in storage, `C`, `v: 1`): your division's matchdays make the calendar, with FA Cup and League
+  Cup rounds slotted in (`CUPAT`); the other division is simulated in step. Cups: the 24 Championship clubs play a
+  first round, then 32 remain. End of season: bottom three of the Premier League go down; the top two of the
+  Championship go up with the playoff winner (5th v 8th and 6th v 7th, the winners meet 3rd and 4th, then a final; all
+  one game here). Cup and playoff draws go to extra time and penalties. `startNextSeason()` swaps the clubs and nudges
+  ratings. The Championship is the bottom division here, so nobody goes down from it.
+- Training (`LESSONS`, `TUTS`): drills on the real engine. Each sets up players with `only()`/`put()`/`giveBall()`
+  (`p.anchor` pins a player in place), counts events from `tev()`, and resets with `later()`, which runs on the game
+  clock. Every lesson was finished by a scripted player; rerun that after changing a lesson.
+- Wi-Fi works like Rink Duel (QR pairing, host runs the game). `snap()`/`applySnap()` are also what goal replays are made
+  of. If you change a snapshot field or message, bump `PROTO` in `golazo/index.html`. Its QR codes start with byte
+  0x47, so Rink Duel and Golazo codes can't be mixed up.
+- Storage keys `golazo` (settings, finished lessons) and `golazo-season`; caches `golazo-v*`. `NEWS` is the What's new
+  list (same rules as Rink Duel). `window.GZ` exposes test hooks; `G.dbg(kind, a, b)` sees every game event.
+- The source is one file; it was written as parts and joined, but edit `golazo/index.html` directly.
 
 ## Bath & Bedtime notes
 

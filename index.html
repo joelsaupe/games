@@ -176,7 +176,7 @@ dialog::backdrop{background:rgba(10,6,24,.7)}
   .cap{padding-top:6px}.cap b{font-size:18px}.cap span{font-size:13px}
 }
 /* More than four games showing (body.many, set in apply()): keep them all on the first screen.
-   An upright tablet goes three across, a phone uses shorter photos, a phone on its side fits five in a row. */
+   An upright tablet goes three across, a phone uses shorter photos, a phone on its side fits six in a row. */
 @media (orientation:portrait) and (min-width:700px) and (min-height:900px){
   body.many .board{--tw:300px;gap:32px 22px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
   body.many .cap b{font-size:23px}body.many .cap span{font-size:14px}body.many .blurb{font-size:15px}
@@ -185,7 +185,7 @@ dialog::backdrop{background:rgba(10,6,24,.7)}
   body.many .controls{margin-bottom:10px}body.many .board{gap:16px 14px}body.many .photo{aspect-ratio:16/10}
 }
 @media (max-height:520px) and (orientation:landscape){
-  body.many .board{grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:16px 12px}
+  body.many .board{max-width:none;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:16px 10px}
   body.many .cap b{font-size:16px}body.many .cap span{font-size:12px}
 }
 </style>
@@ -215,7 +215,12 @@ dialog::backdrop{background:rgba(10,6,24,.7)}
 // player counts the game supports; a game with 2 shows up under Two players.
 const SITE={name:'Sock Fort Games'};
 const GAMES=[
-  {slug:'peekaboo-pairs',title:'Peekaboo Pairs',sport:'Toddlers',category:'Toddlers',isNew:true,accent:'#ff9f43',art:'assets/peekaboo-pairs.jpg',players:[1],
+  {slug:'golazo',title:'Golazo',sport:'Soccer',category:'Sports',isNew:true,accent:'#5be38a',art:'assets/golazo.jpg',players:[1,2],
+   alt:'Golazo: a cross dropping into the penalty box as red and sky-blue players jostle in front of goal, seen from the stands',
+   lede:'Eleven-a-side soccer seen from the stands, like TV. Play a quick match, take any Premier League or Championship club through seasons of promotion, relegation and two cups, or settle it from the spot with penalties from behind the taker, where you play in goal too.',
+   blurb:'Pass, cross and head it in. Seasons with promotion and relegation, penalty shootouts, training lessons, and a friend on one device or over Wi-Fi.',
+   facts:['1 or 2 players','One device or two','Works offline']},
+  {slug:'peekaboo-pairs',title:'Peekaboo Pairs',sport:'Toddlers',category:'Toddlers',accent:'#ff9f43',art:'assets/peekaboo-pairs.jpg',players:[1],
    alt:'Peekaboo Pairs: big picture cards on a sunny farm, two matching cows glowing gold beside a frog and face-down orange cards',
    lede:'A first memory game for little ones. Flip big cards to find matching animals, fairy-tale things, balloons, numbers, shapes, fruit and things that go. Every card makes its own sound, and the board grows from four cards as she gets the hang of it.',
    blurb:'Flip, peek and match. Moos, choo-choos and xylophone colors, gentle hints, and nothing to lose.',
